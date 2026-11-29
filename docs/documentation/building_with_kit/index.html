@@ -1,0 +1,748 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+      // Theme boot: runs before first paint. An explicit choice stored by the
+      // toggle wins; otherwise the attribute stays unset and CSS follows the
+      // operating-system preference.
+      (function () {
+        try {
+          var t = localStorage.getItem('bka-theme');
+          if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0c6a52" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)"><title>Building with the kit | BioKG-Align</title><meta name="description" content="Worked workflows from first run to a validated submission, and the baseline results. Part of the BioKG-Align starting kit's documentation."><link rel="canonical" href="https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/building_with_kit/"><meta property="og:title" content="Building with the kit"><meta property="og:description" content="Worked workflows from first run to a validated submission, and the baseline results. Part of the BioKG-Align starting kit's documentation."><meta property="og:type" content="website"><meta property="og:locale" content="en_GB"><meta property="og:site_name" content="BioKG-Align"><meta property="og:url" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/building_with_kit/"><meta property="og:image" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png"><meta property="og:image:alt" content="BioKG-Align wordmark with the line &#34;Biomedical ontology alignment as typed link prediction&#34; beside a small graph of five linked nodes."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Building with the kit"><meta name="twitter:description" content="Worked workflows from first run to a validated submission, and the baseline results. Part of the BioKG-Align starting kit's documentation."><meta name="twitter:image" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png"><meta name="twitter:image:alt" content="BioKG-Align wordmark with the line &#34;Biomedical ontology alignment as typed link prediction&#34; beside a small graph of five linked nodes."><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Building with the kit | BioKG-Align","description":"Worked workflows from first run to a validated submission, and the baseline results. Part of the BioKG-Align starting kit's documentation.","url":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/building_with_kit/","image":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png","isPartOf":{"@type":"WebSite","name":"BioKG-Align","url":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/"}}</script><link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_astro/_id_.CQlRs0BK.css">
+<link rel="stylesheet" href="/_astro/_id_.DTeXnA8s.css"></head> <body class="flex min-h-screen flex-col"> <a class="skip-link" href="#main">Skip to content</a> <header class="sticky top-0 z-50 border-b border-line bg-bg/90 backdrop-blur"> <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3"> <a href="/" class="mr-auto no-underline" aria-label="BioKG-Align home"><span class="inline-flex items-center gap-2 font-display text-[1.18rem] font-semibold text-ink"> <svg class="text-accent" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false"> <path d="M16 15 8 8M16 15l8-7M16 15v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path> <circle cx="8" cy="8" r="3" fill="currentColor"></circle> <circle cx="24" cy="8" r="3" fill="currentColor"></circle> <circle cx="16" cy="25" r="3" fill="currentColor"></circle> <circle cx="16" cy="15" r="2.4" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"></circle> </svg>
+BioKG-Align
+</span></a> <nav class="hidden items-center gap-5 text-sm font-medium lg:flex" aria-label="Primary"> <a href="/task/" class="nav-link">Task</a><a href="/data/" class="nav-link">Data</a><a href="/participate/" class="nav-link">Participate</a><a href="/baselines/" class="nav-link">Baselines</a><a href="/leaderboard/" class="nav-link">Leaderboard</a><a href="/documentation/" class="nav-link" aria-current="true">Documentation</a><a href="/faq/" class="nav-link">FAQ</a> </nav> <a class="btn btn-sm btn-primary hidden text-sm sm:inline-flex" href="https://github.com/liseda-lab/BioKG-Align-kit">Starting kit<span class="sr-only"> on GitHub</span> <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg> </a> <button id="theme-toggle" type="button" hidden aria-label="Switch to dark theme" class="grid h-10 w-10 cursor-pointer place-items-center rounded-lg border border-line-strong text-ink hover:bg-surface-2"> <svg class="icon-moon h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg> <svg class="icon-sun h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"></path></svg> </button> <details class="nav-menu relative lg:hidden"> <summary class="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-lg border border-line-strong text-ink" aria-label="Menu"> <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg> </summary> <nav class="absolute right-0 mt-2 flex w-60 flex-col gap-1 rounded-xl border border-line bg-surface p-3 text-sm font-medium shadow-lg" aria-label="Primary (menu)"> <a href="/task/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Task</a><a href="/data/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Data</a><a href="/participate/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Participate</a><a href="/baselines/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Baselines</a><a href="/leaderboard/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Leaderboard</a><a href="/documentation/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2" aria-current="true">Documentation</a><a href="/faq/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">FAQ</a> <a class="btn btn-sm btn-primary mt-2 justify-center text-sm" href="https://github.com/liseda-lab/BioKG-Align-kit">Starting kit on GitHub</a> </nav> </details> </div> </header> <main id="main" tabindex="-1" class="flex-1">  <div class="mx-auto grid max-w-6xl gap-x-10 px-4 py-10 md:py-14 lg:grid-cols-[13.5rem_minmax(0,1fr)] xl:grid-cols-[13.5rem_minmax(0,1fr)_12rem]"> <aside class="lg:sticky lg:top-24 lg:self-start"> <details class="card mb-6 lg:hidden"> <summary class="cursor-pointer font-semibold text-ink">Documentation pages</summary> <nav class="docs-nav mt-3" aria-label="Documentation pages"> <a href="/documentation/">Overview</a> <a href="/documentation/building_with_kit/" aria-current="page">Building with the kit</a><a href="/documentation/submission_format/">Submission format</a><a href="/documentation/submission_scoring/">Submission scoring</a><a href="/documentation/metric_families/">Metric families</a><a href="/documentation/graded_relevance/">Graded relevance</a><a href="/documentation/pool_model/">Pool model</a><a href="/documentation/data_card/">Data card</a> </nav> </details> <nav class="docs-nav hidden lg:block" aria-label="Documentation"> <p class="mb-2 px-3 font-mono text-xs uppercase tracking-wider text-muted">Documentation</p> <a href="/documentation/">Overview</a> <a href="/documentation/building_with_kit/" aria-current="page">Building with the kit</a><a href="/documentation/submission_format/">Submission format</a><a href="/documentation/submission_scoring/">Submission scoring</a><a href="/documentation/metric_families/">Metric families</a><a href="/documentation/graded_relevance/">Graded relevance</a><a href="/documentation/pool_model/">Pool model</a><a href="/documentation/data_card/">Data card</a> </nav> </aside> <article class="min-w-0"> <span class="eyebrow">Kit 0.4.0 · release v0.4.0</span> <h1 class="mt-3 text-3xl md:text-4xl">Building with the kit</h1> <div class="prose mt-8"> <p>Typical end-to-end workflows for the participant journey, in increasing order of involvement, followed
+by the organisers’ baseline results. Commands call the installed entry point <code>biokg-align-kit</code>; without
+installing the kit, replace it with <code>PYTHONPATH=src python3 -m biokg_align_kit</code>, run from the root of the
+kit. <code>$DATA</code> is the directory of the downloaded data release.</p>
+<h2 id="workflow-1--try-the-bundled-mini-example">Workflow 1 — Try the bundled mini example</h2>
+<p>Quickest sanity check against a 4-candidate toy fixture laid out like a release.</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">biokg-align-kit</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> run-baseline</span><span style="--shiki-light:#005CC5;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">  --data-dir</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> examples/mini</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --task</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> NCIT-DOID</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --split</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> valid</span><span style="--shiki-light:#005CC5;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">  --baseline</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> hybrid_lexical</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --output</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> /tmp/mini.tsv</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">biokg-align-kit</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> verify</span><span style="--shiki-light:#005CC5;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">  --predictions</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> /tmp/mini.tsv</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --data-dir</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> examples/mini</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --split</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> valid</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">biokg-align-kit</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> score</span><span style="--shiki-light:#005CC5;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">  --predictions</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> /tmp/mini.tsv</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --data-dir</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> examples/mini</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --split</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> valid</span></span></code></pre>
+<p><code>score</code> prints one line per (task, key) plus the <code>macro</code> block. On this toy fixture you should see
+<code>preferred_typed_mrr = 1.0</code> and <code>hierarchy_aware_typed_ndcg_at_10 ≈ 0.984</code>.</p>
+<h2 id="workflow-2--sanity-check-on-the-canonical-fixture">Workflow 2 — Sanity-check on the canonical fixture</h2>
+<p>The same commands with <code>--data-dir examples/canonical</code> exercise the production shape (50 candidates
+per query). The fixture is generated by <code>examples/canonical/_build_canonical_fixture.py</code>, which is
+deterministic (re-running it produces byte-identical files; the graded file is built with the kit’s own
+<code>compute_graded_relevance</code>).</p>
+<p>The three fixtures model the file shapes the kit reads; they are not miniature releases. Their graph
+files carry only the columns the kit uses, and the same toy sources appear in more than one split, which
+a real release never does (see the data card, Splits).</p>
+<h2 id="workflow-3--score-your-own-model-against-the-public-data">Workflow 3 — Score your own model against the public data</h2>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">DATA</span><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">/path/to/BioKG-Align-v0.4.0</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">python</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> my_model.py</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --data</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">$DATA</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --split</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> valid</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --output</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> predictions.tsv</span><span style="--shiki-light:#6A737D;--shiki-dark:#BDC4CC">   # your own code: five columns, all tasks</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">biokg-align-kit</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> score</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --predictions</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> predictions.tsv</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --data-dir</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">$DATA</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --split</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> valid</span></span></code></pre>
+<p>Your model must emit, for every row of every <code>tasks/&#x3C;task>/valid.cands.tsv</code>, one row per
+(candidate, relation) with that row’s <code>QueryID</code> and <code>SrcEntity</code> — see
+<a href="/documentation/submission_format/">submission_format.md</a>. <code>score</code> reads the gold from <code>$DATA/evaluation/</code> and is
+lenient by default: if you score only some queries or tasks you get warnings and per-task
+<code>queries_expected</code> / <code>queries_scored</code>, and the macro covers the tasks with scored queries. Add
+<code>--strict</code> to apply the leaderboard’s rules. While you work on one task, add <code>--tasks NCIT-DOID</code> and
+give <code>score</code> a file with that task’s rows only; <code>--answers $DATA/evaluation/&#x3C;task>/valid.answers.tsv</code>
+does the same against a single answers file.</p>
+<p>The query mode of train and valid queries is in <code>evaluation/query_metadata.tsv</code> (<code>QueryMode</code>:
+<code>equivalence</code> or <code>subsumption</code>); it is withheld for test.</p>
+<h2 id="workflow-4--use-the-datalog-projected-graph">Workflow 4 — Use the Datalog-projected graph</h2>
+<p>The kit ships a syntactic Datalog reader for participants who want to consume <code>graph/facts.dl</code> and <code>graph/rules.dl</code>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492">from</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6"> biokg_align_kit.datalog </span><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492">import</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6"> load_facts, load_program, load_terms</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">facts </span><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6"> load_facts(</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">"graph/facts.dl"</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">)    </span><span style="--shiki-light:#6A737D;--shiki-dark:#BDC4CC"># list[Fact]</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">program </span><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6"> load_program(</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">"graph/rules.dl"</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">terms </span><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492">=</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6"> load_terms(</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">"graph/datalog_terms.tsv"</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#BDC4CC"># Atoms have .predicate (str) and .args (tuple[str, ...])</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492">assert</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6"> facts[</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">].atom.predicate </span><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492">in</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6"> {</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">"program_seed"</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">, </span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">"source_triple"</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">, </span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">"literal_datatype"</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">}</span></span></code></pre>
+<p>The reader is syntax-only — it parses the files into typed Python structures but does <strong>not</strong> evaluate rules. For closure computation, run the released Soufflé program or pipe the parsed structures into a Datalog engine of your choice.</p>
+<h2 id="workflow-5--score-owl-2-rl-mapping-conflicts">Workflow 5 — Score OWL 2 RL mapping conflicts</h2>
+<p>Install Soufflé, then pass the released graph directory to the normal scorer:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">biokg-align-kit</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> score</span><span style="--shiki-light:#005CC5;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">  --predictions</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> predictions.tsv</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --data-dir</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6"> $DATA </span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">--split</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> valid</span><span style="--shiki-light:#005CC5;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">  --graph-dir</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6"> $DATA</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">/graph</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --conflict-report</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> conflict-report.json</span></span></code></pre>
+<p>The scorer selects the top-ranked mapping for each <code>QueryID</code>, evaluates those mappings with <code>conflict_rules.dl</code>, and subtracts inconsistencies already derivable from the public graph. It reports <code>datalog_inconsistency_count</code>, <code>datalog_inconsistencies_per_mapping</code>, and related diagnostics. Omitting <code>--graph-dir</code> preserves the existing dependency-free scoring path.</p>
+<p>The released disjointness axioms are <strong>certified consistent with the complete reference alignment</strong> (see the data card’s reference-consistency curation declaration), so this count is a sound signal: a mapping that induces an inconsistency is not a reference mapping. The conflict count is a diagnostic, never a leaderboard metric.</p>
+<h2 id="workflow-6--rebuild-a-graded-relevance-file">Workflow 6 — Rebuild a graded-relevance file</h2>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">biokg-align-kit</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> build-graded-relevance</span><span style="--shiki-light:#005CC5;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">  --preferred</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">  $DATA</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">/evaluation/NCIT-DOID/valid.preferred.tsv</span><span style="--shiki-light:#005CC5;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">  --candidates</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6"> $DATA</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">/tasks/NCIT-DOID/valid.cands.tsv</span><span style="--shiki-light:#005CC5;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">  --triples</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">    $DATA</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">/graph/triples.csv</span><span style="--shiki-light:#005CC5;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">  --output</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">     /tmp/reconstructed.graded.tsv</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">diff</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6"> $DATA</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">/evaluation/NCIT-DOID/valid.graded.tsv</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> /tmp/reconstructed.graded.tsv</span></span></code></pre>
+<p>The organiser builds the released files with the same function over its ELK-augmented hierarchy; the
+public <code>graph/triples.csv</code> carries the <code>subclass_of</code> edges participants can use.</p>
+<h2 id="workflow-7--verify-the-real-submission-shape-against-the-public-test-candidates">Workflow 7 — Verify the real submission shape against the public test candidates</h2>
+<p>The public <code>tasks/&#x3C;task>/test.cands.tsv</code> files carry <code>QueryID, SrcEntity, TgtCandidates</code> and no gold,
+so you cannot <code>score</code> test locally — but you can, and should, run the leaderboard’s rules on your
+submission before uploading:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">python</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> my_model.py</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --data</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">$DATA</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --split</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> test</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --output</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> submission.tsv</span><span style="--shiki-light:#6A737D;--shiki-dark:#BDC4CC">   # your own code: all three tasks, one file</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">biokg-align-kit</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> verify</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --predictions</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> submission.tsv</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --data-dir</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">$DATA</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --split</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> test</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#BDC4CC"># -> Submission validation passed (3 tasks, split test)</span></span></code></pre>
+<p><code>verify</code> is strict: any violation (unknown or missing query, missing or duplicate pair, off-pool
+target, bad relation, non-finite score, <code>SrcEntity</code> mismatch, wrong header) is an error, exactly as on
+the leaderboard. Without <code>--tasks</code> it expects every task of the release, which is what a submission must
+cover. To upload, put the file on its own in a zip archive (see
+<a href="/documentation/submission_format/#packaging-for-the-leaderboard">submission_format.md</a>). You can practise on a
+fixture:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">biokg-align-kit</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> run-baseline</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --data-dir</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> examples/canonical</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --task</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> NCIT-DOID</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --split</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> test</span><span style="--shiki-light:#005CC5;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">  --baseline</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> random</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --output</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> /tmp/t.tsv</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">biokg-align-kit</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> verify</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --predictions</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> /tmp/t.tsv</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --data-dir</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> examples/canonical</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --split</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> test</span></span></code></pre>
+<h2 id="workflow-8--coherence-checking-your-mappings-canary-individuals">Workflow 8 — Coherence checking your mappings (canary individuals)</h2>
+<p>The released Datalog program is OWL 2 RL: it detects <em>inconsistency</em> (contradictory facts), but an unsatisfiable class with no members produces no conflict on its own. You can turn it into a coherence check by giving every class a member. Add one fresh “canary” individual per class, typed at that class; RL type propagation (<code>cax-sco</code>, <code>cax-eqc1/2</code>) carries each canary up the hierarchy, and any canary that lands in two disjoint classes (<code>cax-dw</code>) names its class as unsatisfiable in the released fragment.</p>
+<p>On the released facts alone this reports <strong>nothing — by construction</strong>: the fact base is curated so the shipped theory cannot contradict the reference alignment, by removing only the minimal clashing fact set (see the data card declaration), and the build verifies zero witnesses. The check earns its keep on <em>your</em> mappings: append your candidate or top-1 mappings as <code>source_triple</code> rows, and any canary hit tells you those mappings cross a disjointness boundary that no reference mapping crosses — i.e. something in your set is wrong.</p>
+<p>Canary identifiers are free Soufflé symbols — they need no <code>datalog_terms.tsv</code> entry. Only the <code>rdf:type</code> predicate and the class terms must resolve through the term dictionary, and both already do.</p>
+<p>Work on a copy of the released <code>graph/</code> directory (the check appends facts):</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">cp</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> -r</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">$DATA</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">/graph"</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> coherence-check</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6"> &#x26;&#x26; </span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">cd</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> coherence-check</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">python3</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> -</span><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492"> &#x3C;&#x3C;</span><span style="--shiki-light:#032F62;--shiki-dark:#F0F3F6">'EOF'</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">import csv</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">with open("datalog_terms.tsv", newline="") as handle:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">    terms = {row["lexical"]: row["term_id"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">             for row in csv.DictReader(handle, delimiter="\t")</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">             if row["term_type"] == "iri"}</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">rdf_type = terms["http://www.w3.org/1999/02/22-rdf-syntax-ns#type"]</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">with open("properties.csv", newline="") as nodes, \</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">     open("source_triple.facts", "a", encoding="utf-8") as facts:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">    for row in csv.DictReader(nodes):</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">        term = terms.get(row["iri"])</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">        if term:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">            facts.write(f"canary\tcanary:{row['node_id']}\t{rdf_type}\t{term}\n")</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#F0F3F6">EOF</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">mkdir</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> out</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">souffle</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> -j</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> 8</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> -D</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> out</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> conflict_rules.dl</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">grep</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> "canary:"</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> out/inconsistency.csv</span><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> -u</span></span></code></pre>
+<p>Each surviving row names an unsatisfiable class directly in its <code>canary:&#x3C;node_id></code> argument. The first column is the violated rule and the remaining four are its arguments; the ones that are term ids decode through the term dictionary:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">grep</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> "canary:"</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> out/inconsistency.csv</span><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757"> cut</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> -f2-5</span><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757"> tr</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> '\t'</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> '\n'</span><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> -v</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> '^canary:'</span><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757"> sort</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> -u</span><span style="--shiki-light:#D73A49;--shiki-dark:#FF9492"> ></span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> hit_terms.txt</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">awk</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> -F</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">'\t'</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> 'NR == FNR { want[$1]; next } $1 in want'</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> hit_terms.txt</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> datalog_terms.tsv</span></span></code></pre>
+<p>On the released graph the <code>grep</code> comes back <strong>empty — that is the verified baseline</strong> (the build asserts it). To put the check to work, also append your candidate or top-1 mappings as <code>source_triple</code> rows (the same representation <code>--graph-dir</code> conflict scoring inserts; see Workflow 5) before running Soufflé: every hit then names a class your mappings make unsatisfiable. When a class is unsatisfiable, every subclass of it is too — expect one hit per affected class, not one per root cause; the rule column plus the decoded class terms point at the offending disjointness.</p>
+<p><strong>Scope — read before citing the result.</strong></p>
+<ul>
+<li>The released disjointness axioms are certified consistent with the complete reference alignment (data card, reference-consistency curation declaration). A canary hit induced by your mappings is therefore a <strong>sound</strong> wrongness signal: no reference mapping crosses a shipped disjointness boundary. The converse does not hold — a clean run does not make your mappings correct.</li>
+<li>The check covers the subclass / equivalence / disjointness fragment that ships in the fact base — exactly what OWL 2 RL can propagate from a class-level typing. Axioms with existential restrictions in the superclass position (<code>C ⊑ ∃R.D</code>, the dominant modelling pattern in SNOMED and NCIT) are outside OWL 2 RL and are excluded from the released facts (they are listed in the release’s <code>reports/unsupported_axioms.csv</code>, and remain visible quantifier-free as projected edges in <code>graph/triples.csv</code>).</li>
+<li>The released fact base is deliberately curated (some upstream disjointness is withheld — see the data card), so neither a clean run here nor one over your mappings certifies coherence under the full source ontologies. For that, load the upstream OWL into a DL reasoner (e.g. ELK).</li>
+</ul>
+<p>At release scale expect minutes with <code>-j 8</code>, not seconds — the canaries effectively materialise the class hierarchy’s transitive closure.</p>
+<h2 id="failure-modes-worth-knowing-about">Failure modes worth knowing about</h2>
+<ul>
+<li><strong><code>[header]</code></strong> — the file is not <code>QueryID SrcEntity TgtEntity Relation Score</code> (tab-separated, in
+that order). A four-column file from an older kit is rejected here.</li>
+<li><strong><code>[unknown_query_id]</code> / <code>[missing_query]</code></strong> — a <code>QueryID</code> is not in the candidate files you
+validate against, or a query has no row. Check that you used the right split and every task.</li>
+<li><strong><code>[off_pool_target]</code></strong> — a row names a target that is not in <em>that query’s</em> pool. The two queries of
+one source have different pools: never copy rows between queries of the same source.</li>
+<li><strong><code>[incomplete_query]</code> / <code>[duplicate_pair]</code></strong> — a query does not have exactly one row per
+(candidate, relation).</li>
+<li><strong><code>[bad_relation]</code> / <code>[bad_score]</code></strong> — relation spelling, or NaN/infinite/unparseable scores.</li>
+<li><strong>Lenient warnings in <code>score</code></strong> — your local numbers used fallbacks; they are not comparable with
+the leaderboard. Run <code>verify</code> to see what the leaderboard would reject.</li>
+<li><strong><code>preferred_entity_relation_queries = 0</code></strong> — your top-1 entity is wrong on every query; the gated
+relation metric is unmeasurable on this submission (both gated rates are then reported as 0.0).</li>
+</ul>
+<h2 id="reading-the-metric-output">Reading the metric output</h2>
+<p>The headline keys in the order they typically matter most:</p>
+<ol>
+<li><strong><code>preferred_typed_mrr</code></strong> — primary leaderboard metric.</li>
+<li><strong><code>preferred_typed_hits_at_1</code></strong> — strict top-1.</li>
+<li><strong><code>hierarchy_aware_typed_ndcg_at_10</code></strong> — secondary, rewards hierarchically-close candidates.</li>
+<li><strong><code>preferred_entity_relation_accuracy</code></strong> — isolates the relation-typing sub-problem given a correct entity. Read alongside the <code>*_queries</code> support.</li>
+<li><strong><code>diagnostic_*</code></strong> keys — useful for fast iteration; they never decide the leaderboard ranking.</li>
+</ol>
+<p>Always report support counts alongside the headline numbers; a high score on a tiny support is weak evidence.</p>
+<h2 id="baseline-results">Baseline results</h2>
+<p>The organiser ships the test predictions of 13 systems under <code>baseline_predictions/</code> (run 0 as
+<code>&#x3C;task>.&#x3C;name>.tsv</code>, repeat runs as <code>&#x3C;task>.&#x3C;name>.run&#x3C;i>.tsv</code>). The numbers below are the
+<strong>v0.4.0</strong> results on the <strong>private test set</strong>. They are <strong>not comparable with results reported for
+earlier development versions</strong>, which had fewer subsumption-mode queries and a different query
+identity and scoring join.
+Stochastic systems were run three times (seeds 20260426–20260428) and are reported as <strong>mean ±
+sample standard deviation</strong>; deterministic systems ran once. The macro rows are the mean over runs
+of each run’s macro across the three tasks. Only <code>random</code> and <code>hybrid_lexical</code> are reproducible with
+this kit (<code>run-baseline</code>); the others are organiser-produced (GPU / PyKEEN / sentence-transformers /
+LogMap / Soufflé) and ship as prediction files:</p>
+<ul>
+<li><code>exact_lexical</code>, <code>word_embedding_based</code> (all-MiniLM-L12-v2 cosine), the KGE family (<code>transe</code>,
+<code>distmult</code>, <code>complex</code>, <code>rotate</code>; PyKEEN, dim 128, ≤ 50 epochs);</li>
+<li><code>logmap</code> — LogMap 4.0 MATCHER on the full ontologies, confidence for returned typed mappings and
+−1.0 otherwise. Its SNOMED-FMA run did not finish within the 12 h limit, so it returns nothing on
+SNOMED-FMA and that row is the scorer’s tie order;</li>
+<li><code>text_ranker_minilm</code> — frozen all-MiniLM-L12-v2 class embeddings + a trained relation head;
+<code>text_ranker_minilm_reach</code> / <code>_closure</code> — the same plus OWL 2 RL support from named-class
+reachability / the full released closure over the public train mappings (weight α chosen on
+validation MRR; this build selected α = 0 for both, so both rank exactly as <code>text_ranker_minilm</code>);</li>
+<li><code>cross_encoder_minilm</code> — fine-tuned ms-marco-MiniLM-L-12-v2 with a three-relation head.</li>
+</ul>
+<h3 id="v040-macro-across-tasks-private-test-gold">v0.4.0, macro across tasks, private test gold</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table class="table-wide">
+<thead>
+<tr>
+<th>System</th>
+<th>Runs</th>
+<th>Pref. Typed MRR</th>
+<th>H-nDCG@10</th>
+<th>H@1</th>
+<th>H@5</th>
+<th>H@10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>random</code></td>
+<td>3</td>
+<td>0.0376 ± 0.0012</td>
+<td>0.0445 ± 0.0008</td>
+<td>0.0071 ± 0.0013</td>
+<td>0.0336 ± 0.0017</td>
+<td>0.0676 ± 0.0009</td>
+</tr>
+<tr>
+<td><code>exact_lexical</code></td>
+<td>1 (det.)</td>
+<td>0.0599</td>
+<td>0.0497</td>
+<td>0.0357</td>
+<td>0.0543</td>
+<td>0.0806</td>
+</tr>
+<tr>
+<td><code>hybrid_lexical</code></td>
+<td>1 (det.)</td>
+<td>0.4030</td>
+<td>0.3647</td>
+<td>0.3342</td>
+<td>0.4773</td>
+<td>0.5376</td>
+</tr>
+<tr>
+<td><code>word_embedding_based</code></td>
+<td>1 (det.)</td>
+<td>0.4123</td>
+<td>0.3652</td>
+<td>0.3397</td>
+<td>0.4826</td>
+<td>0.5554</td>
+</tr>
+<tr>
+<td><code>transe</code></td>
+<td>3</td>
+<td>0.0837 ± 0.0039</td>
+<td>0.0728 ± 0.0133</td>
+<td>0.0241 ± 0.0019</td>
+<td>0.1026 ± 0.0062</td>
+<td>0.1833 ± 0.0113</td>
+</tr>
+<tr>
+<td><code>distmult</code></td>
+<td>3</td>
+<td>0.0925 ± 0.0029</td>
+<td>0.1433 ± 0.0003</td>
+<td>0.0218 ± 0.0023</td>
+<td>0.1213 ± 0.0033</td>
+<td>0.2276 ± 0.0036</td>
+</tr>
+<tr>
+<td><code>complex</code></td>
+<td>3</td>
+<td>0.0893 ± 0.0008</td>
+<td>0.1013 ± 0.0012</td>
+<td>0.0289 ± 0.0008</td>
+<td>0.1210 ± 0.0012</td>
+<td>0.1973 ± 0.0025</td>
+</tr>
+<tr>
+<td><code>rotate</code></td>
+<td>3</td>
+<td>0.1840 ± 0.0037</td>
+<td>0.1937 ± 0.0049</td>
+<td>0.1061 ± 0.0022</td>
+<td>0.2453 ± 0.0078</td>
+<td>0.3227 ± 0.0052</td>
+</tr>
+<tr>
+<td><code>logmap</code>‡</td>
+<td>1 (det.)</td>
+<td>0.2807 [0.3983]</td>
+<td>0.1622 [0.2210]</td>
+<td>0.2586 [0.3817]</td>
+<td>0.2795 [0.3971]</td>
+<td>0.3010 [0.4079]</td>
+</tr>
+<tr>
+<td><code>text_ranker_minilm</code></td>
+<td>3</td>
+<td>0.6609 ± 0.0023</td>
+<td>0.5854 ± 0.0015</td>
+<td>0.5673 ± 0.0029</td>
+<td>0.7693 ± 0.0024</td>
+<td>0.8382 ± 0.0010</td>
+</tr>
+<tr>
+<td><code>text_ranker_minilm_reach</code></td>
+<td>3</td>
+<td>0.6609 ± 0.0023</td>
+<td>0.5854 ± 0.0015</td>
+<td>0.5673 ± 0.0029</td>
+<td>0.7693 ± 0.0024</td>
+<td>0.8382 ± 0.0010</td>
+</tr>
+<tr>
+<td><code>text_ranker_minilm_closure</code></td>
+<td>3</td>
+<td>0.6609 ± 0.0023</td>
+<td>0.5854 ± 0.0015</td>
+<td>0.5673 ± 0.0029</td>
+<td>0.7693 ± 0.0024</td>
+<td>0.8382 ± 0.0010</td>
+</tr>
+<tr>
+<td><code>cross_encoder_minilm</code></td>
+<td>3</td>
+<td>0.7711 ± 0.0036</td>
+<td>0.7195 ± 0.0052</td>
+<td>0.7004 ± 0.0041</td>
+<td>0.8551 ± 0.0042</td>
+<td>0.9061 ± 0.0032</td>
+</tr>
+</tbody>
+</table></div>
+<p>‡ LogMap’s SNOMED-FMA run did not finish within the 12 h limit and counts as returning no mappings, so its SNOMED-FMA score is the scorer’s tie order. The value in brackets is its macro over the two tasks it returned mappings for (NCIT-DOID, SNOMED-NCIT), for context only; the ranking uses the three-task macro like every other system.</p>
+<p>The untrained lexical and sentence-embedding baselines rank <code>equivalent</code> first for every candidate,
+so they do well on equivalence-mode queries and poorly on subsumption-mode ones; the trained text
+systems learn the relation as well as the target.</p>
+<h3 id="reproduce-the-kit-runnable-baselines-locally-public-valid-split">Reproduce the kit-runnable baselines locally (public valid split)</h3>
+<p>Running <code>random</code> and <code>hybrid_lexical</code> through the kit on the <strong>public</strong> <code>valid</code> split of v0.4.0
+(macro across the three tasks, <code>score --strict</code>) gives:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Baseline</th>
+<th align="right">Pref. Typed MRR</th>
+<th align="right">H-nDCG@10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>random</code></td>
+<td align="right">0.0372</td>
+<td align="right">0.0459</td>
+</tr>
+<tr>
+<td><code>hybrid_lexical</code></td>
+<td align="right">0.4014</td>
+<td align="right">0.3613</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are close to the test rows above but <strong>not identical</strong>: the kit scores the public <code>valid</code>
+split while the table above scores the private <code>test</code> split (and the kit’s <code>random</code> draws its own
+seeded scores). The metric implementation is the same code path. To reproduce them, run
+<code>run-baseline --split valid</code> for each of the three tasks, join the three files under one header and
+<code>score --strict</code> the result; the kit’s <code>README.md</code> gives the exact commands.</p>
+<h3 id="per-task-breakdown-v040-private-test-gold">Per-task breakdown (v0.4.0, private test gold)</h3>
+<p><strong>NCIT-DOID</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table class="table-wide">
+<thead>
+<tr>
+<th>System</th>
+<th>Runs</th>
+<th>Pref. Typed MRR</th>
+<th>H-nDCG@10</th>
+<th>H@1</th>
+<th>H@5</th>
+<th>H@10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>random</code></td>
+<td>3</td>
+<td>0.0391 ± 0.0017</td>
+<td>0.0468 ± 0.0016</td>
+<td>0.0082 ± 0.0019</td>
+<td>0.0356 ± 0.0027</td>
+<td>0.0705 ± 0.0028</td>
+</tr>
+<tr>
+<td><code>exact_lexical</code></td>
+<td>1 (det.)</td>
+<td>0.1088</td>
+<td>0.0821</td>
+<td>0.0903</td>
+<td>0.1011</td>
+<td>0.1152</td>
+</tr>
+<tr>
+<td><code>hybrid_lexical</code></td>
+<td>1 (det.)</td>
+<td>0.4106</td>
+<td>0.3697</td>
+<td>0.3335</td>
+<td>0.4973</td>
+<td>0.5645</td>
+</tr>
+<tr>
+<td><code>word_embedding_based</code></td>
+<td>1 (det.)</td>
+<td>0.4266</td>
+<td>0.3850</td>
+<td>0.3406</td>
+<td>0.5152</td>
+<td>0.6033</td>
+</tr>
+<tr>
+<td><code>transe</code></td>
+<td>3</td>
+<td>0.0771 ± 0.0045</td>
+<td>0.0625 ± 0.0130</td>
+<td>0.0225 ± 0.0029</td>
+<td>0.0951 ± 0.0078</td>
+<td>0.1606 ± 0.0090</td>
+</tr>
+<tr>
+<td><code>distmult</code></td>
+<td>3</td>
+<td>0.0871 ± 0.0004</td>
+<td>0.1439 ± 0.0038</td>
+<td>0.0201 ± 0.0029</td>
+<td>0.1161 ± 0.0080</td>
+<td>0.2103 ± 0.0115</td>
+</tr>
+<tr>
+<td><code>complex</code></td>
+<td>3</td>
+<td>0.0895 ± 0.0008</td>
+<td>0.1046 ± 0.0005</td>
+<td>0.0249 ± 0.0011</td>
+<td>0.1245 ± 0.0046</td>
+<td>0.2110 ± 0.0018</td>
+</tr>
+<tr>
+<td><code>rotate</code></td>
+<td>3</td>
+<td>0.1994 ± 0.0081</td>
+<td>0.1968 ± 0.0062</td>
+<td>0.1161 ± 0.0057</td>
+<td>0.2712 ± 0.0163</td>
+<td>0.3481 ± 0.0123</td>
+</tr>
+<tr>
+<td><code>logmap</code></td>
+<td>1 (det.)</td>
+<td>0.4172</td>
+<td>0.2365</td>
+<td>0.4008</td>
+<td>0.4159</td>
+<td>0.4271</td>
+</tr>
+<tr>
+<td><code>text_ranker_minilm</code></td>
+<td>3</td>
+<td>0.5862 ± 0.0044</td>
+<td>0.5338 ± 0.0042</td>
+<td>0.4773 ± 0.0055</td>
+<td>0.7108 ± 0.0058</td>
+<td>0.8004 ± 0.0030</td>
+</tr>
+<tr>
+<td><code>text_ranker_minilm_reach</code></td>
+<td>3</td>
+<td>0.5862 ± 0.0044</td>
+<td>0.5338 ± 0.0042</td>
+<td>0.4773 ± 0.0055</td>
+<td>0.7108 ± 0.0058</td>
+<td>0.8004 ± 0.0030</td>
+</tr>
+<tr>
+<td><code>text_ranker_minilm_closure</code></td>
+<td>3</td>
+<td>0.5862 ± 0.0044</td>
+<td>0.5338 ± 0.0042</td>
+<td>0.4773 ± 0.0055</td>
+<td>0.7108 ± 0.0058</td>
+<td>0.8004 ± 0.0030</td>
+</tr>
+<tr>
+<td><code>cross_encoder_minilm</code></td>
+<td>3</td>
+<td>0.7333 ± 0.0055</td>
+<td>0.6803 ± 0.0084</td>
+<td>0.6526 ± 0.0072</td>
+<td>0.8323 ± 0.0041</td>
+<td>0.8914 ± 0.0034</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>SNOMED-FMA</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table class="table-wide">
+<thead>
+<tr>
+<th>System</th>
+<th>Runs</th>
+<th>Pref. Typed MRR</th>
+<th>H-nDCG@10</th>
+<th>H@1</th>
+<th>H@5</th>
+<th>H@10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>random</code></td>
+<td>3</td>
+<td>0.0365 ± 0.0016</td>
+<td>0.0418 ± 0.0005</td>
+<td>0.0066 ± 0.0021</td>
+<td>0.0314 ± 0.0018</td>
+<td>0.0649 ± 0.0005</td>
+</tr>
+<tr>
+<td><code>exact_lexical</code></td>
+<td>1 (det.)</td>
+<td>0.0455</td>
+<td>0.0446</td>
+<td>0.0125</td>
+<td>0.0443</td>
+<td>0.0872</td>
+</tr>
+<tr>
+<td><code>hybrid_lexical</code></td>
+<td>1 (det.)</td>
+<td>0.3865</td>
+<td>0.3598</td>
+<td>0.3086</td>
+<td>0.4734</td>
+<td>0.5495</td>
+</tr>
+<tr>
+<td><code>word_embedding_based</code></td>
+<td>1 (det.)</td>
+<td>0.3619</td>
+<td>0.3145</td>
+<td>0.2864</td>
+<td>0.4325</td>
+<td>0.5079</td>
+</tr>
+<tr>
+<td><code>transe</code></td>
+<td>3</td>
+<td>0.0890 ± 0.0028</td>
+<td>0.0742 ± 0.0113</td>
+<td>0.0276 ± 0.0010</td>
+<td>0.1099 ± 0.0039</td>
+<td>0.1966 ± 0.0110</td>
+</tr>
+<tr>
+<td><code>distmult</code></td>
+<td>3</td>
+<td>0.0897 ± 0.0043</td>
+<td>0.1371 ± 0.0028</td>
+<td>0.0172 ± 0.0021</td>
+<td>0.1168 ± 0.0093</td>
+<td>0.2277 ± 0.0119</td>
+</tr>
+<tr>
+<td><code>complex</code></td>
+<td>3</td>
+<td>0.0785 ± 0.0014</td>
+<td>0.0814 ± 0.0021</td>
+<td>0.0253 ± 0.0018</td>
+<td>0.0982 ± 0.0004</td>
+<td>0.1696 ± 0.0054</td>
+</tr>
+<tr>
+<td><code>rotate</code></td>
+<td>3</td>
+<td>0.1706 ± 0.0026</td>
+<td>0.1702 ± 0.0038</td>
+<td>0.0966 ± 0.0013</td>
+<td>0.2249 ± 0.0061</td>
+<td>0.3017 ± 0.0063</td>
+</tr>
+<tr>
+<td><code>logmap</code></td>
+<td>1 (det.)</td>
+<td>0.0455</td>
+<td>0.0446</td>
+<td>0.0125</td>
+<td>0.0443</td>
+<td>0.0872</td>
+</tr>
+<tr>
+<td><code>text_ranker_minilm</code></td>
+<td>3</td>
+<td>0.7138 ± 0.0019</td>
+<td>0.6315 ± 0.0041</td>
+<td>0.6277 ± 0.0021</td>
+<td>0.8162 ± 0.0023</td>
+<td>0.8730 ± 0.0010</td>
+</tr>
+<tr>
+<td><code>text_ranker_minilm_reach</code></td>
+<td>3</td>
+<td>0.7138 ± 0.0019</td>
+<td>0.6315 ± 0.0041</td>
+<td>0.6277 ± 0.0021</td>
+<td>0.8162 ± 0.0023</td>
+<td>0.8730 ± 0.0010</td>
+</tr>
+<tr>
+<td><code>text_ranker_minilm_closure</code></td>
+<td>3</td>
+<td>0.7138 ± 0.0019</td>
+<td>0.6315 ± 0.0041</td>
+<td>0.6277 ± 0.0021</td>
+<td>0.8162 ± 0.0023</td>
+<td>0.8730 ± 0.0010</td>
+</tr>
+<tr>
+<td><code>cross_encoder_minilm</code></td>
+<td>3</td>
+<td>0.8063 ± 0.0043</td>
+<td>0.7566 ± 0.0029</td>
+<td>0.7452 ± 0.0072</td>
+<td>0.8770 ± 0.0049</td>
+<td>0.9208 ± 0.0038</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>SNOMED-NCIT</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table class="table-wide">
+<thead>
+<tr>
+<th>System</th>
+<th>Runs</th>
+<th>Pref. Typed MRR</th>
+<th>H-nDCG@10</th>
+<th>H@1</th>
+<th>H@5</th>
+<th>H@10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>random</code></td>
+<td>3</td>
+<td>0.0373 ± 0.0006</td>
+<td>0.0448 ± 0.0005</td>
+<td>0.0064 ± 0.0004</td>
+<td>0.0339 ± 0.0007</td>
+<td>0.0675 ± 0.0004</td>
+</tr>
+<tr>
+<td><code>exact_lexical</code></td>
+<td>1 (det.)</td>
+<td>0.0255</td>
+<td>0.0223</td>
+<td>0.0042</td>
+<td>0.0174</td>
+<td>0.0395</td>
+</tr>
+<tr>
+<td><code>hybrid_lexical</code></td>
+<td>1 (det.)</td>
+<td>0.4118</td>
+<td>0.3645</td>
+<td>0.3605</td>
+<td>0.4612</td>
+<td>0.4989</td>
+</tr>
+<tr>
+<td><code>word_embedding_based</code></td>
+<td>1 (det.)</td>
+<td>0.4486</td>
+<td>0.3962</td>
+<td>0.3922</td>
+<td>0.5001</td>
+<td>0.5550</td>
+</tr>
+<tr>
+<td><code>transe</code></td>
+<td>3</td>
+<td>0.0849 ± 0.0055</td>
+<td>0.0818 ± 0.0162</td>
+<td>0.0221 ± 0.0023</td>
+<td>0.1026 ± 0.0100</td>
+<td>0.1927 ± 0.0184</td>
+</tr>
+<tr>
+<td><code>distmult</code></td>
+<td>3</td>
+<td>0.1007 ± 0.0052</td>
+<td>0.1489 ± 0.0032</td>
+<td>0.0282 ± 0.0028</td>
+<td>0.1311 ± 0.0102</td>
+<td>0.2449 ± 0.0109</td>
+</tr>
+<tr>
+<td><code>complex</code></td>
+<td>3</td>
+<td>0.0999 ± 0.0030</td>
+<td>0.1180 ± 0.0038</td>
+<td>0.0364 ± 0.0021</td>
+<td>0.1403 ± 0.0044</td>
+<td>0.2114 ± 0.0039</td>
+</tr>
+<tr>
+<td><code>rotate</code></td>
+<td>3</td>
+<td>0.1819 ± 0.0029</td>
+<td>0.2142 ± 0.0050</td>
+<td>0.1055 ± 0.0019</td>
+<td>0.2398 ± 0.0047</td>
+<td>0.3184 ± 0.0041</td>
+</tr>
+<tr>
+<td><code>logmap</code></td>
+<td>1 (det.)</td>
+<td>0.3794</td>
+<td>0.2055</td>
+<td>0.3626</td>
+<td>0.3782</td>
+<td>0.3888</td>
+</tr>
+<tr>
+<td><code>text_ranker_minilm</code></td>
+<td>3</td>
+<td>0.6826 ± 0.0017</td>
+<td>0.5911 ± 0.0009</td>
+<td>0.5968 ± 0.0026</td>
+<td>0.7810 ± 0.0010</td>
+<td>0.8410 ± 0.0015</td>
+</tr>
+<tr>
+<td><code>text_ranker_minilm_reach</code></td>
+<td>3</td>
+<td>0.6826 ± 0.0017</td>
+<td>0.5911 ± 0.0009</td>
+<td>0.5968 ± 0.0026</td>
+<td>0.7810 ± 0.0010</td>
+<td>0.8410 ± 0.0015</td>
+</tr>
+<tr>
+<td><code>text_ranker_minilm_closure</code></td>
+<td>3</td>
+<td>0.6826 ± 0.0017</td>
+<td>0.5911 ± 0.0009</td>
+<td>0.5968 ± 0.0026</td>
+<td>0.7810 ± 0.0010</td>
+<td>0.8410 ± 0.0015</td>
+</tr>
+<tr>
+<td><code>cross_encoder_minilm</code></td>
+<td>3</td>
+<td>0.7736 ± 0.0026</td>
+<td>0.7216 ± 0.0055</td>
+<td>0.7035 ± 0.0026</td>
+<td>0.8559 ± 0.0039</td>
+<td>0.9059 ± 0.0030</td>
+</tr>
+</tbody>
+</table></div> </div> <nav class="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm" aria-label="Documentation pager"> <a href="/documentation/"><span aria-hidden="true">← </span>Overview</a> <a href="/documentation/submission_format/">Submission format<span aria-hidden="true"> →</span></a> </nav> <p class="mt-4 text-xs text-muted">
+This page is rendered from <a href="https://github.com/liseda-lab/BioKG-Align-kit/blob/main/documentation/building_with_kit.md"><code>documentation/building_with_kit.md</code></a> in the starting kit.
+</p> </article> <aside class="hidden xl:block xl:sticky xl:top-24 xl:self-start"> <nav class="toc" aria-label="On this page"> <p class="mb-2 font-mono text-xs uppercase tracking-wider text-muted">On this page</p> <a href="#workflow-1--try-the-bundled-mini-example">Workflow 1 — Try the bundled mini example</a><a href="#workflow-2--sanity-check-on-the-canonical-fixture">Workflow 2 — Sanity-check on the canonical fixture</a><a href="#workflow-3--score-your-own-model-against-the-public-data">Workflow 3 — Score your own model against the public data</a><a href="#workflow-4--use-the-datalog-projected-graph">Workflow 4 — Use the Datalog-projected graph</a><a href="#workflow-5--score-owl-2-rl-mapping-conflicts">Workflow 5 — Score OWL 2 RL mapping conflicts</a><a href="#workflow-6--rebuild-a-graded-relevance-file">Workflow 6 — Rebuild a graded-relevance file</a><a href="#workflow-7--verify-the-real-submission-shape-against-the-public-test-candidates">Workflow 7 — Verify the real submission shape against the public test candidates</a><a href="#workflow-8--coherence-checking-your-mappings-canary-individuals">Workflow 8 — Coherence checking your mappings (canary individuals)</a><a href="#failure-modes-worth-knowing-about">Failure modes worth knowing about</a><a href="#reading-the-metric-output">Reading the metric output</a><a href="#baseline-results">Baseline results</a> </nav> </aside> </div>  </main> <footer class="border-t border-line"> <div class="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 md:grid-cols-4"> <div> <p class="font-display text-lg font-semibold text-ink">BioKG-Align</p> <p class="mt-2 max-w-[34ch] text-sm text-muted">Biomedical ontology alignment as typed link prediction. A benchmark with a standing leaderboard.</p> </div> <nav aria-label="Site map"> <h2 class="font-mono text-xs uppercase tracking-wider text-muted">Explore</h2> <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-1"> <li><a href="/">Home</a></li> <li><a href="/task/">Task &amp; Evaluation</a></li><li><a href="/data/">Data</a></li><li><a href="/participate/">Participate</a></li><li><a href="/baselines/">Baselines</a></li><li><a href="/leaderboard/">Leaderboard</a></li><li><a href="/documentation/">Documentation</a></li><li><a href="/faq/">FAQ</a></li> </ul> </nav> <nav aria-label="Project"> <h2 class="font-mono text-xs uppercase tracking-wider text-muted">Project</h2> <ul class="mt-3 space-y-2 text-sm"> <li><a href="/organisers/">Organisers</a></li> <li><a href="/organisers/#contact">Contact</a></li> <li><a href="/data/#cite">How to cite</a></li> <li><a href="https://github.com/liseda-lab/BioKG-Align-kit">Starting kit on GitHub</a></li> <li><a href="https://github.com/liseda-lab/BioKG-Align-kit/blob/main/LICENSE">Kit licence (Apache-2.0)</a></li> </ul> </nav> <nav aria-label="Policies"> <h2 class="font-mono text-xs uppercase tracking-wider text-muted">Site</h2> <ul class="mt-3 space-y-2 text-sm"> <li><a href="/privacy/">Privacy note</a></li> <li><a href="/accessibility/">Accessibility statement</a></li> </ul> </nav> </div> <div class="mx-auto max-w-6xl px-4 pb-12"> <p class="border-t border-line pt-6 text-xs text-muted">
+Data release v0.4.0 · starting kit 0.4.0 · 2027 edition.
+      Systems evaluated on this benchmark are research prototypes and must not be used for
+      clinical decision-making without independent expert validation.
+</p> </div> </footer> <script type="module">const c=document.documentElement,n=document.getElementById("theme-toggle");if(n){const t=()=>c.getAttribute("data-theme")??(window.matchMedia?.("(prefers-color-scheme: dark)").matches?"dark":"light"),o=a=>n.setAttribute("aria-label",a==="dark"?"Switch to light theme":"Switch to dark theme");o(t()),n.hidden=!1,n.addEventListener("click",()=>{const a=t()==="dark"?"light":"dark";c.setAttribute("data-theme",a),o(a);try{localStorage.setItem("bka-theme",a)}catch{}})}const e=document.querySelector("details.nav-menu");e&&(e.addEventListener("keydown",t=>{t.key==="Escape"&&e.open&&(e.open=!1,e.querySelector("summary")?.focus())}),document.addEventListener("click",t=>{e.open&&!e.contains(t.target)&&(e.open=!1)}));</script> </body> </html>

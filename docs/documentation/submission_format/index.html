@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+      // Theme boot: runs before first paint. An explicit choice stored by the
+      // toggle wins; otherwise the attribute stays unset and CSS follows the
+      // operating-system preference.
+      (function () {
+        try {
+          var t = localStorage.getItem('bka-theme');
+          if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0c6a52" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)"><title>Submission format | BioKG-Align</title><meta name="description" content="The five-column, ID-joined submission TSV: columns, types and header. Part of the BioKG-Align starting kit's documentation."><link rel="canonical" href="https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/submission_format/"><meta property="og:title" content="Submission format"><meta property="og:description" content="The five-column, ID-joined submission TSV: columns, types and header. Part of the BioKG-Align starting kit's documentation."><meta property="og:type" content="website"><meta property="og:locale" content="en_GB"><meta property="og:site_name" content="BioKG-Align"><meta property="og:url" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/submission_format/"><meta property="og:image" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png"><meta property="og:image:alt" content="BioKG-Align wordmark with the line &#34;Biomedical ontology alignment as typed link prediction&#34; beside a small graph of five linked nodes."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Submission format"><meta name="twitter:description" content="The five-column, ID-joined submission TSV: columns, types and header. Part of the BioKG-Align starting kit's documentation."><meta name="twitter:image" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png"><meta name="twitter:image:alt" content="BioKG-Align wordmark with the line &#34;Biomedical ontology alignment as typed link prediction&#34; beside a small graph of five linked nodes."><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Submission format | BioKG-Align","description":"The five-column, ID-joined submission TSV: columns, types and header. Part of the BioKG-Align starting kit's documentation.","url":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/submission_format/","image":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png","isPartOf":{"@type":"WebSite","name":"BioKG-Align","url":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/"}}</script><link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_astro/_id_.CQlRs0BK.css">
+<link rel="stylesheet" href="/_astro/_id_.DTeXnA8s.css"></head> <body class="flex min-h-screen flex-col"> <a class="skip-link" href="#main">Skip to content</a> <header class="sticky top-0 z-50 border-b border-line bg-bg/90 backdrop-blur"> <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3"> <a href="/" class="mr-auto no-underline" aria-label="BioKG-Align home"><span class="inline-flex items-center gap-2 font-display text-[1.18rem] font-semibold text-ink"> <svg class="text-accent" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false"> <path d="M16 15 8 8M16 15l8-7M16 15v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path> <circle cx="8" cy="8" r="3" fill="currentColor"></circle> <circle cx="24" cy="8" r="3" fill="currentColor"></circle> <circle cx="16" cy="25" r="3" fill="currentColor"></circle> <circle cx="16" cy="15" r="2.4" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"></circle> </svg>
+BioKG-Align
+</span></a> <nav class="hidden items-center gap-5 text-sm font-medium lg:flex" aria-label="Primary"> <a href="/task/" class="nav-link">Task</a><a href="/data/" class="nav-link">Data</a><a href="/participate/" class="nav-link">Participate</a><a href="/baselines/" class="nav-link">Baselines</a><a href="/leaderboard/" class="nav-link">Leaderboard</a><a href="/documentation/" class="nav-link" aria-current="true">Documentation</a><a href="/faq/" class="nav-link">FAQ</a> </nav> <a class="btn btn-sm btn-primary hidden text-sm sm:inline-flex" href="https://github.com/liseda-lab/BioKG-Align-kit">Starting kit<span class="sr-only"> on GitHub</span> <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg> </a> <button id="theme-toggle" type="button" hidden aria-label="Switch to dark theme" class="grid h-10 w-10 cursor-pointer place-items-center rounded-lg border border-line-strong text-ink hover:bg-surface-2"> <svg class="icon-moon h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg> <svg class="icon-sun h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"></path></svg> </button> <details class="nav-menu relative lg:hidden"> <summary class="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-lg border border-line-strong text-ink" aria-label="Menu"> <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg> </summary> <nav class="absolute right-0 mt-2 flex w-60 flex-col gap-1 rounded-xl border border-line bg-surface p-3 text-sm font-medium shadow-lg" aria-label="Primary (menu)"> <a href="/task/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Task</a><a href="/data/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Data</a><a href="/participate/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Participate</a><a href="/baselines/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Baselines</a><a href="/leaderboard/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Leaderboard</a><a href="/documentation/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2" aria-current="true">Documentation</a><a href="/faq/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">FAQ</a> <a class="btn btn-sm btn-primary mt-2 justify-center text-sm" href="https://github.com/liseda-lab/BioKG-Align-kit">Starting kit on GitHub</a> </nav> </details> </div> </header> <main id="main" tabindex="-1" class="flex-1">  <div class="mx-auto grid max-w-6xl gap-x-10 px-4 py-10 md:py-14 lg:grid-cols-[13.5rem_minmax(0,1fr)] xl:grid-cols-[13.5rem_minmax(0,1fr)_12rem]"> <aside class="lg:sticky lg:top-24 lg:self-start"> <details class="card mb-6 lg:hidden"> <summary class="cursor-pointer font-semibold text-ink">Documentation pages</summary> <nav class="docs-nav mt-3" aria-label="Documentation pages"> <a href="/documentation/">Overview</a> <a href="/documentation/building_with_kit/">Building with the kit</a><a href="/documentation/submission_format/" aria-current="page">Submission format</a><a href="/documentation/submission_scoring/">Submission scoring</a><a href="/documentation/metric_families/">Metric families</a><a href="/documentation/graded_relevance/">Graded relevance</a><a href="/documentation/pool_model/">Pool model</a><a href="/documentation/data_card/">Data card</a> </nav> </details> <nav class="docs-nav hidden lg:block" aria-label="Documentation"> <p class="mb-2 px-3 font-mono text-xs uppercase tracking-wider text-muted">Documentation</p> <a href="/documentation/">Overview</a> <a href="/documentation/building_with_kit/">Building with the kit</a><a href="/documentation/submission_format/" aria-current="page">Submission format</a><a href="/documentation/submission_scoring/">Submission scoring</a><a href="/documentation/metric_families/">Metric families</a><a href="/documentation/graded_relevance/">Graded relevance</a><a href="/documentation/pool_model/">Pool model</a><a href="/documentation/data_card/">Data card</a> </nav> </aside> <article class="min-w-0"> <span class="eyebrow">Kit 0.4.0 · release v0.4.0</span> <h1 class="mt-3 text-3xl md:text-4xl">Submission format</h1> <div class="prose mt-8"> <p>A BioKG-Align submission (kit 0.4.0, format id <code>biokg-align-submission-v0.4.0-ids</code>) is a
+single TSV file covering <strong>every task</strong>. Rows are joined to queries by their
+<code>QueryID</code>; the row order is irrelevant. This document defines the per-row structure;
+<a href="/documentation/submission_scoring/">submission_scoring.md</a> covers the join, the validation rules and the
+lenient local mode.</p>
+<h2 id="file-layout">File layout</h2>
+<ul>
+<li><strong>Separator:</strong> tab (<code>\t</code>).</li>
+<li><strong>Header row:</strong> required, exactly <code>QueryID\tSrcEntity\tTgtEntity\tRelation\tScore</code>.</li>
+<li><strong>Encoding:</strong> UTF-8. Identifiers in the released data are ASCII.</li>
+<li><strong>Line endings:</strong> LF (<code>\n</code>); CRLF is accepted.</li>
+<li><strong>One file for all tasks.</strong> The task of a row is the prefix of its <code>QueryID</code>.</li>
+</ul>
+<h2 id="columns">Columns</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QueryID</code></td>
+<td>string</td>
+<td>The query’s opaque identifier, copied from <code>tasks/&#x3C;task>/&#x3C;split>.cands.tsv</code> (pattern <code>^[A-Z]+-[A-Z]+-[0-9a-f]{8}$</code>, e.g. <code>SNOMED-FMA-3fa94c0e</code>).</td>
+</tr>
+<tr>
+<td><code>SrcEntity</code></td>
+<td>string</td>
+<td>The query’s source entity, exactly as in the candidate file.</td>
+</tr>
+<tr>
+<td><code>TgtEntity</code></td>
+<td>string</td>
+<td>A member of the query’s candidate set.</td>
+</tr>
+<tr>
+<td><code>Relation</code></td>
+<td>string</td>
+<td>One of <code>equivalent</code>, <code>source_subsumed_by_target</code>, <code>source_subsumes_target</code>.</td>
+</tr>
+<tr>
+<td><code>Score</code></td>
+<td>float</td>
+<td>Higher = more confident. Any finite float (negative values included); NaN and infinity are rejected.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every query must carry <strong>exactly one row per (candidate, relation) pair</strong>: 50 candidates × 3
+relations = 150 rows per query in the canonical release.</p>
+<h2 id="query-identity">Query identity</h2>
+<p><code>QueryID</code> is opaque: the eight hexadecimal digits are a keyed hash and carry no
+information about the query (in particular not its mode). A source entity may own two
+queries — an equivalence-mode and a subsumption-mode query — with different <code>QueryID</code>s and
+different candidate pools (see <a href="/documentation/pool_model/">pool_model.md</a>). Always key your own
+bookkeeping by <code>QueryID</code>, never by <code>SrcEntity</code>.</p>
+<h2 id="score-semantics">Score semantics</h2>
+<p>Only the order of scores within a query matters. Ties are broken deterministically by</p>
+<ol>
+<li>ascending <code>TgtEntity</code>, then</li>
+<li>relation order <code>equivalent</code> ≺ <code>source_subsumed_by_target</code> ≺ <code>source_subsumes_target</code>.</li>
+</ol>
+<h2 id="worked-example">Worked example</h2>
+<p>The first rows of a submission, with the tab-separated columns aligned here for reading (the
+identifiers are illustrative):</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>QueryID              SrcEntity        TgtEntity   Relation                    Score</span></span>
+<span class="line"><span>NCIT-DOID-5f0c2a91   NCIT:C2991       DOID:1909   equivalent                  0.987651</span></span>
+<span class="line"><span>NCIT-DOID-5f0c2a91   NCIT:C2991       DOID:1909   source_subsumed_by_target   0.123456</span></span>
+<span class="line"><span>NCIT-DOID-5f0c2a91   NCIT:C2991       DOID:1909   source_subsumes_target      0.012345</span></span>
+<span class="line"><span>SNOMED-FMA-0b7d33e4  SNOMED:80891009  FMA:7088    equivalent                  -1.5</span></span></code></pre>
+<p><code>biokg-align-kit run-baseline</code> writes a complete, valid file for any task and split, which is the
+quickest way to see a real one. <code>evaluation/sample_submission.tsv</code> in the release shows the header
+with two rows of an obviously fake query (<code>EXAMPLE-TASK-00000000</code>). <code>evaluation/submission_schema.json</code> (a copy of
+the kit’s <a href="/schemas/submission_schema_v0.4.0.json"><code>submission_schema.json</code></a>) states the contract in
+machine-readable form.</p>
+<h2 id="packaging-for-the-leaderboard">Packaging for the leaderboard</h2>
+<p>Upload a zip archive that contains the submission file. The file may have any name that ends
+in <code>.tsv</code> and does not start with a dot, and it must be the only such file in the archive; the
+leaderboard ignores everything else in the archive, including the <code>__MACOSX</code> entries that macOS
+adds. An archive with no such file, or with more than one, is rejected. To create one:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">zip</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> -X</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> submission.zip</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> submission.tsv</span></span></code></pre>
+<p>Check the file first:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">biokg-align-kit</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> verify</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --predictions</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> submission.tsv</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --data-dir</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#F0F3F6">$DATA</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF">"</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --split</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> test</span></span></code></pre>
+<p>A file the leaderboard rejects is not scored and does not count towards the submission limit;
+a valid file always does.</p>
+<h2 id="older-formats">Older formats</h2>
+<p>The positional four-column format of the development versions before v0.4.0 (<code>SrcEntity, TgtEntity, Relation, Score</code>, rows grouped by position into 150-row blocks) is no longer accepted:
+a file in that format is rejected with a header error.</p> </div> <nav class="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm" aria-label="Documentation pager"> <a href="/documentation/building_with_kit/"><span aria-hidden="true">← </span>Building with the kit</a> <a href="/documentation/submission_scoring/">Submission scoring<span aria-hidden="true"> →</span></a> </nav> <p class="mt-4 text-xs text-muted">
+This page is rendered from <a href="https://github.com/liseda-lab/BioKG-Align-kit/blob/main/documentation/submission_format.md"><code>documentation/submission_format.md</code></a> in the starting kit.
+</p> </article> <aside class="hidden xl:block xl:sticky xl:top-24 xl:self-start"> <nav class="toc" aria-label="On this page"> <p class="mb-2 font-mono text-xs uppercase tracking-wider text-muted">On this page</p> <a href="#file-layout">File layout</a><a href="#columns">Columns</a><a href="#query-identity">Query identity</a><a href="#score-semantics">Score semantics</a><a href="#worked-example">Worked example</a><a href="#packaging-for-the-leaderboard">Packaging for the leaderboard</a><a href="#older-formats">Older formats</a> </nav> </aside> </div>  </main> <footer class="border-t border-line"> <div class="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 md:grid-cols-4"> <div> <p class="font-display text-lg font-semibold text-ink">BioKG-Align</p> <p class="mt-2 max-w-[34ch] text-sm text-muted">Biomedical ontology alignment as typed link prediction. A benchmark with a standing leaderboard.</p> </div> <nav aria-label="Site map"> <h2 class="font-mono text-xs uppercase tracking-wider text-muted">Explore</h2> <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-1"> <li><a href="/">Home</a></li> <li><a href="/task/">Task &amp; Evaluation</a></li><li><a href="/data/">Data</a></li><li><a href="/participate/">Participate</a></li><li><a href="/baselines/">Baselines</a></li><li><a href="/leaderboard/">Leaderboard</a></li><li><a href="/documentation/">Documentation</a></li><li><a href="/faq/">FAQ</a></li> </ul> </nav> <nav aria-label="Project"> <h2 class="font-mono text-xs uppercase tracking-wider text-muted">Project</h2> <ul class="mt-3 space-y-2 text-sm"> <li><a href="/organisers/">Organisers</a></li> <li><a href="/organisers/#contact">Contact</a></li> <li><a href="/data/#cite">How to cite</a></li> <li><a href="https://github.com/liseda-lab/BioKG-Align-kit">Starting kit on GitHub</a></li> <li><a href="https://github.com/liseda-lab/BioKG-Align-kit/blob/main/LICENSE">Kit licence (Apache-2.0)</a></li> </ul> </nav> <nav aria-label="Policies"> <h2 class="font-mono text-xs uppercase tracking-wider text-muted">Site</h2> <ul class="mt-3 space-y-2 text-sm"> <li><a href="/privacy/">Privacy note</a></li> <li><a href="/accessibility/">Accessibility statement</a></li> </ul> </nav> </div> <div class="mx-auto max-w-6xl px-4 pb-12"> <p class="border-t border-line pt-6 text-xs text-muted">
+Data release v0.4.0 · starting kit 0.4.0 · 2027 edition.
+      Systems evaluated on this benchmark are research prototypes and must not be used for
+      clinical decision-making without independent expert validation.
+</p> </div> </footer> <script type="module">const c=document.documentElement,n=document.getElementById("theme-toggle");if(n){const t=()=>c.getAttribute("data-theme")??(window.matchMedia?.("(prefers-color-scheme: dark)").matches?"dark":"light"),o=a=>n.setAttribute("aria-label",a==="dark"?"Switch to light theme":"Switch to dark theme");o(t()),n.hidden=!1,n.addEventListener("click",()=>{const a=t()==="dark"?"light":"dark";c.setAttribute("data-theme",a),o(a);try{localStorage.setItem("bka-theme",a)}catch{}})}const e=document.querySelector("details.nav-menu");e&&(e.addEventListener("keydown",t=>{t.key==="Escape"&&e.open&&(e.open=!1,e.querySelector("summary")?.focus())}),document.addEventListener("click",t=>{e.open&&!e.contains(t.target)&&(e.open=!1)}));</script> </body> </html>

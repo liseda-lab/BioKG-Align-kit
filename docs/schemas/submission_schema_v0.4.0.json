@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://biokg-align.lasige.di.ciencias.ulisboa.pt/schemas/submission_schema_v0.4.0.json",
+  "title": "BioKG-Align v0.4.0 Submission Schema",
+  "description": "JSON-Schema description of the participant submission TSV of the BioKG-Align benchmark (ID-joined format). The submission is one tab-separated file covering every task; rows are joined to queries by the opaque QueryID, in any order. An instance of this schema is a descriptor of the format, not a submission; the TSV itself is validated by `biokg-align-kit verify`, which runs the leaderboard's strict loader.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "biokg-align-submission-v0.4.0-ids",
+      "description": "Format identifier. Not a column in the TSV; included here for tooling that wants to embed the schema reference."
+    },
+    "file_layout": {
+      "type": "object",
+      "description": "Per-row structure of the submission TSV.",
+      "properties": {
+        "separator": { "type": "string", "const": "\t" },
+        "header_row_required": { "type": "boolean", "const": true },
+        "columns": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": { "type": "string" },
+          "const": ["QueryID", "SrcEntity", "TgtEntity", "Relation", "Score"]
+        },
+        "column_types": {
+          "type": "object",
+          "properties": {
+            "QueryID": {
+              "type": "string",
+              "pattern": "^[A-Z]+-[A-Z]+-[0-9a-f]{8}$",
+              "description": "Opaque query identifier copied from tasks/<task>/<split>.cands.tsv (e.g. 'SNOMED-FMA-3fa94c0e'). The prefix is the task; the eight hex digits carry no information about the query."
+            },
+            "SrcEntity": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:.-]+$",
+              "description": "The query's source entity, exactly as in the candidate file."
+            },
+            "TgtEntity": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_:.-]+$",
+              "description": "Target entity identifier; must be a member of that query's candidate set."
+            },
+            "Relation": {
+              "type": "string",
+              "enum": [
+                "equivalent",
+                "source_subsumed_by_target",
+                "source_subsumes_target"
+              ],
+              "description": "Relation type."
+            },
+            "Score": {
+              "type": "number",
+              "description": "Finite real-valued confidence score (higher = more confident). Negative values are allowed; NaN and infinity are rejected."
+            }
+          },
+          "required": ["QueryID", "SrcEntity", "TgtEntity", "Relation", "Score"]
+        }
+      },
+      "required": ["separator", "header_row_required", "columns", "column_types"]
+    },
+    "query_layout": {
+      "type": "object",
+      "description": "How submission rows map to queries.",
+      "properties": {
+        "join": {
+          "type": "string",
+          "const": "rows are joined to queries by QueryID; row order is irrelevant",
+          "description": "The scorer never uses row position."
+        },
+        "files": {
+          "type": "string",
+          "const": "one file for all tasks",
+          "description": "A single submission covers every task; the QueryID prefix names the task."
+        },
+        "rows_per_query": {
+          "type": "string",
+          "const": "exactly candidate_count x 3: every (candidate, relation) pair of the query, once",
+          "description": "Canonical release: 50 candidates x 3 relations = 150 rows per query."
+        },
+        "candidate_count": {
+          "type": "integer",
+          "const": 50,
+          "description": "Number of candidate target entities per query in the canonical release (release_manifest.json['candidate_count'])."
+        },
+        "relations_per_query": {
+          "type": "integer",
+          "const": 3,
+          "description": "Number of relations scored per (query, candidate) pair."
+        }
+      },
+      "required": ["join", "files", "rows_per_query", "candidate_count", "relations_per_query"]
+    },
+    "validation_rules": {
+      "type": "object",
+      "description": "Rules applied by the leaderboard's scorer, the organisers' private test scoring and `biokg-align-kit verify` (strict mode, all fatal). The kit's local `score` command for train/valid is lenient by default and reports the same violations as warnings with a documented fallback (a wrong header, and a file in which no query has a valid row, remain errors); see documentation/submission_scoring.md.",
+      "properties": {
+        "fatal": {
+          "type": "array",
+          "items": { "type": "string" },
+          "const": [
+            "The header is exactly QueryID, SrcEntity, TgtEntity, Relation, Score (and every row has five fields)",
+            "Every QueryID exists in the split's candidate files, and every query appears",
+            "SrcEntity equals the query's source entity",
+            "TgtEntity is in the query's candidate set",
+            "Relation is one of equivalent, source_subsumed_by_target, source_subsumes_target",
+            "Score parses to a finite float",
+            "No duplicate (QueryID, TgtEntity, Relation)",
+            "Every query has exactly candidate_count x 3 rows"
+          ]
+        },
+        "warning": {
+          "type": "array",
+          "items": { "type": "string" },
+          "const": []
+        },
+        "silent_filter": {
+          "type": "array",
+          "items": { "type": "string" },
+          "const": []
+        }
+      },
+      "required": ["fatal", "warning", "silent_filter"]
+    },
+    "sizing": {
+      "type": "object",
+      "description": "Expected test-split file sizes for the v0.4.0 release.",
+      "properties": {
+        "n_queries_canonical": {
+          "type": "integer",
+          "const": 30261,
+          "description": "Total test queries across all three tasks in the v0.4.0 release."
+        },
+        "n_rows_canonical": {
+          "type": "integer",
+          "const": 4539150,
+          "description": "Total test submission rows for the v0.4.0 release (n_queries_canonical * 150)."
+        }
+      },
+      "required": ["n_queries_canonical", "n_rows_canonical"]
+    }
+  },
+  "required": ["format", "file_layout", "query_layout", "validation_rules", "sizing"],
+  "x-submission-tsv-excerpt": "QueryID\tSrcEntity\tTgtEntity\tRelation\tScore\nNCIT-DOID-5f0c2a91\tNCIT:C2991\tDOID:1909\tequivalent\t0.987651\nNCIT-DOID-5f0c2a91\tNCIT:C2991\tDOID:1909\tsource_subsumed_by_target\t0.123456\nNCIT-DOID-5f0c2a91\tNCIT:C2991\tDOID:1909\tsource_subsumes_target\t0.012345\nSNOMED-FMA-0b7d33e4\tSNOMED:80891009\tFMA:7088\tequivalent\t-1.5"
+}

@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+      // Theme boot: runs before first paint. An explicit choice stored by the
+      // toggle wins; otherwise the attribute stays unset and CSS follows the
+      // operating-system preference.
+      (function () {
+        try {
+          var t = localStorage.getItem('bka-theme');
+          if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0c6a52" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)"><title>Submission scoring | BioKG-Align</title><meta name="description" content="How rows are joined to queries by QueryID, the validation rules, and a worked example. Part of the BioKG-Align starting kit's documentation."><link rel="canonical" href="https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/submission_scoring/"><meta property="og:title" content="Submission scoring"><meta property="og:description" content="How rows are joined to queries by QueryID, the validation rules, and a worked example. Part of the BioKG-Align starting kit's documentation."><meta property="og:type" content="website"><meta property="og:locale" content="en_GB"><meta property="og:site_name" content="BioKG-Align"><meta property="og:url" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/submission_scoring/"><meta property="og:image" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png"><meta property="og:image:alt" content="BioKG-Align wordmark with the line &#34;Biomedical ontology alignment as typed link prediction&#34; beside a small graph of five linked nodes."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Submission scoring"><meta name="twitter:description" content="How rows are joined to queries by QueryID, the validation rules, and a worked example. Part of the BioKG-Align starting kit's documentation."><meta name="twitter:image" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png"><meta name="twitter:image:alt" content="BioKG-Align wordmark with the line &#34;Biomedical ontology alignment as typed link prediction&#34; beside a small graph of five linked nodes."><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Submission scoring | BioKG-Align","description":"How rows are joined to queries by QueryID, the validation rules, and a worked example. Part of the BioKG-Align starting kit's documentation.","url":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/submission_scoring/","image":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png","isPartOf":{"@type":"WebSite","name":"BioKG-Align","url":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/"}}</script><link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_astro/_id_.CQlRs0BK.css">
+<link rel="stylesheet" href="/_astro/_id_.DTeXnA8s.css"></head> <body class="flex min-h-screen flex-col"> <a class="skip-link" href="#main">Skip to content</a> <header class="sticky top-0 z-50 border-b border-line bg-bg/90 backdrop-blur"> <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3"> <a href="/" class="mr-auto no-underline" aria-label="BioKG-Align home"><span class="inline-flex items-center gap-2 font-display text-[1.18rem] font-semibold text-ink"> <svg class="text-accent" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false"> <path d="M16 15 8 8M16 15l8-7M16 15v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path> <circle cx="8" cy="8" r="3" fill="currentColor"></circle> <circle cx="24" cy="8" r="3" fill="currentColor"></circle> <circle cx="16" cy="25" r="3" fill="currentColor"></circle> <circle cx="16" cy="15" r="2.4" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"></circle> </svg>
+BioKG-Align
+</span></a> <nav class="hidden items-center gap-5 text-sm font-medium lg:flex" aria-label="Primary"> <a href="/task/" class="nav-link">Task</a><a href="/data/" class="nav-link">Data</a><a href="/participate/" class="nav-link">Participate</a><a href="/baselines/" class="nav-link">Baselines</a><a href="/leaderboard/" class="nav-link">Leaderboard</a><a href="/documentation/" class="nav-link" aria-current="true">Documentation</a><a href="/faq/" class="nav-link">FAQ</a> </nav> <a class="btn btn-sm btn-primary hidden text-sm sm:inline-flex" href="https://github.com/liseda-lab/BioKG-Align-kit">Starting kit<span class="sr-only"> on GitHub</span> <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg> </a> <button id="theme-toggle" type="button" hidden aria-label="Switch to dark theme" class="grid h-10 w-10 cursor-pointer place-items-center rounded-lg border border-line-strong text-ink hover:bg-surface-2"> <svg class="icon-moon h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg> <svg class="icon-sun h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"></path></svg> </button> <details class="nav-menu relative lg:hidden"> <summary class="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-lg border border-line-strong text-ink" aria-label="Menu"> <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg> </summary> <nav class="absolute right-0 mt-2 flex w-60 flex-col gap-1 rounded-xl border border-line bg-surface p-3 text-sm font-medium shadow-lg" aria-label="Primary (menu)"> <a href="/task/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Task</a><a href="/data/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Data</a><a href="/participate/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Participate</a><a href="/baselines/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Baselines</a><a href="/leaderboard/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Leaderboard</a><a href="/documentation/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2" aria-current="true">Documentation</a><a href="/faq/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">FAQ</a> <a class="btn btn-sm btn-primary mt-2 justify-center text-sm" href="https://github.com/liseda-lab/BioKG-Align-kit">Starting kit on GitHub</a> </nav> </details> </div> </header> <main id="main" tabindex="-1" class="flex-1">  <div class="mx-auto grid max-w-6xl gap-x-10 px-4 py-10 md:py-14 lg:grid-cols-[13.5rem_minmax(0,1fr)] xl:grid-cols-[13.5rem_minmax(0,1fr)_12rem]"> <aside class="lg:sticky lg:top-24 lg:self-start"> <details class="card mb-6 lg:hidden"> <summary class="cursor-pointer font-semibold text-ink">Documentation pages</summary> <nav class="docs-nav mt-3" aria-label="Documentation pages"> <a href="/documentation/">Overview</a> <a href="/documentation/building_with_kit/">Building with the kit</a><a href="/documentation/submission_format/">Submission format</a><a href="/documentation/submission_scoring/" aria-current="page">Submission scoring</a><a href="/documentation/metric_families/">Metric families</a><a href="/documentation/graded_relevance/">Graded relevance</a><a href="/documentation/pool_model/">Pool model</a><a href="/documentation/data_card/">Data card</a> </nav> </details> <nav class="docs-nav hidden lg:block" aria-label="Documentation"> <p class="mb-2 px-3 font-mono text-xs uppercase tracking-wider text-muted">Documentation</p> <a href="/documentation/">Overview</a> <a href="/documentation/building_with_kit/">Building with the kit</a><a href="/documentation/submission_format/">Submission format</a><a href="/documentation/submission_scoring/" aria-current="page">Submission scoring</a><a href="/documentation/metric_families/">Metric families</a><a href="/documentation/graded_relevance/">Graded relevance</a><a href="/documentation/pool_model/">Pool model</a><a href="/documentation/data_card/">Data card</a> </nav> </aside> <article class="min-w-0"> <span class="eyebrow">Kit 0.4.0 · release v0.4.0</span> <h1 class="mt-3 text-3xl md:text-4xl">Submission scoring</h1> <div class="prose mt-8"> <p>How a submission is joined to the queries, which violations are fatal, what the kit’s local
+lenient mode does instead, and how the per-query scores are computed. The implementation is
+<code>biokg_align_kit.scoring</code> — the <strong>single scorer</strong>: the leaderboard’s scoring program and the
+organisers’ private test scoring call the same functions.</p>
+<h2 id="the-join">The join</h2>
+<ol>
+<li>The <strong>query index</strong> is built from the candidate files of the split
+(<code>tasks/&#x3C;task>/&#x3C;split>.cands.tsv</code>, columns <code>QueryID, SrcEntity, TgtCandidates</code>). Each file
+must sit in a directory named after its task; every <code>QueryID</code> must carry that task as its
+prefix; IDs are unique across the release; pools contain no empty lists and no duplicates.</li>
+<li>Every submission row is attached to the query named by its <code>QueryID</code>. Row order never
+matters.</li>
+<li>Each query’s rows must cover the cartesian product <em>candidates × relations</em> exactly once.</li>
+</ol>
+<h2 id="rules-and-their-two-modes">Rules and their two modes</h2>
+<p><code>verify</code>, the leaderboard’s scorer and the organisers’ private test scoring are <strong>strict</strong>: every
+rule is fatal and the error names the offending queries and lines (at most 50 examples per
+rule). The kit’s <code>score</code> command for <strong>train/valid</strong> is <strong>lenient by default</strong>: the same checks
+run, every violation is reported as a warning with the fallback below, and scoring proceeds over
+the queries that are present. <code>score --strict</code> applies the leaderboard’s behaviour.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Rule</th>
+<th>Strict (leaderboard, <code>verify</code>, <code>score --strict</code>)</th>
+<th>Lenient (<code>score</code> on train/valid)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Header is exactly <code>QueryID, SrcEntity, TgtEntity, Relation, Score</code> (and every row has five fields)</td>
+<td>fatal</td>
+<td>header: fatal (nothing can be joined); malformed row: dropped</td>
+</tr>
+<tr>
+<td>2a</td>
+<td>Every <code>QueryID</code> exists in the index</td>
+<td>fatal</td>
+<td>row dropped, count reported</td>
+</tr>
+<tr>
+<td>2b</td>
+<td>Every indexed query appears</td>
+<td>fatal</td>
+<td>query skipped; <code>queries_expected</code> vs <code>queries_scored</code> reported</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>SrcEntity</code> equals the query’s source</td>
+<td>fatal</td>
+<td>row dropped</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>TgtEntity</code> is in the query’s candidate set</td>
+<td>fatal</td>
+<td>row dropped</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>Relation</code> is one of the three relations</td>
+<td>fatal</td>
+<td>row dropped</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>Score</code> parses to a finite float</td>
+<td>fatal</td>
+<td>row dropped</td>
+</tr>
+<tr>
+<td>7</td>
+<td>No duplicate <code>(QueryID, TgtEntity, Relation)</code></td>
+<td>fatal</td>
+<td>maximum score kept</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Every query has exactly <code>candidate_count × 3</code> rows</td>
+<td>fatal</td>
+<td>missing pairs of a present query filled with <code>-inf</code> (last rank), count reported</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lenient semantics, precisely:</p>
+<ul>
+<li>a query is <strong>present</strong> iff it keeps at least one valid row after invalid rows are dropped; a
+query whose rows were all dropped is skipped, not ranked as all-<code>-inf</code>;</li>
+<li>the reference files are validated before scoring is restricted to present queries;</li>
+<li>a task with no scored query reports only <code>{queries_expected, queries_scored: 0, submission_warnings}</code>;</li>
+<li>the macro averages the rate metrics over the tasks with at least one scored query, and sums
+the count metrics over every requested task (scoring 10 of 10 queries of task A and 0 of 90
+of task B reports <code>queries_expected = 100</code>, <code>queries_scored = 10</code>, <code>tasks_scored = 1</code>);</li>
+<li>a submission in which no query has a valid row raises, even in lenient mode;</li>
+<li>lenient results carry <code>queries_expected</code>, <code>queries_scored</code> and <code>submission_warnings</code> (the
+fallbacks applied for the task: one per dropped or merged row, one per missing query and one
+per missing pair, so it can exceed the number of violations listed in the warning text);
+violations no scored task can own — malformed
+rows, and unknown <code>QueryID</code>s without a task prefix or of a task that is not being scored — are
+reported in the macro block as <code>submission_warnings_unattributed</code>, and
+<code>submission_warnings_total</code> adds them to the per-task sum; the CLI prints that the numbers are
+<strong>not leaderboard-comparable</strong> whenever a warning fired.</li>
+</ul>
+<h2 id="the-reference-files-are-validated-too">The reference files are validated too</h2>
+<p>Before scoring a task, <code>score_task</code> loads <code>evaluation/&#x3C;task>/&#x3C;split>.answers.tsv</code>, its
+siblings <code>&#x3C;split>.preferred.tsv</code> and <code>&#x3C;split>.graded.tsv</code>, and <code>evaluation/query_metadata.tsv</code>,
+and runs the shared validator <code>biokg_align_kit.evaluation.validate_evaluation_set</code> — the same
+function the organiser’s release validation runs. It raises, naming the IDs, if any answers ID
+lacks exactly one preferred pair that is in its gold set and its pool; if a graded row names an
+off-pool target, an unknown relation, a gain outside (0, 1] or a duplicate pair; if the
+preferred pair’s gain is not 1.0; or if a query lacks its metadata row or the metadata
+<code>QueryMode</code> contradicts the preferred relation.</p>
+<h2 id="how-one-query-is-scored">How one query is scored</h2>
+<ol>
+<li>Its 150 rows are ranked by descending <code>Score</code>, ties broken by <code>TgtEntity</code> and then the
+relation order <code>equivalent</code> ≺ <code>source_subsumed_by_target</code> ≺ <code>source_subsumes_target</code>.</li>
+<li>The rank of the query’s single preferred <code>(target, relation)</code> pair gives the reciprocal
+rank (primary metric: macro Preferred Typed MRR) and Hits@K.</li>
+<li>The graded gains (see <a href="/documentation/graded_relevance/">graded_relevance.md</a>) give Hierarchy-Aware Typed
+nDCG@10 (secondary metric).</li>
+<li>If the top-ranked row’s target is the preferred target, the query also contributes to the
+gated relation-typing diagnostic with the top row’s relation.</li>
+</ol>
+<p>The per-task rates are arithmetic means over the task’s queries, except the two relation
+macro-F1 values (computed from the task’s confusion matrix) and the median rank; the macro is the
+unweighted mean over tasks. See <a href="/documentation/metric_families/">metric_families.md</a> for the key names.</p>
+<h2 id="worked-example-mini_paired-fixture">Worked example (mini_paired fixture)</h2>
+<p><code>examples/mini_paired</code> has two sources, each with an equivalence-mode and a
+subsumption-mode query whose pools differ:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">biokg-align-kit</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> run-baseline</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --data-dir</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> examples/mini_paired</span><span style="--shiki-light:#005CC5;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">    --task</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> NCIT-DOID</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --split</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> valid</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --baseline</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> hybrid_lexical</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --output</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> /tmp/sub.tsv</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">biokg-align-kit</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> verify</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --predictions</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> /tmp/sub.tsv</span><span style="--shiki-light:#005CC5;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">    --data-dir</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> examples/mini_paired</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --split</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> valid</span><span style="--shiki-light:#6A737D;--shiki-dark:#BDC4CC">          # strict: passes</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#FFB757">biokg-align-kit</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> score</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --predictions</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> /tmp/sub.tsv</span><span style="--shiki-light:#005CC5;--shiki-dark:#FF9492"> \</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF">    --data-dir</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> examples/mini_paired</span><span style="--shiki-light:#005CC5;--shiki-dark:#91CBFF"> --split</span><span style="--shiki-light:#032F62;--shiki-dark:#ADDCFF"> valid</span><span style="--shiki-light:#6A737D;--shiki-dark:#BDC4CC">          # 4 queries scored</span></span></code></pre>
+<p>Exchanging the <code>QueryID</code>s of one source’s two queries while keeping every row’s target and
+score is <strong>rejected</strong> by <code>verify</code> and by the leaderboard: some targets
+are not in the other query’s pool (<code>[off_pool_target]</code>, naming the query). In lenient mode the
+same file scores with warnings: the off-pool rows are dropped and the resulting missing pairs
+are filled with <code>-inf</code>. Permuting the rows of a valid file changes nothing.</p> </div> <nav class="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm" aria-label="Documentation pager"> <a href="/documentation/submission_format/"><span aria-hidden="true">← </span>Submission format</a> <a href="/documentation/metric_families/">Metric families<span aria-hidden="true"> →</span></a> </nav> <p class="mt-4 text-xs text-muted">
+This page is rendered from <a href="https://github.com/liseda-lab/BioKG-Align-kit/blob/main/documentation/submission_scoring.md"><code>documentation/submission_scoring.md</code></a> in the starting kit.
+</p> </article> <aside class="hidden xl:block xl:sticky xl:top-24 xl:self-start"> <nav class="toc" aria-label="On this page"> <p class="mb-2 font-mono text-xs uppercase tracking-wider text-muted">On this page</p> <a href="#the-join">The join</a><a href="#rules-and-their-two-modes">Rules and their two modes</a><a href="#the-reference-files-are-validated-too">The reference files are validated too</a><a href="#how-one-query-is-scored">How one query is scored</a><a href="#worked-example-mini_paired-fixture">Worked example (mini_paired fixture)</a> </nav> </aside> </div>  </main> <footer class="border-t border-line"> <div class="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 md:grid-cols-4"> <div> <p class="font-display text-lg font-semibold text-ink">BioKG-Align</p> <p class="mt-2 max-w-[34ch] text-sm text-muted">Biomedical ontology alignment as typed link prediction. A benchmark with a standing leaderboard.</p> </div> <nav aria-label="Site map"> <h2 class="font-mono text-xs uppercase tracking-wider text-muted">Explore</h2> <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-1"> <li><a href="/">Home</a></li> <li><a href="/task/">Task &amp; Evaluation</a></li><li><a href="/data/">Data</a></li><li><a href="/participate/">Participate</a></li><li><a href="/baselines/">Baselines</a></li><li><a href="/leaderboard/">Leaderboard</a></li><li><a href="/documentation/">Documentation</a></li><li><a href="/faq/">FAQ</a></li> </ul> </nav> <nav aria-label="Project"> <h2 class="font-mono text-xs uppercase tracking-wider text-muted">Project</h2> <ul class="mt-3 space-y-2 text-sm"> <li><a href="/organisers/">Organisers</a></li> <li><a href="/organisers/#contact">Contact</a></li> <li><a href="/data/#cite">How to cite</a></li> <li><a href="https://github.com/liseda-lab/BioKG-Align-kit">Starting kit on GitHub</a></li> <li><a href="https://github.com/liseda-lab/BioKG-Align-kit/blob/main/LICENSE">Kit licence (Apache-2.0)</a></li> </ul> </nav> <nav aria-label="Policies"> <h2 class="font-mono text-xs uppercase tracking-wider text-muted">Site</h2> <ul class="mt-3 space-y-2 text-sm"> <li><a href="/privacy/">Privacy note</a></li> <li><a href="/accessibility/">Accessibility statement</a></li> </ul> </nav> </div> <div class="mx-auto max-w-6xl px-4 pb-12"> <p class="border-t border-line pt-6 text-xs text-muted">
+Data release v0.4.0 · starting kit 0.4.0 · 2027 edition.
+      Systems evaluated on this benchmark are research prototypes and must not be used for
+      clinical decision-making without independent expert validation.
+</p> </div> </footer> <script type="module">const c=document.documentElement,n=document.getElementById("theme-toggle");if(n){const t=()=>c.getAttribute("data-theme")??(window.matchMedia?.("(prefers-color-scheme: dark)").matches?"dark":"light"),o=a=>n.setAttribute("aria-label",a==="dark"?"Switch to light theme":"Switch to dark theme");o(t()),n.hidden=!1,n.addEventListener("click",()=>{const a=t()==="dark"?"light":"dark";c.setAttribute("data-theme",a),o(a);try{localStorage.setItem("bka-theme",a)}catch{}})}const e=document.querySelector("details.nav-menu");e&&(e.addEventListener("keydown",t=>{t.key==="Escape"&&e.open&&(e.open=!1,e.querySelector("summary")?.focus())}),document.addEventListener("click",t=>{e.open&&!e.contains(t.target)&&(e.open=!1)}));</script> </body> </html>

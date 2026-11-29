@@ -1,0 +1,646 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+      // Theme boot: runs before first paint. An explicit choice stored by the
+      // toggle wins; otherwise the attribute stays unset and CSS follows the
+      // operating-system preference.
+      (function () {
+        try {
+          var t = localStorage.getItem('bka-theme');
+          if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0c6a52" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)"><title>Data card | BioKG-Align</title><meta name="description" content="The release inventory: every file, its columns, source versions, licences and limitations. Part of the BioKG-Align starting kit's documentation."><link rel="canonical" href="https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/data_card/"><meta property="og:title" content="Data card"><meta property="og:description" content="The release inventory: every file, its columns, source versions, licences and limitations. Part of the BioKG-Align starting kit's documentation."><meta property="og:type" content="website"><meta property="og:locale" content="en_GB"><meta property="og:site_name" content="BioKG-Align"><meta property="og:url" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/data_card/"><meta property="og:image" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png"><meta property="og:image:alt" content="BioKG-Align wordmark with the line &#34;Biomedical ontology alignment as typed link prediction&#34; beside a small graph of five linked nodes."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Data card"><meta name="twitter:description" content="The release inventory: every file, its columns, source versions, licences and limitations. Part of the BioKG-Align starting kit's documentation."><meta name="twitter:image" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png"><meta name="twitter:image:alt" content="BioKG-Align wordmark with the line &#34;Biomedical ontology alignment as typed link prediction&#34; beside a small graph of five linked nodes."><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Data card | BioKG-Align","description":"The release inventory: every file, its columns, source versions, licences and limitations. Part of the BioKG-Align starting kit's documentation.","url":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/data_card/","image":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png","isPartOf":{"@type":"WebSite","name":"BioKG-Align","url":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/"}}</script><link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_astro/_id_.CQlRs0BK.css">
+<link rel="stylesheet" href="/_astro/_id_.DTeXnA8s.css"></head> <body class="flex min-h-screen flex-col"> <a class="skip-link" href="#main">Skip to content</a> <header class="sticky top-0 z-50 border-b border-line bg-bg/90 backdrop-blur"> <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3"> <a href="/" class="mr-auto no-underline" aria-label="BioKG-Align home"><span class="inline-flex items-center gap-2 font-display text-[1.18rem] font-semibold text-ink"> <svg class="text-accent" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false"> <path d="M16 15 8 8M16 15l8-7M16 15v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path> <circle cx="8" cy="8" r="3" fill="currentColor"></circle> <circle cx="24" cy="8" r="3" fill="currentColor"></circle> <circle cx="16" cy="25" r="3" fill="currentColor"></circle> <circle cx="16" cy="15" r="2.4" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"></circle> </svg>
+BioKG-Align
+</span></a> <nav class="hidden items-center gap-5 text-sm font-medium lg:flex" aria-label="Primary"> <a href="/task/" class="nav-link">Task</a><a href="/data/" class="nav-link">Data</a><a href="/participate/" class="nav-link">Participate</a><a href="/baselines/" class="nav-link">Baselines</a><a href="/leaderboard/" class="nav-link">Leaderboard</a><a href="/documentation/" class="nav-link" aria-current="true">Documentation</a><a href="/faq/" class="nav-link">FAQ</a> </nav> <a class="btn btn-sm btn-primary hidden text-sm sm:inline-flex" href="https://github.com/liseda-lab/BioKG-Align-kit">Starting kit<span class="sr-only"> on GitHub</span> <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg> </a> <button id="theme-toggle" type="button" hidden aria-label="Switch to dark theme" class="grid h-10 w-10 cursor-pointer place-items-center rounded-lg border border-line-strong text-ink hover:bg-surface-2"> <svg class="icon-moon h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg> <svg class="icon-sun h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"></path></svg> </button> <details class="nav-menu relative lg:hidden"> <summary class="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-lg border border-line-strong text-ink" aria-label="Menu"> <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg> </summary> <nav class="absolute right-0 mt-2 flex w-60 flex-col gap-1 rounded-xl border border-line bg-surface p-3 text-sm font-medium shadow-lg" aria-label="Primary (menu)"> <a href="/task/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Task</a><a href="/data/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Data</a><a href="/participate/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Participate</a><a href="/baselines/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Baselines</a><a href="/leaderboard/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Leaderboard</a><a href="/documentation/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2" aria-current="true">Documentation</a><a href="/faq/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">FAQ</a> <a class="btn btn-sm btn-primary mt-2 justify-center text-sm" href="https://github.com/liseda-lab/BioKG-Align-kit">Starting kit on GitHub</a> </nav> </details> </div> </header> <main id="main" tabindex="-1" class="flex-1">  <div class="mx-auto grid max-w-6xl gap-x-10 px-4 py-10 md:py-14 lg:grid-cols-[13.5rem_minmax(0,1fr)] xl:grid-cols-[13.5rem_minmax(0,1fr)_12rem]"> <aside class="lg:sticky lg:top-24 lg:self-start"> <details class="card mb-6 lg:hidden"> <summary class="cursor-pointer font-semibold text-ink">Documentation pages</summary> <nav class="docs-nav mt-3" aria-label="Documentation pages"> <a href="/documentation/">Overview</a> <a href="/documentation/building_with_kit/">Building with the kit</a><a href="/documentation/submission_format/">Submission format</a><a href="/documentation/submission_scoring/">Submission scoring</a><a href="/documentation/metric_families/">Metric families</a><a href="/documentation/graded_relevance/">Graded relevance</a><a href="/documentation/pool_model/">Pool model</a><a href="/documentation/data_card/" aria-current="page">Data card</a> </nav> </details> <nav class="docs-nav hidden lg:block" aria-label="Documentation"> <p class="mb-2 px-3 font-mono text-xs uppercase tracking-wider text-muted">Documentation</p> <a href="/documentation/">Overview</a> <a href="/documentation/building_with_kit/">Building with the kit</a><a href="/documentation/submission_format/">Submission format</a><a href="/documentation/submission_scoring/">Submission scoring</a><a href="/documentation/metric_families/">Metric families</a><a href="/documentation/graded_relevance/">Graded relevance</a><a href="/documentation/pool_model/">Pool model</a><a href="/documentation/data_card/" aria-current="page">Data card</a> </nav> </aside> <article class="min-w-0"> <span class="eyebrow">Kit 0.4.0 · release v0.4.0</span> <h1 class="mt-3 text-3xl md:text-4xl">Data card</h1> <div class="prose mt-8"> <p>This data card describes the public artefacts of the BioKG-Align benchmark, data release v0.4.0. It gives file-level documentation for participants integrating the data into their pipelines. For the other reference documents see the rest of this directory.</p>
+<h2 id="overview">Overview</h2>
+<p>BioKG-Align is a typed link-prediction benchmark over a unified biomedical knowledge graph projected from five OWL ontologies: SNOMED CT, NCIT, FMA, ORDO, and DOID. The graph contains 723,801 nodes and 2,180,468 triples over 348 relation types; upstream cross-reference resources are used to construct the reference alignments but are not released as task ontologies in the graph.</p>
+<p>The entity set is <strong>classes only</strong>: SNOMED concepts that function as properties in SNOMED’s own OWL (137 concept-model object and concrete-domain data properties, which RF2 lists as ordinary concepts) are excluded from the entities, queries, and graph nodes. They keep their role as relation types in <code>triples.csv</code> and their property axioms in the Datalog layer.</p>
+<p>The benchmark defines three task pairs: NCIT-DOID, SNOMED-FMA, and SNOMED-NCIT. ORDO is part of the
+graph but is the source or target of no task. Each query has an opaque identifier, 50 candidate target
+entities and three relation types, so a submission carries 150 rows per query.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th align="right">Train</th>
+<th align="right">Valid</th>
+<th align="right">Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NCIT-DOID</td>
+<td align="right">7,345</td>
+<td align="right">1,200</td>
+<td align="right">3,688</td>
+</tr>
+<tr>
+<td>SNOMED-FMA</td>
+<td align="right">12,369</td>
+<td align="right">2,063</td>
+<td align="right">5,940</td>
+</tr>
+<tr>
+<td>SNOMED-NCIT</td>
+<td align="right">42,207</td>
+<td align="right">7,011</td>
+<td align="right">20,633</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td align="right">61,921</td>
+<td align="right">10,274</td>
+<td align="right">30,261</td>
+</tr>
+</tbody>
+</table></div>
+<p>About half of each task’s queries are equivalence-mode and half subsumption-mode.</p>
+<p>Results on v0.4.0 are <strong>not comparable</strong> with results reported for earlier development versions
+(v0.3.x and before): subsumption-mode queries are sampled per task, and query identity changed
+(opaque IDs, ID-joined scoring).</p>
+<h2 id="released-artefacts">Released artefacts</h2>
+<p>Top-level release layout:</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>BioKG-Align-v0.4.0/</span></span>
+<span class="line"><span>├── graph/</span></span>
+<span class="line"><span>│   ├── triples.csv, properties.csv, anchors_train.tsv</span></span>
+<span class="line"><span>│   ├── facts.dl (.input driver), &#x3C;relation>.facts, owl2rl_core.dl, rules.dl, conflict_rules.dl</span></span>
+<span class="line"><span>│   ├── legacy_projection_rules.dl, legacy_projection_facts.dl</span></span>
+<span class="line"><span>│   └── datalog_terms.tsv, datalog_schema.json, node_schema.json, relation_schema.json</span></span>
+<span class="line"><span>├── alignments/</span></span>
+<span class="line"><span>│   ├── train.tsv</span></span>
+<span class="line"><span>│   └── valid.tsv</span></span>
+<span class="line"><span>├── tasks/</span></span>
+<span class="line"><span>│   ├── NCIT-DOID/</span></span>
+<span class="line"><span>│   │   ├── train.cands.tsv, valid.cands.tsv, test.cands.tsv   # QueryID, SrcEntity, TgtCandidates</span></span>
+<span class="line"><span>│   │   └── train.composition.json, valid.composition.json     # tier counts per QueryID</span></span>
+<span class="line"><span>│   ├── SNOMED-FMA/  (same layout)</span></span>
+<span class="line"><span>│   └── SNOMED-NCIT/ (same layout)</span></span>
+<span class="line"><span>├── evaluation/</span></span>
+<span class="line"><span>│   ├── NCIT-DOID/</span></span>
+<span class="line"><span>│   │   ├── train.answers.tsv, train.preferred.tsv, train.graded.tsv</span></span>
+<span class="line"><span>│   │   └── valid.answers.tsv, valid.preferred.tsv, valid.graded.tsv</span></span>
+<span class="line"><span>│   ├── SNOMED-FMA/  (same layout)</span></span>
+<span class="line"><span>│   ├── SNOMED-NCIT/ (same layout)</span></span>
+<span class="line"><span>│   ├── query_metadata.tsv         # train and valid queries only</span></span>
+<span class="line"><span>│   ├── sample_submission.tsv, submission_schema.json, scorer</span></span>
+<span class="line"><span>├── baseline_predictions/          # &#x3C;task>.&#x3C;baseline>.tsv (run 0) and &#x3C;task>.&#x3C;baseline>.run&#x3C;i>.tsv</span></span>
+<span class="line"><span>├── baseline_results.json / baseline_results_macro.json / baseline_results.md</span></span>
+<span class="line"><span>├── reports/                       # incl. reference_construction.json, query_mode_predictability.json</span></span>
+<span class="line"><span>├── README.md / data_card.md</span></span>
+<span class="line"><span>├── release_manifest.json</span></span>
+<span class="line"><span>└── license_manifest.json</span></span></code></pre>
+<p>The test evaluation files (<code>evaluation/&#x3C;task>/test.{answers,preferred,graded}.tsv</code> and the test rows of
+<code>query_metadata.tsv</code>, i.e. the per-query test modes) are organiser-only; the leaderboard scores
+submissions against them. Aggregate test counts per task and mode are public in
+<code>reports/reference_construction.json</code>.</p>
+<h2 id="file-schemas">File schemas</h2>
+<h3 id="graphtriplescsv"><code>graph/triples.csv</code></h3>
+<p>Typed graph triples including intra-ontology relations and released training anchors.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>triple_id</code></td>
+<td>string</td>
+<td>Stable per-triple identifier (e.g. <code>T00000001</code>).</td>
+</tr>
+<tr>
+<td><code>head_id</code></td>
+<td>string</td>
+<td>Source (head) entity identifier (e.g. <code>SNOMED:12345</code>).</td>
+</tr>
+<tr>
+<td><code>relation</code></td>
+<td>string</td>
+<td>Relation type: hierarchy (subclass) edges plus ontology object properties (348 distinct values).</td>
+</tr>
+<tr>
+<td><code>tail_id</code></td>
+<td>string</td>
+<td>Target (tail) entity identifier.</td>
+</tr>
+<tr>
+<td><code>head_ontology</code></td>
+<td>string</td>
+<td>Head entity’s ontology code.</td>
+</tr>
+<tr>
+<td><code>tail_ontology</code></td>
+<td>string</td>
+<td>Tail entity’s ontology code.</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>string</td>
+<td>Edge origin: <code>ontology</code> (asserted axiom), <code>ontology_hierarchy</code> (normalised hierarchy row, e.g. RF2 is-a), <code>ontology_projection</code> (mOWL OWL2Vec*), or <code>verified_lexical_anchor</code>.</td>
+</tr>
+<tr>
+<td><code>provenance</code></td>
+<td>string</td>
+<td>Free-text origin detail (e.g. <code>source_axiom</code>, the source ontology code, or the anchor method).</td>
+</tr>
+<tr>
+<td><code>is_inferred</code></td>
+<td>boolean</td>
+<td>Reasoner-closure flag.</td>
+</tr>
+<tr>
+<td><code>is_anchor</code></td>
+<td>boolean</td>
+<td><code>true</code> for the cross-ontology training anchors (10 in the canonical build), <code>false</code> otherwise.</td>
+</tr>
+<tr>
+<td><code>source_axiom_type</code></td>
+<td>string</td>
+<td>Originating axiom/projection class: <code>SubClassOf</code>, <code>OWL2VecStar</code>, <code>ExistentialRestriction</code>, or <code>AlignmentAnchor</code>.</td>
+</tr>
+<tr>
+<td><code>projection_method</code></td>
+<td>string</td>
+<td>How the edge was produced (e.g. <code>normalized_subclass</code>, <code>mowl_owl2vecstar</code>, <code>normalized_existential</code>).</td>
+</tr>
+<tr>
+<td><code>release_layer</code></td>
+<td>string</td>
+<td>Release layer; <code>public</code> for every edge in the public package.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="graphpropertiescsv"><code>graph/properties.csv</code></h3>
+<p>Per-entity metadata.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node_id</code></td>
+<td>string</td>
+<td>Entity identifier in <code>ONTOLOGY:LOCAL_ID</code> form (e.g. <code>DOID:DOID_0001816</code>).</td>
+</tr>
+<tr>
+<td><code>ontology</code></td>
+<td>string</td>
+<td>Source ontology code.</td>
+</tr>
+<tr>
+<td><code>iri</code></td>
+<td>string</td>
+<td>Full OWL IRI.</td>
+</tr>
+<tr>
+<td><code>local_id</code></td>
+<td>string</td>
+<td>Ontology-local identifier (<code>node_id</code> without the ontology prefix).</td>
+</tr>
+<tr>
+<td><code>preferred_label</code></td>
+<td>string</td>
+<td>Primary label.</td>
+</tr>
+<tr>
+<td><code>synonyms</code></td>
+<td>string</td>
+<td>Alternative labels; multiple synonyms are <code>|</code>-separated. Empty where none.</td>
+</tr>
+<tr>
+<td><code>definition</code></td>
+<td>string</td>
+<td>Definition text where present (populated for a minority of entities).</td>
+</tr>
+<tr>
+<td><code>semantic_category</code></td>
+<td>string</td>
+<td>High-level semantic type; not populated in the public release.</td>
+</tr>
+<tr>
+<td><code>source_version</code></td>
+<td>string</td>
+<td>Version of the source ontology the entity was drawn from.</td>
+</tr>
+<tr>
+<td><code>property_provenance</code></td>
+<td>string</td>
+<td>Provenance tag for the released properties (<code>preprocessed_public_safe</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Note: annotations that could expose hidden test labels are withheld from this file.</p>
+<h3 id="owl-2-rl-datalog-files">OWL 2 RL Datalog files</h3>
+<p>Canonical Soufflé-compatible OWL 2 RL/RDF files. <code>facts.dl</code> is the fact-loading driver: the asserted facts ship as one tab-separated <code>&#x3C;relation>.facts</code> file per relation (<code>source_triple</code> carries the logical RDF triples as <code>(graph, s, p, o)</code> rows; the remaining relations are literal support facts), loaded via Soufflé <code>.input</code> directives — inline atoms would be unparseable at release scale. Run Soufflé from the <code>graph/</code> directory (or pass <code>-F graph/</code>). <code>owl2rl_core.dl</code> contains declarations and recursive rules. <code>rules.dl</code> outputs the full closure and inconsistencies, while <code>conflict_rules.dl</code> is the lightweight scoring driver that outputs only <code>inconsistency(...)</code>. <code>datalog_terms.tsv</code> maps stable symbols back to IRIs, literals, datatypes, language tags, and blank nodes. The previous class-centric projection is retained for compatibility as <code>legacy_projection_facts.dl</code> and <code>legacy_projection_rules.dl</code>.</p>
+<p>When the scorer is given <code>--graph-dir</code>, it inserts the submission’s top mapping per query as temporary RDF facts and reports only inconsistencies that were not already present in the baseline public graph. This is an OWL 2 RL Datalog inconsistency metric, not a full-OWL unsatisfiable-class count. The same program can drive a coherence check via canary individuals (<code>building_with_kit.md</code>, Workflow 8).</p>
+<p><strong>Reference-consistency curation (declared post-processing).</strong> The released fact base is curated so that the shipped theory cannot contradict the reference alignment, removing the <strong>minimal</strong> clashing fact set and nothing else: pairwise disjointness axioms inconsistent with the complete reference alignment are removed (105 of 26,553); an <code>owl:AllDisjointClasses</code> list containing a clashing member-pair is decomposed into pairwise <code>owl:disjointWith</code> facts for its non-clashing pairs (527 of 7,142 lists decomposed, removing 2,218 clashing member-pairs and emitting 147,966 non-clashing pairwise facts; the other 6,615 lists ship untouched); and an <code>owl:FunctionalProperty</code> / <code>owl:InverseFunctionalProperty</code> typing is removed only where probing shows it produces inconsistency witnesses (7 of 27, all FMA value-slot properties). Everything else — including all remaining list-based disjointness — ships intact, so the export stays maximally complete under OWL 2 RL. The exact aggregate counts ship machine-readably in <code>datalog_schema.json</code> (<code>disjointness_curation</code>); the build verifies that canary probing of the released facts — alone, or with any subset of the reference alignment merged — yields <strong>zero</strong> inconsistency witnesses. Two consequences participants can rely on:</p>
+<ul>
+<li>The retained disjointness (pairwise and list-based alike) is <strong>certified consistent with every reference mapping</strong>: if merging one of your candidate mappings induces an inconsistency, that mapping is not in the reference. Conflict counts (Workflow 5) and canary checks (Workflow 8) are therefore sound pruning signals.</li>
+<li>A clean check is expected, not evidence of full-OWL coherence: the curation removes real upstream axioms (the evidence-based reference is not DL-coherent against them), axioms with existential superclasses (<code>C ⊑ ∃R.D</code>) remain outside OWL 2 RL and excluded from the facts (visible quantifier-free as projected edges in <code>triples.csv</code>), and full-ontology reasoning requires the upstream OWL sources with a DL reasoner.</li>
+</ul>
+<h3 id="graphanchors_traintsv"><code>graph/anchors_train.tsv</code></h3>
+<p>The cross-ontology training anchors, also present in <code>triples.csv</code> with <code>is_anchor = true</code> (10 rows in
+this release).</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source_id</code></td>
+<td>string</td>
+<td>Source entity.</td>
+</tr>
+<tr>
+<td><code>target_id</code></td>
+<td>string</td>
+<td>Target entity.</td>
+</tr>
+<tr>
+<td><code>source_ontology</code></td>
+<td>string</td>
+<td>Source entity’s ontology code.</td>
+</tr>
+<tr>
+<td><code>target_ontology</code></td>
+<td>string</td>
+<td>Target entity’s ontology code.</td>
+</tr>
+<tr>
+<td><code>relation</code></td>
+<td>string</td>
+<td>Relation of the anchor (<code>equivalent</code>).</td>
+</tr>
+<tr>
+<td><code>anchor_method</code></td>
+<td>string</td>
+<td>How the anchor was selected (e.g. <code>train_exact_lexical</code>).</td>
+</tr>
+<tr>
+<td><code>source_split</code></td>
+<td>string</td>
+<td>Split the anchor’s reference row belongs to (<code>train</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>graph/datalog_schema.json</code> records the Datalog schema version and the curation counts quoted above;
+<code>graph/node_schema.json</code> and <code>graph/relation_schema.json</code> give the identifier format and the list of
+relation types.</p>
+<h3 id="alignmentstraintsv-alignmentsvalidtsv"><code>alignments/train.tsv</code>, <code>alignments/valid.tsv</code></h3>
+<p>Cross-ontology mappings with relation types, used as training and validation labels.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source_id</code></td>
+<td>string</td>
+<td>Source entity.</td>
+</tr>
+<tr>
+<td><code>target_id</code></td>
+<td>string</td>
+<td>Target entity.</td>
+</tr>
+<tr>
+<td><code>source_ontology</code></td>
+<td>string</td>
+<td>Source entity’s ontology code.</td>
+</tr>
+<tr>
+<td><code>target_ontology</code></td>
+<td>string</td>
+<td>Target entity’s ontology code.</td>
+</tr>
+<tr>
+<td><code>relation</code></td>
+<td>string</td>
+<td>One of <code>equivalent</code>, <code>source_subsumed_by_target</code>, <code>source_subsumes_target</code>.</td>
+</tr>
+<tr>
+<td><code>split</code></td>
+<td>string</td>
+<td><code>train</code> or <code>valid</code>.</td>
+</tr>
+<tr>
+<td><code>provenance</code></td>
+<td>string</td>
+<td>Construction-provenance metadata.</td>
+</tr>
+<tr>
+<td><code>confidence_category</code></td>
+<td>string</td>
+<td>Reference-confidence tag (e.g. <code>derived_primary</code>).</td>
+</tr>
+<tr>
+<td><code>generation_method</code></td>
+<td>string</td>
+<td>How the reference pair was generated.</td>
+</tr>
+<tr>
+<td><code>source_ontology_version</code></td>
+<td>string</td>
+<td>Version of the source ontology.</td>
+</tr>
+<tr>
+<td><code>target_ontology_version</code></td>
+<td>string</td>
+<td>Version of the target ontology.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="taskstasktrainvalidtestcandstsv"><code>tasks/&#x3C;task>/{train,valid,test}.cands.tsv</code></h3>
+<p>The task inputs, identical in form for every split. Rows are in a shuffled order (per task and split);
+candidate lists are sorted.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QueryID</code></td>
+<td>string</td>
+<td>Query identifier <code>&#x3C;task>-&#x3C;8 hex></code>, unique across the release. The prefix names the task; the eight hexadecimal digits are opaque and carry no information about the query.</td>
+</tr>
+<tr>
+<td><code>SrcEntity</code></td>
+<td>string</td>
+<td>Source query entity. A source can own two queries (different <code>QueryID</code>s, different pools).</td>
+</tr>
+<tr>
+<td><code>TgtCandidates</code></td>
+<td>list</td>
+<td>The 50 candidate target entities (bracketed list, sorted).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="evaluationtasktrainvalidanswerstsv"><code>evaluation/&#x3C;task>/{train,valid}.answers.tsv</code></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QueryID</code></td>
+<td>string</td>
+<td>Query identifier (joins to the cands file).</td>
+</tr>
+<tr>
+<td><code>SrcEntity</code></td>
+<td>string</td>
+<td>Source query entity.</td>
+</tr>
+<tr>
+<td><code>TgtEntities</code></td>
+<td>list</td>
+<td>The query’s gold target (one element: the preferred target).</td>
+</tr>
+<tr>
+<td><code>Relations</code></td>
+<td>list</td>
+<td>Its relation (parallel to <code>TgtEntities</code>).</td>
+</tr>
+<tr>
+<td><code>TgtCandidates</code></td>
+<td>list</td>
+<td>The query’s pool (identical to the cands file).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="evaluationtasktrainvalidpreferredtsv"><code>evaluation/&#x3C;task>/{train,valid}.preferred.tsv</code></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QueryID</code></td>
+<td>string</td>
+<td>Query identifier.</td>
+</tr>
+<tr>
+<td><code>SrcEntity</code></td>
+<td>string</td>
+<td>Source query entity.</td>
+</tr>
+<tr>
+<td><code>TgtEntity</code></td>
+<td>string</td>
+<td>Preferred target entity (exactly one per query).</td>
+</tr>
+<tr>
+<td><code>Relation</code></td>
+<td>string</td>
+<td>Preferred relation (precedence <code>equivalent</code> ≻ <code>source_subsumed_by_target</code> ≻ <code>source_subsumes_target</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="evaluationtasktrainvalidgradedtsv"><code>evaluation/&#x3C;task>/{train,valid}.graded.tsv</code></h3>
+<p>Graded relevance for the secondary metric (Hierarchy-Aware Typed nDCG@10); see
+<a href="/documentation/graded_relevance/">graded_relevance.md</a>.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QueryID</code></td>
+<td>string</td>
+<td>Query identifier.</td>
+</tr>
+<tr>
+<td><code>SrcEntity</code></td>
+<td>string</td>
+<td>Source query entity.</td>
+</tr>
+<tr>
+<td><code>TgtEntity</code></td>
+<td>string</td>
+<td>Candidate target (member of the pool).</td>
+</tr>
+<tr>
+<td><code>Relation</code></td>
+<td>string</td>
+<td>Relation.</td>
+</tr>
+<tr>
+<td><code>Gain</code></td>
+<td>float</td>
+<td>Gain in (0, 1]; the preferred pair has 1.0.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="evaluationquery_metadatatsv"><code>evaluation/query_metadata.tsv</code></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QueryID</code></td>
+<td>string</td>
+<td>Query identifier.</td>
+</tr>
+<tr>
+<td><code>Task</code></td>
+<td>string</td>
+<td>Task pair.</td>
+</tr>
+<tr>
+<td><code>Split</code></td>
+<td>string</td>
+<td><code>train</code> or <code>valid</code> (test rows are private).</td>
+</tr>
+<tr>
+<td><code>SrcEntity</code></td>
+<td>string</td>
+<td>Source query entity.</td>
+</tr>
+<tr>
+<td><code>QueryMode</code></td>
+<td>string</td>
+<td><code>equivalence</code> iff the preferred relation is <code>equivalent</code>, else <code>subsumption</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="taskstasktrainvalidcompositionjson"><code>tasks/&#x3C;task>/{train,valid}.composition.json</code></h3>
+<p>Per-query candidate-pool composition counts, keyed by <code>QueryID</code>: how many of the 50 candidates came
+from each construction tier (<code>gold</code>, <code>neighbourhood</code>, <code>lexical</code>, <code>rerank</code>, <code>random</code>), plus aggregates.
+Diagnostic transparency only — not needed for training or scoring.</p>
+<h3 id="reportsreference_constructionjson-reportsquery_mode_predictabilityjson"><code>reports/reference_construction.json</code>, <code>reports/query_mode_predictability.json</code></h3>
+<p>Aggregate query counts per task × split × mode and per-task direction counts of the primary
+subsumption references; and a construction-metadata diagnostic showing that row position predicts the
+query mode no better than the majority class (train and valid sections; the organiser copy adds test).
+The same report gives, without a pass/fail verdict, how well the published tier counts predict the
+mode on the validation split: they do carry mode information (v0.4.0 logistic accuracy 0.74
+NCIT-DOID, 0.75 SNOMED-FMA, 0.68 SNOMED-NCIT, against a majority rate of 0.50).</p>
+<h3 id="evaluationsample_submissiontsv-evaluationsubmission_schemajson-evaluationscorer"><code>evaluation/sample_submission.tsv</code>, <code>evaluation/submission_schema.json</code>, <code>evaluation/scorer</code></h3>
+<p><code>sample_submission.tsv</code> shows the submission header with two rows of a deliberately fake query
+(<code>EXAMPLE-TASK-00000000</code>). <code>submission_schema.json</code> is a copy of the kit’s machine-readable submission
+contract. <code>scorer</code> is a one-line shell wrapper around the kit’s <code>score</code> command; it needs the kit
+installed (see the kit’s <code>README.md</code>).</p>
+<h3 id="baseline_predictions-baseline_results"><code>baseline_predictions/</code>, <code>baseline_results.*</code></h3>
+<p><code>baseline_predictions/&#x3C;task>.&#x3C;system>.tsv</code> holds a baseline system’s predictions for the task’s test
+queries in the submission format (run 0); <code>&#x3C;task>.&#x3C;system>.run&#x3C;i>.tsv</code> holds the repeat runs of the
+stochastic systems. <code>baseline_results.json</code> gives every system’s metrics per task,
+<code>baseline_results_macro.json</code> the macro over tasks, and <code>baseline_results.md</code> the same numbers as
+tables; the keys are the ones defined in <a href="/documentation/metric_families/">metric_families.md</a>, and
+<a href="/documentation/building_with_kit/#baseline-results">building_with_kit.md</a> describes the systems.</p>
+<h2 id="submission-format">Submission format</h2>
+<p>One five-column, tab-separated file covering every task, joined to the queries by <code>QueryID</code> (row
+order irrelevant), with the header</p>
+<pre class="astro-code astro-code-themes github-light github-dark-high-contrast" style="--shiki-light:#24292e;--shiki-dark:#f0f3f6;--shiki-light-bg:#fff;--shiki-dark-bg:#0a0c10; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>QueryID    SrcEntity    TgtEntity    Relation    Score</span></span></code></pre>
+<p>Every query carries exactly one row per (candidate, relation) — 150 rows. For the v0.4.0 test split
+(30,261 queries) a full submission has 4,539,150 rows. <code>verify</code> applies the leaderboard’s
+strict rules; see <a href="/documentation/submission_format/">submission_format.md</a> and
+<a href="/documentation/submission_scoring/">submission_scoring.md</a>.</p>
+<h2 id="sources-and-licences">Sources and licences</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Ontology</th>
+<th>Version in this release</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SNOMED CT</td>
+<td>US edition, 2026-03-01</td>
+<td>SNOMED CT Affiliate License (institutional access required).</td>
+</tr>
+<tr>
+<td>NCIT</td>
+<td>snapshot labelled 2026-06-15</td>
+<td>CC BY 4.0.</td>
+</tr>
+<tr>
+<td>FMA</td>
+<td>snapshot labelled 2026-06-15</td>
+<td>FMA License (terms apply to redistribution).</td>
+</tr>
+<tr>
+<td>ORDO</td>
+<td>4.8</td>
+<td>CC BY 4.0.</td>
+</tr>
+<tr>
+<td>DOID</td>
+<td>snapshot labelled 2026-06-15</td>
+<td>CC0 1.0.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same versions are recorded per entity in <code>properties.csv</code> (<code>source_version</code>) and, with checksums of
+the source files, in <code>release_manifest.json</code> (<code>resolved_versions</code>). <code>license_manifest.json</code> carries the
+licence of each source in machine-readable form.</p>
+<p>SNOMED CT and FMA are distributed under their own terms, which restrict redistribution. How this
+release is made available, and what a user must hold or accept to obtain it, is stated on the website’s
+<a href="/data/">Data</a> page. The kit’s code and documentation
+are released under the Apache License 2.0 (<code>LICENSE</code> in the kit repository).</p>
+<h2 id="splits">Splits</h2>
+<p>Splits are by source within each task pair: every reference row of a (task, source) is in one split,
+so a source never appears in both training and hidden test of a task. Equivalence-mode and
+subsumption-mode queries of a source share its split. The primary subsumption samples
+are drawn per task with the direction balance computed within each task (see
+<code>reports/subsumption_only_sampling.json</code>).</p>
+<h2 id="ethics-and-intended-use">Ethics and intended use</h2>
+<p>The released data are curated biomedical ontologies. They contain no human-subject data, patient records, or PII. They describe biomedical concepts (diseases, anatomical structures, procedures, drugs, phenotypes) at the ontology level. Models trained on this benchmark are research prototypes and must not be used for clinical decision-making without independent expert validation.</p>
+<p>Known limitations:</p>
+<ul>
+<li><strong>English-only labels.</strong> Released labels and definitions are English-language. Cross-lingual alignment is out of scope.</li>
+<li><strong>Snapshot in time.</strong> The ontology versions are the ones listed under <a href="#sources-and-licences">Sources and licences</a>. Later ontology updates are not reflected.</li>
+<li><strong>Attribute-flavoured classes are in scope.</strong> Concepts the source ontologies type as <code>owl:Class</code> — including SNOMED qualifier values and FMA/NCIT attribute classes — remain entities and can carry reference alignments; only OWL-declared properties are excluded (see Overview).</li>
+<li><strong>Hidden-test leakage defences are best-effort.</strong> Cross-reference annotations that would directly expose hidden labels are withheld from <code>properties.csv</code>, but participants with access to upstream cross-reference resources may be able to reconstruct gold targets through external resources. The benchmark’s rules prohibit such reconstruction.</li>
+</ul>
+<h2 id="versioning">Versioning</h2>
+<p>This data card describes <strong>v0.4.0</strong> of the data release, used with kit 0.4.0. Each calendar-year
+edition of the leaderboard is tied to one data release; the 2027 edition uses v0.4.0. A later release
+gets a new version number and its own results.</p>
+<p>v0.4.0 samples the primary subsumption queries per task (a source that is equivalent in two tasks gets
+a subsumption-mode query in both), gives every query an opaque identifier with rows shuffled per task
+and split, ships the train and validation gold under <code>evaluation/</code> (candidate files carry only
+<code>QueryID, SrcEntity, TgtCandidates</code>), and uses the five-column ID-joined submission format.</p>
+<p>Earlier versions (v0.1 to v0.3) were development builds; results reported for them are not
+comparable with v0.4.0.</p> </div> <nav class="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm" aria-label="Documentation pager"> <a href="/documentation/pool_model/"><span aria-hidden="true">← </span>Pool model</a>  </nav> <p class="mt-4 text-xs text-muted">
+This page is rendered from <a href="https://github.com/liseda-lab/BioKG-Align-kit/blob/main/documentation/data_card.md"><code>documentation/data_card.md</code></a> in the starting kit.
+</p> </article> <aside class="hidden xl:block xl:sticky xl:top-24 xl:self-start"> <nav class="toc" aria-label="On this page"> <p class="mb-2 font-mono text-xs uppercase tracking-wider text-muted">On this page</p> <a href="#overview">Overview</a><a href="#released-artefacts">Released artefacts</a><a href="#file-schemas">File schemas</a><a href="#submission-format">Submission format</a><a href="#sources-and-licences">Sources and licences</a><a href="#splits">Splits</a><a href="#ethics-and-intended-use">Ethics and intended use</a><a href="#versioning">Versioning</a> </nav> </aside> </div>  </main> <footer class="border-t border-line"> <div class="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 md:grid-cols-4"> <div> <p class="font-display text-lg font-semibold text-ink">BioKG-Align</p> <p class="mt-2 max-w-[34ch] text-sm text-muted">Biomedical ontology alignment as typed link prediction. A benchmark with a standing leaderboard.</p> </div> <nav aria-label="Site map"> <h2 class="font-mono text-xs uppercase tracking-wider text-muted">Explore</h2> <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-1"> <li><a href="/">Home</a></li> <li><a href="/task/">Task &amp; Evaluation</a></li><li><a href="/data/">Data</a></li><li><a href="/participate/">Participate</a></li><li><a href="/baselines/">Baselines</a></li><li><a href="/leaderboard/">Leaderboard</a></li><li><a href="/documentation/">Documentation</a></li><li><a href="/faq/">FAQ</a></li> </ul> </nav> <nav aria-label="Project"> <h2 class="font-mono text-xs uppercase tracking-wider text-muted">Project</h2> <ul class="mt-3 space-y-2 text-sm"> <li><a href="/organisers/">Organisers</a></li> <li><a href="/organisers/#contact">Contact</a></li> <li><a href="/data/#cite">How to cite</a></li> <li><a href="https://github.com/liseda-lab/BioKG-Align-kit">Starting kit on GitHub</a></li> <li><a href="https://github.com/liseda-lab/BioKG-Align-kit/blob/main/LICENSE">Kit licence (Apache-2.0)</a></li> </ul> </nav> <nav aria-label="Policies"> <h2 class="font-mono text-xs uppercase tracking-wider text-muted">Site</h2> <ul class="mt-3 space-y-2 text-sm"> <li><a href="/privacy/">Privacy note</a></li> <li><a href="/accessibility/">Accessibility statement</a></li> </ul> </nav> </div> <div class="mx-auto max-w-6xl px-4 pb-12"> <p class="border-t border-line pt-6 text-xs text-muted">
+Data release v0.4.0 · starting kit 0.4.0 · 2027 edition.
+      Systems evaluated on this benchmark are research prototypes and must not be used for
+      clinical decision-making without independent expert validation.
+</p> </div> </footer> <script type="module">const c=document.documentElement,n=document.getElementById("theme-toggle");if(n){const t=()=>c.getAttribute("data-theme")??(window.matchMedia?.("(prefers-color-scheme: dark)").matches?"dark":"light"),o=a=>n.setAttribute("aria-label",a==="dark"?"Switch to light theme":"Switch to dark theme");o(t()),n.hidden=!1,n.addEventListener("click",()=>{const a=t()==="dark"?"light":"dark";c.setAttribute("data-theme",a),o(a);try{localStorage.setItem("bka-theme",a)}catch{}})}const e=document.querySelector("details.nav-menu");e&&(e.addEventListener("keydown",t=>{t.key==="Escape"&&e.open&&(e.open=!1,e.querySelector("summary")?.focus())}),document.addEventListener("click",t=>{e.open&&!e.contains(t.target)&&(e.open=!1)}));</script> </body> </html>
