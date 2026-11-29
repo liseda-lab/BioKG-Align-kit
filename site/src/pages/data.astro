@@ -1,0 +1,203 @@
+---
+import Base from '../layouts/Base.astro';
+import Pending from '../components/Pending.astro';
+import { METRIC, docHref, fmtInt, site, withBase } from '../config';
+import { ONTOLOGIES, TASKS } from '../data/content';
+import release from '../data/release.json';
+import { schemaPublicPath } from '../../lib/kit.mjs';
+
+const q = release.queries as Record<string, { train: number; valid: number; test: number }>;
+const totals = TASKS.reduce(
+  (acc, t) => ({ train: acc.train + q[t.id].train, valid: acc.valid + q[t.id].valid, test: acc.test + q[t.id].test }),
+  { train: 0, valid: 0, test: 0 },
+);
+const onto = (code: string) => release.ontologies.find((o) => o.code === code)!;
+const name = (code: string) => ONTOLOGIES.find((o) => o.code === code)!.name;
+const { links } = site;
+
+const files: { path: string; purpose: string }[] = [
+  { path: 'graph/triples.csv', purpose: 'Typed intra-ontology graph triples and the released training anchors.' },
+  { path: 'graph/properties.csv', purpose: 'Node identifiers, ontology membership, labels, synonyms, definitions, and permitted metadata.' },
+  {
+    path: 'graph/*.dl, graph/*.facts, graph/datalog_terms.tsv',
+    purpose:
+      'The OWL 2 RL Datalog bundle: facts.dl (a Soufflé .input driver) with one <relation>.facts TSV per fact relation, owl2rl_core.dl (rule core), rules.dl (closure driver), conflict_rules.dl (conflict driver), the datalog_terms.tsv symbol dictionary and datalog_schema.json.',
+  },
+  { path: 'alignments/{train,valid}.tsv', purpose: 'Public supervised labels with their relation types.' },
+  { path: 'tasks/*/*.cands.tsv', purpose: 'Candidate files for train, validation and test queries: QueryID, SrcEntity, TgtCandidates; rows shuffled.' },
+  { path: 'evaluation/*/{train,valid}.answers.tsv', purpose: 'Train and validation gold per QueryID (target, relation, pool).' },
+  { path: 'evaluation/*/{train,valid}.preferred.tsv', purpose: `One preferred (target, relation) gold per query; drives ${METRIC.primary}.` },
+  {
+    path: 'evaluation/*/{train,valid}.graded.tsv',
+    purpose: `Graded relevance over (candidate, relation) pairs, from the preferred pairs and the target-ontology hierarchy; drives ${METRIC.secondary}.`,
+  },
+  { path: 'evaluation/query_metadata.tsv', purpose: 'Task, split, source and query mode (equivalence or subsumption) of every train and validation query; test modes stay private.' },
+  { path: 'evaluation/{sample_submission.tsv, submission_schema.json, scorer}', purpose: "A sample five-column submission, the submission schema, and a wrapper that calls the starting kit's scorer." },
+  { path: 'baseline_predictions/*, baseline_results*', purpose: 'Test-split predictions and scores of the organiser baselines.' },
+  { path: 'data_card.md, *_manifest.json, reports/', purpose: 'The data card, licence and release manifests, and dataset reports.' },
+];
+
+const description = `The BioKG-Align data release ${site.release}: the unified graph, the candidate sets, the public and private splits, licences, and how to cite it.`;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: `${site.name} ${site.release}`,
+    description,
+    url: new URL(withBase('/data/'), Astro.site).href,
+    version: site.release,
+    keywords: [...ONTOLOGIES.map((o) => o.name), 'ontology alignment', 'knowledge graph', 'typed link prediction', 'benchmark'],
+    ...(links.datasetDoi ? { identifier: links.datasetDoi } : {}),
+    ...(links.dataset ? { distribution: [{ '@type': 'DataDownload', contentUrl: links.dataset }] } : {}),
+    // Each source ontology keeps its own licence, so the licences are stated
+    // per source rather than as one list for the whole dataset.
+    isBasedOn: release.ontologies.map((o) => ({
+      '@type': 'Dataset',
+      name: name(o.code),
+      ...(o.licence ? { license: { '@type': 'CreativeWork', name: o.licence } } : {}),
+    })),
+  },
+];
+---
+<Base title="Data" description={description} structuredData={structuredData}>
+  <section class="mx-auto max-w-3xl px-4 py-12 md:py-16">
+    <span class="eyebrow">Data · release {site.release}</span>
+    <h1 class="mt-3 text-3xl md:text-4xl">Public graph package, hidden-label evaluation</h1>
+    <p class="mt-4 text-lg text-muted">
+      Five ontologies ({ONTOLOGIES.map((o) => o.code).join(', ')}) are projected into one knowledge graph.
+      The public training (60%) and validation (10%) splits carry gold labels; the test split (30%)
+      releases its queries and candidates, with the gold withheld.
+    </p>
+
+    <dl class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="stat"><dt>Nodes</dt><dd>{fmtInt(release.nodes)}</dd></div>
+      {release.triples && <div class="stat"><dt>Triples</dt><dd>{fmtInt(release.triples)}</dd></div>}
+      {release.relationTypes && <div class="stat"><dt>Relation types</dt><dd>{fmtInt(release.relationTypes)}</dd></div>}
+      <div class="stat"><dt>Training anchors</dt><dd>{fmtInt(release.anchors)}</dd></div>
+    </dl>
+
+    <h2 id="get" class="mt-12 text-2xl">Get the data</h2>
+    {links.dataset ? (
+      <>
+        <p class="mt-3 text-muted">
+          Release {site.release} is available from <a href={links.dataset}>{links.dataset}</a>{links.datasetDoi && <> and is archived at <a href={links.datasetDoi}>{links.datasetDoi}</a></>}.
+        </p>
+        {site.datasetTerms && <p class="mt-3 text-muted">{site.datasetTerms}</p>}
+      </>
+    ) : (
+      <p class="mt-3"><Pending what="The download link for the data release" /></p>
+    )}
+    <p class="mt-3 text-sm text-muted">
+      The <a href={links.kitRepo}>starting kit</a> is separate from the data: it holds the scorer, the
+      submission validator, two runnable baselines and small example fixtures in the release layout, so
+      every command can be tried before the data is downloaded.
+    </p>
+
+    <h2 class="mt-12 text-2xl">What is in the package</h2>
+    <div class="table-scroll mt-4" tabindex="0" role="region" aria-label="Files of the public release">
+      <table class="data-table paths">
+        <caption class="sr-only">Public release files and their purpose</caption>
+        <thead>
+          <tr><th scope="col">Path</th><th scope="col">Purpose</th></tr>
+        </thead>
+        <tbody>
+          {files.map((f) => (
+            <tr>
+              <th scope="row" class="align-top"><code class="text-xs">{f.path}</code></th>
+              <td class="text-muted">{f.purpose}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-4 text-sm text-muted">
+      Released as CSV, TSV, Datalog and JSON. The <a href={docHref('data_card')}>data card</a> is the
+      authoritative inventory and file-format reference, and the
+      <a href={withBase(schemaPublicPath())}>submission schema</a> is the machine-readable submission contract.
+    </p>
+
+    <h2 class="mt-12 text-2xl">Queries per task and split</h2>
+    <div class="table-scroll mt-4" tabindex="0" role="region" aria-label="Queries per task and split">
+      <table class="data-table">
+        <caption class="sr-only">Number of queries per task and split in release {site.release}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Task</th>
+            <th scope="col" class="num">Train</th>
+            <th scope="col" class="num">Validation</th>
+            <th scope="col" class="num">Test</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TASKS.map((t) => (
+            <tr>
+              <th scope="row"><code>{t.id}</code></th>
+              <td class="num">{fmtInt(q[t.id].train)}</td>
+              <td class="num">{fmtInt(q[t.id].valid)}</td>
+              <td class="num">{fmtInt(q[t.id].test)}</td>
+            </tr>
+          ))}
+          <tr>
+            <th scope="row">All tasks</th>
+            <td class="num best">{fmtInt(totals.train)}</td>
+            <td class="num best">{fmtInt(totals.valid)}</td>
+            <td class="num best">{fmtInt(totals.test)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-sm text-muted">
+      Every query has {release.candidatesPerQuery} candidates. About half of each task's queries are
+      equivalence-mode and half subsumption-mode; the mode of a test query is not released.
+    </p>
+
+    <h2 id="licences" class="mt-12 text-2xl">Source ontologies and licences</h2>
+    <div class="table-scroll mt-4" tabindex="0" role="region" aria-label="Source ontologies, versions and licences">
+      <table class="data-table">
+        <caption class="sr-only">Classes, version and licence of each source ontology</caption>
+        <thead>
+          <tr>
+            <th scope="col">Ontology</th>
+            <th scope="col" class="num">Classes</th>
+            <th scope="col">Version</th>
+            <th scope="col">Licence</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ONTOLOGIES.map((o) => (
+            <tr>
+              <th scope="row"><span class="onto-dot" style={`background:${o.hue}`} aria-hidden="true"></span>{o.name} <span class="text-muted">({o.code})</span></th>
+              <td class="num">{fmtInt(onto(o.code).classes)}</td>
+              <td class="whitespace-nowrap">{onto(o.code).version ?? '–'}</td>
+              <td class="text-muted">{onto(o.code).licence?.replace(/\blicense\b/, 'License') ?? '–'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-sm text-muted">
+      Versions are given as listed in the release's <code>release_manifest.json</code>. Each ontology remains
+      under its own licence; SNOMED CT and FMA carry terms that apply to redistribution and use. The starting
+      kit's code and documentation are released under the
+      <a href={`${links.kitRepo}/blob/main/LICENSE`}>Apache License 2.0</a>.
+    </p>
+    {!site.datasetTerms && <p class="mt-3"><Pending what="The access terms and licence statement of the data release" /></p>}
+
+    <h2 id="cite" class="mt-12 text-2xl">How to cite</h2>
+    {site.citation ? (
+      <>
+        <p class="mt-3 text-muted">{site.citation.text}</p>
+        {site.citation.bibtex && <pre class="snippet mt-3">{site.citation.bibtex}</pre>}
+        {links.paper && <p class="mt-3 text-sm text-muted">Paper: <a href={links.paper}>{links.paper}</a></p>}
+      </>
+    ) : (
+      <>
+        <p class="mt-3"><Pending what="The reference to cite" /></p>
+        <p class="mt-3 text-sm text-muted">
+          Until then, please name the benchmark and the data release you used (BioKG-Align, release {site.release})
+          and link to this site.
+        </p>
+      </>
+    )}
+  </section>
+</Base>

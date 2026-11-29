@@ -1,29 +1,37 @@
 # Data Card — BioKG-Align v0.4.0
 
-This data card describes the public artifacts released for the BioKG-Align competition (AAAI 2027). It includes concrete file-level documentation aimed at participants integrating the data into their pipelines. For the other kit-side reference documents see the rest of this directory.
+This data card describes the public artefacts of the BioKG-Align benchmark, data release v0.4.0. It gives file-level documentation for participants integrating the data into their pipelines. For the other reference documents see the rest of this directory.
 
 ## Overview
 
-BioKG-Align is a typed link-prediction benchmark over a unified biomedical knowledge graph projected from five OWL ontologies: SNOMED CT, NCIT, FMA, ORDO, and DOID. The competition graph contains 723,801 nodes and 2,180,571 triples; upstream cross-reference resources are used to construct the reference alignments but are not released as task ontologies in the graph.
+BioKG-Align is a typed link-prediction benchmark over a unified biomedical knowledge graph projected from five OWL ontologies: SNOMED CT, NCIT, FMA, ORDO, and DOID. The graph contains 723,801 nodes and 2,180,468 triples over 348 relation types; upstream cross-reference resources are used to construct the reference alignments but are not released as task ontologies in the graph.
 
 The entity set is **classes only**: SNOMED concepts that function as properties in SNOMED's own OWL (137 concept-model object and concrete-domain data properties, which RF2 lists as ordinary concepts) are excluded from the entities, queries, and graph nodes. They keep their role as relation types in `triples.csv` and their property axioms in the Datalog layer.
 
-The main track defines three task pairs: NCIT-DOID, SNOMED-FMA, and SNOMED-NCIT. Each query has an
-opaque identifier, 50 candidate target entities and three relation types, so a submission carries 150
-rows per query. Query counts (v0.4.0-rc1), train / valid / test: NCIT-DOID 7,345 / 1,200 / 3,688;
-SNOMED-FMA 12,369 / 2,063 / 5,940; SNOMED-NCIT 42,207 / 7,011 / 20,633 — in total 61,921 / 10,274 /
-30,261. About half of each task's queries are equivalence-mode and half subsumption-mode.
+The benchmark defines three task pairs: NCIT-DOID, SNOMED-FMA, and SNOMED-NCIT. ORDO is part of the
+graph but is the source or target of no task. Each query has an opaque identifier, 50 candidate target
+entities and three relation types, so a submission carries 150 rows per query.
 
-v0.4.0 numbers are **not comparable** with v0.3.x numbers: subsumption-mode queries are now sampled
-per task (adding SNOMED-FMA queries), and query identity changed (opaque IDs, ID-joined scoring).
+| Task | Train | Valid | Test |
+|------|------:|------:|-----:|
+| NCIT-DOID | 7,345 | 1,200 | 3,688 |
+| SNOMED-FMA | 12,369 | 2,063 | 5,940 |
+| SNOMED-NCIT | 42,207 | 7,011 | 20,633 |
+| **Total** | 61,921 | 10,274 | 30,261 |
 
-## Released artifacts
+About half of each task's queries are equivalence-mode and half subsumption-mode.
+
+Results on v0.4.0 are **not comparable** with results reported for earlier development versions
+(v0.3.x and before): subsumption-mode queries are sampled per task, and query identity changed
+(opaque IDs, ID-joined scoring).
+
+## Released artefacts
 
 Top-level release layout:
 
 ```
-public/
-├── graph/                         # unchanged from v0.3.2 (see below)
+BioKG-Align-v0.4.0/
+├── graph/
 │   ├── triples.csv, properties.csv, anchors_train.tsv
 │   ├── facts.dl (.input driver), <relation>.facts, owl2rl_core.dl, rules.dl, conflict_rules.dl
 │   ├── legacy_projection_rules.dl, legacy_projection_facts.dl
@@ -54,7 +62,7 @@ public/
 ```
 
 The test evaluation files (`evaluation/<task>/test.{answers,preferred,graded}.tsv` and the test rows of
-`query_metadata.tsv`, i.e. the per-query test modes) are organiser-only; the platform scores
+`query_metadata.tsv`, i.e. the per-query test modes) are organiser-only; the leaderboard scores
 submissions against them. Aggregate test counts per task and mode are public in
 `reports/reference_construction.json`.
 
@@ -72,7 +80,7 @@ Typed graph triples including intra-ontology relations and released training anc
 | `tail_id`           | string  | Target (tail) entity identifier.                                                                     |
 | `head_ontology`     | string  | Head entity's ontology code.                                                                         |
 | `tail_ontology`     | string  | Tail entity's ontology code.                                                                         |
-| `source`            | string  | Edge origin: `ontology` (asserted axiom), `ontology_hierarchy` (normalized hierarchy row, e.g. RF2 is-a), `ontology_projection` (mOWL OWL2Vec*), or `verified_lexical_anchor`. |
+| `source`            | string  | Edge origin: `ontology` (asserted axiom), `ontology_hierarchy` (normalised hierarchy row, e.g. RF2 is-a), `ontology_projection` (mOWL OWL2Vec*), or `verified_lexical_anchor`. |
 | `provenance`        | string  | Free-text origin detail (e.g. `source_axiom`, the source ontology code, or the anchor method).       |
 | `is_inferred`       | boolean | Reasoner-closure flag.                                                                               |
 | `is_anchor`         | boolean | `true` for the cross-ontology training anchors (10 in the canonical build), `false` otherwise.       |
@@ -105,10 +113,29 @@ Canonical Soufflé-compatible OWL 2 RL/RDF files. `facts.dl` is the fact-loading
 
 When the scorer is given `--graph-dir`, it inserts the submission's top mapping per query as temporary RDF facts and reports only inconsistencies that were not already present in the baseline public graph. This is an OWL 2 RL Datalog inconsistency metric, not a full-OWL unsatisfiable-class count. The same program can drive a coherence check via canary individuals (`building_with_kit.md`, Workflow 8).
 
-**Reference-consistency curation (declared post-processing, since v0.3.1).** The released fact base is curated so that the shipped theory cannot contradict the reference alignment, removing the **minimal** clashing fact set and nothing else: pairwise disjointness axioms inconsistent with the complete reference alignment are removed (105 of 26,553); an `owl:AllDisjointClasses` list containing a clashing member-pair is decomposed into pairwise `owl:disjointWith` facts for its non-clashing pairs (527 of 7,142 lists decomposed, removing 2,218 clashing member-pairs and emitting 147,966 non-clashing pairwise facts; the other 6,615 lists ship untouched); and an `owl:FunctionalProperty` / `owl:InverseFunctionalProperty` typing is removed only where probing shows it produces inconsistency witnesses (7 of 27, all FMA value-slot properties). Everything else — including all remaining list-based disjointness — ships intact, so the export stays maximally complete under OWL 2 RL. The exact aggregate counts ship machine-readably in `datalog_schema.json` (`disjointness_curation`); the build verifies that canary probing of the released facts — alone, or with any subset of the reference alignment merged — yields **zero** inconsistency witnesses. Two consequences participants can rely on:
+**Reference-consistency curation (declared post-processing).** The released fact base is curated so that the shipped theory cannot contradict the reference alignment, removing the **minimal** clashing fact set and nothing else: pairwise disjointness axioms inconsistent with the complete reference alignment are removed (105 of 26,553); an `owl:AllDisjointClasses` list containing a clashing member-pair is decomposed into pairwise `owl:disjointWith` facts for its non-clashing pairs (527 of 7,142 lists decomposed, removing 2,218 clashing member-pairs and emitting 147,966 non-clashing pairwise facts; the other 6,615 lists ship untouched); and an `owl:FunctionalProperty` / `owl:InverseFunctionalProperty` typing is removed only where probing shows it produces inconsistency witnesses (7 of 27, all FMA value-slot properties). Everything else — including all remaining list-based disjointness — ships intact, so the export stays maximally complete under OWL 2 RL. The exact aggregate counts ship machine-readably in `datalog_schema.json` (`disjointness_curation`); the build verifies that canary probing of the released facts — alone, or with any subset of the reference alignment merged — yields **zero** inconsistency witnesses. Two consequences participants can rely on:
 
 - The retained disjointness (pairwise and list-based alike) is **certified consistent with every reference mapping**: if merging one of your candidate mappings induces an inconsistency, that mapping is not in the reference. Conflict counts (Workflow 5) and canary checks (Workflow 8) are therefore sound pruning signals.
 - A clean check is expected, not evidence of full-OWL coherence: the curation removes real upstream axioms (the evidence-based reference is not DL-coherent against them), axioms with existential superclasses (`C ⊑ ∃R.D`) remain outside OWL 2 RL and excluded from the facts (visible quantifier-free as projected edges in `triples.csv`), and full-ontology reasoning requires the upstream OWL sources with a DL reasoner.
+
+### `graph/anchors_train.tsv`
+
+The cross-ontology training anchors, also present in `triples.csv` with `is_anchor = true` (10 rows in
+this release).
+
+| Column            | Type   | Description |
+|-------------------|--------|-------------|
+| `source_id`       | string | Source entity. |
+| `target_id`       | string | Target entity. |
+| `source_ontology` | string | Source entity's ontology code. |
+| `target_ontology` | string | Target entity's ontology code. |
+| `relation`        | string | Relation of the anchor (`equivalent`). |
+| `anchor_method`   | string | How the anchor was selected (e.g. `train_exact_lexical`). |
+| `source_split`    | string | Split the anchor's reference row belongs to (`train`). |
+
+`graph/datalog_schema.json` records the Datalog schema version and the curation counts quoted above;
+`graph/node_schema.json` and `graph/relation_schema.json` give the identifier format and the list of
+relation types.
 
 ### `alignments/train.tsv`, `alignments/valid.tsv`
 
@@ -135,7 +162,7 @@ candidate lists are sorted.
 
 | Column          | Type   | Description |
 |-----------------|--------|-------------|
-| `QueryID`       | string | Opaque query identifier `<task>-<8 hex>`, unique across the release; carries no information about the query. |
+| `QueryID`       | string | Query identifier `<task>-<8 hex>`, unique across the release. The prefix names the task; the eight hexadecimal digits are opaque and carry no information about the query. |
 | `SrcEntity`     | string | Source query entity. A source can own two queries (different `QueryID`s, different pools). |
 | `TgtCandidates` | list   | The 50 candidate target entities (bracketed list, sorted). |
 
@@ -193,41 +220,63 @@ Aggregate query counts per task × split × mode and per-task direction counts o
 subsumption references; and a construction-metadata diagnostic showing that row position predicts the
 query mode no better than the majority class (train and valid sections; the organiser copy adds test).
 The same report gives, without a pass/fail verdict, how well the published tier counts predict the
-mode on the validation split: they do carry mode information (v0.4.0-rc1 logistic accuracy 0.74
+mode on the validation split: they do carry mode information (v0.4.0 logistic accuracy 0.74
 NCIT-DOID, 0.75 SNOMED-FMA, 0.68 SNOMED-NCIT, against a majority rate of 0.50).
+
+### `evaluation/sample_submission.tsv`, `evaluation/submission_schema.json`, `evaluation/scorer`
+
+`sample_submission.tsv` shows the submission header with two rows of a deliberately fake query
+(`EXAMPLE-TASK-00000000`). `submission_schema.json` is a copy of the kit's machine-readable submission
+contract. `scorer` is a one-line shell wrapper around the kit's `score` command; it needs the kit
+installed (see the kit's `README.md`).
+
+### `baseline_predictions/`, `baseline_results.*`
+
+`baseline_predictions/<task>.<system>.tsv` holds a baseline system's predictions for the task's test
+queries in the submission format (run 0); `<task>.<system>.run<i>.tsv` holds the repeat runs of the
+stochastic systems. `baseline_results.json` gives every system's metrics per task,
+`baseline_results_macro.json` the macro over tasks, and `baseline_results.md` the same numbers as
+tables; the keys are the ones defined in [metric_families.md](metric_families.md), and
+[building_with_kit.md](building_with_kit.md#baseline-results) describes the systems.
 
 ## Submission format
 
-One five-column TSV covering every task of the phase, joined to the queries by `QueryID` (row order
-irrelevant):
+One five-column, tab-separated file covering every task, joined to the queries by `QueryID` (row
+order irrelevant), with the header
 
-```
-QueryID   SrcEntity   TgtEntity   Relation   Score
+```text
+QueryID    SrcEntity    TgtEntity    Relation    Score
 ```
 
-Every query carries exactly one row per (candidate, relation) — 150 rows. For the canonical v0.4.0-rc1
-test split (30,261 queries) a full submission has 4,539,150 rows. `verify` applies the platform's
+Every query carries exactly one row per (candidate, relation) — 150 rows. For the v0.4.0 test split
+(30,261 queries) a full submission has 4,539,150 rows. `verify` applies the leaderboard's
 strict rules; see [submission_format.md](submission_format.md) and
 [submission_scoring.md](submission_scoring.md).
 
-## Licences
+## Sources and licences
 
-| Resource     | Licence                                                      |
-|--------------|--------------------------------------------------------------|
-| SNOMED CT    | SNOMED CT Affiliate License (institutional access required). |
-| NCIT         | CC BY 4.0.                                                   |
-| FMA          | FMA License (terms apply to redistribution).                 |
-| ORDO         | CC BY 4.0.                                                   |
-| DOID         | CC0 1.0.                                                     |
-| Code & docs  | See `../LICENSE`.                                            |
+| Ontology  | Version in this release           | Licence                                                      |
+|-----------|-----------------------------------|--------------------------------------------------------------|
+| SNOMED CT | US edition, 2026-03-01            | SNOMED CT Affiliate License (institutional access required). |
+| NCIT      | snapshot labelled 2026-06-15      | CC BY 4.0.                                                   |
+| FMA       | snapshot labelled 2026-06-15      | FMA License (terms apply to redistribution).                 |
+| ORDO      | 4.8                               | CC BY 4.0.                                                   |
+| DOID      | snapshot labelled 2026-06-15      | CC0 1.0.                                                     |
 
-Licence terms for SNOMED CT and FMA complicate direct redistribution of the source ontologies; organisers intend to provide download / reconstruction scripts in the starting kit (a planned `biokg-align-kit download` subcommand; not yet shipped) that recover the source files from upstream under the participant's own licence.
+The same versions are recorded per entity in `properties.csv` (`source_version`) and, with checksums of
+the source files, in `release_manifest.json` (`resolved_versions`). `license_manifest.json` carries the
+licence of each source in machine-readable form.
+
+SNOMED CT and FMA are distributed under their own terms, which restrict redistribution. How this
+release is made available, and what a user must hold or accept to obtain it, is stated on the website's
+[Data](https://biokg-align.lasige.di.ciencias.ulisboa.pt/data/) page. The kit's code and documentation
+are released under the Apache License 2.0 (`LICENSE` in the kit repository).
 
 ## Splits
 
 Splits are by source within each task pair: every reference row of a (task, source) is in one split,
 so a source never appears in both training and hidden test of a task. Equivalence-mode and
-subsumption-mode queries of a source share its split. Since v0.4.0 the primary subsumption samples
+subsumption-mode queries of a source share its split. The primary subsumption samples
 are drawn per task with the direction balance computed within each task (see
 `reports/subsumption_only_sampling.json`).
 
@@ -238,16 +287,20 @@ The released data are curated biomedical ontologies. They contain no human-subje
 Known limitations:
 
 - **English-only labels.** Released labels and definitions are English-language. Cross-lingual alignment is out of scope.
-- **Snapshot in time.** The ontology versions are the ones listed in the proposal (SNOMED CT 2026-03-01 US edition, etc.). Live ontology updates are not reflected.
+- **Snapshot in time.** The ontology versions are the ones listed under [Sources and licences](#sources-and-licences). Later ontology updates are not reflected.
 - **Attribute-flavoured classes are in scope.** Concepts the source ontologies type as `owl:Class` — including SNOMED qualifier values and FMA/NCIT attribute classes — remain entities and can carry reference alignments; only OWL-declared properties are excluded (see Overview).
-- **Hidden-test leakage defences are best-effort.** Cross-reference annotations that would directly expose hidden labels are withheld from `properties.csv`, but participants with access to upstream cross-reference resources may be able to reconstruct gold targets through external resources. Competition rules prohibit such reconstruction.
+- **Hidden-test leakage defences are best-effort.** Cross-reference annotations that would directly expose hidden labels are withheld from `properties.csv`, but participants with access to upstream cross-reference resources may be able to reconstruct gold targets through external resources. The benchmark's rules prohibit such reconstruction.
 
 ## Versioning
 
-This data card describes v0.4.0 _(rc1, at this time)_. v0.1.0 and v0.1.1 were internal development builds; v0.1.2 introduced subsumption-only sampling; v0.1.3 moved to the pool model and the 4-column block-scoring submission format; v0.2.0 (last built as rc3) froze the one-preferred-gold metric contract; v0.2.1 kept that contract, added the publication-readiness fixes (scoring, leakage, and reproducibility), and moved the Datalog facts to the `.input` layout; v0.3.0 withheld the class-clash axiom families from the released facts wholesale; v0.3.1 refines that to the **minimal** reference-clashing fact set (the declared curation above), keeping the export maximally complete under OWL 2 RL; v0.3.2 restricted the entity set to classes only (SNOMED's 137 OWL property concepts are excluded from
-entities and queries). **v0.4.0** (this card; built as rc1) samples the primary subsumption queries
-per task (sources equivalent in two tasks get a subsumption-mode query in both; SNOMED-FMA gains
-2,752 queries), gives every query an opaque identifier with rows shuffled per task and split, moves
-the train/valid gold to `evaluation/` (cands files carry only `QueryID, SrcEntity, TgtCandidates`),
-and replaces the positional four-column submission with the five-column ID-joined one. Graph and
-Datalog files are unchanged from v0.3.2. v0.4.0 is the version intended for the AAAI 2027 release.
+This data card describes **v0.4.0** of the data release, used with kit 0.4.0. Each calendar-year
+edition of the leaderboard is tied to one data release; the 2027 edition uses v0.4.0. A later release
+gets a new version number and its own results.
+
+v0.4.0 samples the primary subsumption queries per task (a source that is equivalent in two tasks gets
+a subsumption-mode query in both), gives every query an opaque identifier with rows shuffled per task
+and split, ships the train and validation gold under `evaluation/` (candidate files carry only
+`QueryID, SrcEntity, TgtCandidates`), and uses the five-column ID-joined submission format.
+
+Earlier versions (v0.1 to v0.3) were development builds; results reported for them are not
+comparable with v0.4.0.

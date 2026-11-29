@@ -1,0 +1,238 @@
+---
+import Base from '../layouts/Base.astro';
+import BarChart from '../components/BarChart.astro';
+import { METRIC, docHref, site, withBase } from '../config';
+import { SYSTEMS } from '../data/content';
+import { BASELINE_TASKS, HIDDEN_COUNT, SHOWN, axisFor, capitalise, inWords, listOf, type Cell, type Sys } from '../lib/baselines';
+
+// Only the baselines that site.config.mjs shows; everything on this page,
+// the best-in-column marks included, is computed over them.
+const tasks = BASELINE_TASKS;
+const systems = SHOWN;
+
+// LogMap returned no mappings for one task (its run did not finish within the
+// time limit). It is ranked on the three-task macro like every other system; the
+// macro over the tasks it did return mappings for is shown in brackets.
+const UNFINISHED: Record<string, string[]> = { logmap: ['SNOMED-FMA'] };
+const finishedTasks = (id: string) => tasks.filter((t) => !(UNFINISHED[id] ?? []).includes(t));
+const partialMacro = (s: Sys, metric: string): number | null => {
+  if (!UNFINISHED[s.id]) return null;
+  const done = finishedTasks(s.id);
+  return done.reduce((sum, t) => sum + (s.tasks as Record<string, Record<string, Cell>>)[t][metric].mean, 0) / done.length;
+};
+
+const macroCell = (s: Sys, metric: string): Cell => (s.macro as Record<string, Cell>)[metric];
+const taskCell = (s: Sys, task: string, metric: string): Cell => (s.tasks as Record<string, Record<string, Cell>>)[task][metric];
+const f4 = (x: number) => x.toFixed(4);
+const cols = [
+  { key: 'preferred_typed_mrr', label: 'Pref. Typed MRR', full: METRIC.primary },
+  { key: 'hierarchy_aware_typed_ndcg_at_10', label: METRIC.secondaryShort, full: METRIC.secondary },
+  { key: 'preferred_typed_hits_at_1', label: 'Hits@1', full: 'Preferred Typed Hits@1' },
+  { key: 'preferred_typed_hits_at_5', label: 'Hits@5', full: 'Preferred Typed Hits@5' },
+  { key: 'preferred_typed_hits_at_10', label: 'Hits@10', full: 'Preferred Typed Hits@10' },
+];
+const best = Object.fromEntries(cols.map((c) => [c.key, Math.max(...systems.map((s) => (s.macro as Record<string, Cell>)[c.key].mean))]));
+const bestTask = (metric: string, t: string) => Math.max(...systems.map((s) => (s.tasks as Record<string, Record<string, Cell>>)[t][metric].mean));
+
+const stochastic = systems.filter((s) => s.runs > 1);
+const maxSd = Math.max(0, ...stochastic.map((s) => s.macro.preferred_typed_mrr.sd ?? 0));
+const unfinished = systems.filter((s) => UNFINISHED[s.id]);
+const families = [...new Set(systems.map((s) => SYSTEMS[s.id].family))];
+// The text rankers with a logical-support term, and the plain one they are compared with.
+const withLogic = systems.filter((s) => s.id.startsWith('text_ranker_minilm_'));
+const plainRanker = systems.some((s) => s.id === 'text_ranker_minilm');
+// Systems that always put `equivalent` first, and whether a trained text system is shown next to them.
+const equivalentFirst = systems.filter((s) => ['exact_lexical', 'hybrid_lexical', 'word_embedding_based'].includes(s.id));
+const trainedText = systems.some((s) => SYSTEMS[s.id].family.startsWith('Trained text'));
+const kitRunnable = systems.filter((s) => SYSTEMS[s.id].kit);
+
+const axis = axisFor(systems.map((s) => s.macro.preferred_typed_mrr.mean));
+const chartRows = systems.map((s) => ({
+  label: SYSTEMS[s.id].label,
+  sub: SYSTEMS[s.id].model,
+  value: s.macro.preferred_typed_mrr.mean,
+  display: s.macro.preferred_typed_mrr.mean.toFixed(3),
+  note: UNFINISHED[s.id] ? '‡' : undefined,
+}));
+// 'org/name' as ['org/', 'name']: the id may wrap after the slash and nowhere else
+const modelParts = (id: string): string[] => {
+  const model = SYSTEMS[id].model ?? '';
+  const cut = model.indexOf('/') + 1;
+  return cut > 0 ? [model.slice(0, cut), model.slice(cut)] : [model];
+};
+const chartText = chartRows.map((r) => `${r.label}${r.sub ? ` (${r.sub})` : ''} ${r.display}`).join('; ');
+---
+<Base
+  title="Baselines"
+  description={`Results of ${inWords(systems.length)} organiser baselines on the hidden test split of BioKG-Align data release ${site.release}, overall and per task.`}
+>
+  <section class="mx-auto max-w-5xl px-4 py-12 md:py-16">
+    <span class="eyebrow">Baselines · release {site.release}</span>
+    <h1 class="mt-3 text-3xl md:text-4xl">Organiser baselines on the hidden test split</h1>
+    <p class="mt-4 max-w-3xl text-lg text-muted">
+      {capitalise(inWords(systems.length))} reference systems, scored with the leaderboard's scorer on the hidden
+      test split. Their test predictions ship with the data release, so every number here can be set beside a
+      new system's.
+    </p>
+    <p class="note mt-6 max-w-3xl">
+      {stochastic.length > 0 && <>Systems with a random component were run {inWords(stochastic[0].runs)} times and are reported as the mean ± sample standard deviation
+      over the runs; deterministic systems ran once. </>}Scores on release {site.release} are <strong class="text-ink">not comparable</strong>
+      with scores on earlier releases, which used a different query set and scoring join.
+    </p>
+
+    <h2 class="mt-12 text-2xl">{METRIC.primary}, macro over the three tasks</h2>
+    <figure class="card mt-4">
+      <BarChart
+        rows={chartRows}
+        max={axis.max}
+        ticks={axis.ticks}
+        label={`Bar chart of macro ${METRIC.primary} on the test split for the ${systems.length} baselines, highest first: ${chartText}. The table below gives the same values.`}
+      />
+      <figcaption class="mt-3 text-xs text-muted">
+        Higher is better; the axis stops at {axis.max.toFixed(1)}.
+        {stochastic.length > 0 && <> The run-to-run standard deviation is at most {maxSd.toFixed(3)} for every system, too small to draw.</>}
+        {unfinished.length > 0 && <> ‡ See the note on LogMap below.</>}
+      </figcaption>
+    </figure>
+
+    <h2 class="mt-12 text-2xl">All headline metrics</h2>
+    <div class="table-scroll mt-4" tabindex="0" role="region" aria-label="Baseline results, macro over tasks">
+      <table class="data-table">
+        <caption>Test split, macro over {tasks.join(', ')}. Mean ± sample SD over runs; the best value in each column is in bold.</caption>
+        <thead>
+          <tr>
+            <th scope="col">System</th>
+            <th scope="col">Family</th>
+            <th scope="col" class="num">Runs</th>
+            {cols.map((c) => <th scope="col" class="num"><abbr title={c.full} class="no-underline">{c.label}</abbr></th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {systems.map((s) => (
+            <tr>
+              <th scope="row">
+                <span class="block">{SYSTEMS[s.id].label}{UNFINISHED[s.id] && <sup>‡</sup>}</span>
+                {SYSTEMS[s.id].model && <code class="model-id block text-xs font-normal text-muted">{modelParts(s.id).map((part, i) => <>{i > 0 && <wbr />}<span class="whitespace-nowrap">{part}</span></>)}</code>}
+                <span class="block text-xs font-normal text-muted">id <code>{s.id}</code></span>
+              </th>
+              <td class="whitespace-nowrap text-muted">{SYSTEMS[s.id].family}</td>
+              <td class="num">{s.runs}</td>
+              {cols.map((c) => {
+                const cell = macroCell(s, c.key);
+                const part = partialMacro(s, c.key);
+                return (
+                  <td class={`num${cell.mean === best[c.key] ? ' best' : ''}`}>
+                    {f4(cell.mean)}
+                    {cell.sd !== null && <span class="sd block">± {f4(cell.sd)}</span>}
+                    {part !== null && <span class="sd block">[{f4(part)}]</span>}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-4 max-w-3xl space-y-3 text-sm text-muted">
+      <p>
+        Under a system's name: the pretrained model it is built on, where there is one, and the system's identifier in the
+        release's files.
+      </p>
+      {unfinished.some((s) => s.id === 'logmap') && (
+        <p>
+          <sup>‡</sup> LogMap's SNOMED-FMA run did not finish within the 12-hour limit and is scored as returning no mappings
+          for that task, so its SNOMED-FMA score is the scorer's tie order. The value in brackets is its macro over the two tasks it
+          did return mappings for ({finishedTasks('logmap').join(' and ')}), for context only: LogMap is ranked on the three-task macro
+          like every other system.
+        </p>
+      )}
+      {withLogic.length > 0 && (
+        <p>
+          The text rankers with OWL 2 RL support ({withLogic.map((s, i) => <>{i > 0 && ' and '}<code>{s.id}</code></>)}) add a logical-support
+          term to the text ranker's score with a weight α chosen on the validation split. On this release the selected weight was
+          α = 0, so they rank exactly as the text ranker without that term{plainRanker && <>, and their rows are identical to the row of <code>text_ranker_minilm</code></>}.
+        </p>
+      )}
+      {equivalentFirst.length > 0 && (
+        <p>
+          {listOf(equivalentFirst.map((s) => SYSTEMS[s.id].label))} {equivalentFirst.length === 1 ? 'ranks' : 'rank'} <code>equivalent</code> first
+          for every candidate, so {equivalentFirst.length === 1 ? 'it does' : 'they do'} well on equivalence-mode queries and poorly on
+          subsumption-mode ones{trainedText && <>; the trained text systems learn the relation as well as the target</>}.
+        </p>
+      )}
+    </div>
+
+    <h2 class="mt-12 text-2xl">Per task</h2>
+    {[cols[0], cols[1]].map((c) => (
+      <div class="table-scroll mt-4" tabindex="0" role="region" aria-label={`${c.full} per task`}>
+        <table class="data-table">
+          <caption>{c.full} on the test split of each task. Mean ± sample SD over runs; best value per column in bold.</caption>
+          <thead>
+            <tr>
+              <th scope="col">System</th>
+              {tasks.map((t) => <th scope="col" class="num"><code>{t}</code></th>)}
+              <th scope="col" class="num">Macro</th>
+            </tr>
+          </thead>
+          <tbody>
+            {systems.map((s) => (
+              <tr>
+                <th scope="row">
+                  <span class="block">{SYSTEMS[s.id].label}{UNFINISHED[s.id] && <sup>‡</sup>}</span>
+                  {SYSTEMS[s.id].model && <code class="model-id block text-xs font-normal text-muted">{modelParts(s.id).map((part, i) => <>{i > 0 && <wbr />}<span class="whitespace-nowrap">{part}</span></>)}</code>}
+                </th>
+                {tasks.map((t) => {
+                  const cell = taskCell(s, t, c.key);
+                  const unfinished = (UNFINISHED[s.id] ?? []).includes(t);
+                  return (
+                    <td class={`num${cell.mean === bestTask(c.key, t) ? ' best' : ''}`}>
+                      {f4(cell.mean)}{unfinished && <sup>‡</sup>}
+                      {cell.sd !== null && <span class="sd block">± {f4(cell.sd)}</span>}
+                    </td>
+                  );
+                })}
+                <td class={`num${macroCell(s, c.key).mean === best[c.key] ? ' best' : ''}`}>{f4(macroCell(s, c.key).mean)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+    <p class="mt-3 max-w-3xl text-sm text-muted">
+      {unfinished.length > 0 && <><sup>‡</sup> Did not finish within the time limit; scored as returning no mappings. </>}The release's
+      <code>baseline_results.md</code> and <code>baseline_results.json</code> hold every metric for every task and run{HIDDEN_COUNT > 0 && <>, for
+      these systems and for {inWords(HIDDEN_COUNT)} further organiser {HIDDEN_COUNT === 1 ? 'system' : 'systems'} that this page does not list</>}.
+    </p>
+
+    <h2 class="mt-12 text-2xl">The systems</h2>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      {families.map((family) => (
+        <div class="card">
+          <h3 class="font-sans text-base font-semibold tracking-normal">{family}</h3>
+          <dl class="mt-2 space-y-2">
+            {systems.filter((s) => SYSTEMS[s.id].family === family).map((s) => (
+              <div>
+                <dt class="text-sm text-ink"><span class="font-medium">{SYSTEMS[s.id].label}</span> <code class="text-muted">{s.id}</code></dt>
+                <dd class="text-sm text-muted">
+                  {SYSTEMS[s.id].summary}
+                  {SYSTEMS[s.id].model && <span class="mt-1 block">Model: <code class="break-all">{SYSTEMS[s.id].model}</code></span>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+
+    <h2 class="mt-12 text-2xl">Reproducing and comparing</h2>
+    <p class="mt-3 max-w-3xl text-muted">
+      {kitRunnable.length > 0
+        ? <>{kitRunnable.map((s, i) => <>{i > 0 && (i === kitRunnable.length - 1 ? ' and ' : ', ')}<code>{s.id}</code></>)}{' '}{kitRunnable.length === 1 ? 'runs' : 'run'} from
+          the starting kit with <code>biokg-align-kit run-baseline</code>; the other systems were produced by the organisers with additional software, most of them on a GPU, and</>
+        : <>These systems were produced by the organisers with additional software, most of them on a GPU, and</>}
+      {' '}ship as prediction files under <code>baseline_predictions/</code> in the
+      data release. The <a href={docHref('building_with_kit')}>build guide</a> gives the commands and the validation-split scores to expect.
+      Scores of submitted systems are on the <a href={withBase('/leaderboard/')}>Leaderboard</a> page.
+    </p>
+  </section>
+</Base>

@@ -1,0 +1,32 @@
+{
+  "name": "biokg-align-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prebuild": "node scripts/copy-assets.mjs --fresh",
+    "predev": "node scripts/copy-assets.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "postbuild": "node scripts/check-links.mjs",
+    "preview": "astro preview",
+    "a11y": "node scripts/a11y-check.mjs",
+    "build:docs": "npm run build && node scripts/sync-docs.mjs",
+    "import:baselines": "node scripts/import-baselines.mjs"
+  },
+  "dependencies": {
+    "@fontsource/fraunces": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/public-sans": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^5.18.2",
+    "katex": "^0.19.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "playwright": "^1.65.1"
+  }
+}

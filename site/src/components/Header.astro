@@ -1,0 +1,51 @@
+---
+// Global header. The link list is rendered twice: a desktop row and a native
+// <details> disclosure for narrow screens, which works without JavaScript. The
+// theme toggle stays hidden until its script un-hides it, so a visitor without
+// JavaScript never sees a dead control.
+import Wordmark from './Wordmark.astro';
+import { NAV, site, withBase } from '../config';
+
+interface Props {
+  pathname: string;
+}
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+let here = Astro.props.pathname;
+if (base && here.startsWith(base)) here = here.slice(base.length);
+if (!here.endsWith('/')) here += '/';
+
+const current = (href: string) => (here === href ? 'page' : here.startsWith(href) ? 'true' : undefined);
+---
+<header class="sticky top-0 z-50 border-b border-line bg-bg/90 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
+    <a href={withBase('/')} class="mr-auto no-underline" aria-label="BioKG-Align home"><Wordmark /></a>
+
+    <nav class="hidden items-center gap-5 text-sm font-medium lg:flex" aria-label="Primary">
+      {NAV.map((item) => (
+        <a href={withBase(item.href)} class="nav-link" aria-current={current(item.href)}>{item.label}</a>
+      ))}
+    </nav>
+
+    <a class="btn btn-sm btn-primary hidden text-sm sm:inline-flex" href={site.links.kitRepo}>Starting kit<span class="sr-only"> on GitHub</span>
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+    </a>
+
+    <button id="theme-toggle" type="button" hidden aria-label="Switch to dark theme"
+            class="grid h-10 w-10 cursor-pointer place-items-center rounded-lg border border-line-strong text-ink hover:bg-surface-2">
+      <svg class="icon-moon h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      <svg class="icon-sun h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg>
+    </button>
+
+    <details class="nav-menu relative lg:hidden">
+      <summary class="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-lg border border-line-strong text-ink" aria-label="Menu">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </summary>
+      <nav class="absolute right-0 mt-2 flex w-60 flex-col gap-1 rounded-xl border border-line bg-surface p-3 text-sm font-medium shadow-lg" aria-label="Primary (menu)">
+        {NAV.map((item) => (
+          <a href={withBase(item.href)} class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2" aria-current={current(item.href)}>{item.label}</a>
+        ))}
+        <a class="btn btn-sm btn-primary mt-2 justify-center text-sm" href={site.links.kitRepo}>Starting kit on GitHub</a>
+      </nav>
+    </details>
+  </div>
+</header>

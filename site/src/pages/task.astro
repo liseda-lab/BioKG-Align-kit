@@ -1,0 +1,212 @@
+---
+import Base from '../layouts/Base.astro';
+import Pipeline from '../components/Pipeline.astro';
+import PipelineFigure from '../components/PipelineFigure.astro';
+import { METRIC, docHref, fmtInt, site, withBase } from '../config';
+import { DEMO, LEVELS, RELATIONS, SYSTEMS, TASKS } from '../data/content';
+import { SHOWN, inWords, listOf, nameOf } from '../lib/baselines';
+import release from '../data/release.json';
+
+const rel = (id: string) => RELATIONS.find((r) => r.id === id)!;
+const q = release.queries as Record<string, { train: number; valid: number; test: number }>;
+const rows = release.candidatesPerQuery * RELATIONS.length;
+const kitRunnable = SHOWN.filter((s) => SYSTEMS[s.id].kit);
+---
+<Base
+  title="Task & Evaluation"
+  description="The BioKG-Align task: scoring typed candidate–relation pairs for a source concept, and how submissions are evaluated."
+>
+  <section class="mx-auto max-w-3xl px-4 py-12 md:py-16">
+    <span class="eyebrow">Task &amp; Evaluation</span>
+    <h1 class="mt-3 text-3xl md:text-4xl">Rank candidate–relation pairs across ontology pairs</h1>
+    <p class="mt-4 text-lg text-muted">
+      Each query gives a source entity and a fixed set of {release.candidatesPerQuery} target candidates.
+      A system scores every candidate against the {RELATIONS.length} relations
+      ({RELATIONS.map((r, i) => <>{i > 0 && ', '}<code>{r.id}</code></>)}),
+      producing {rows} scored rows per query, each carrying the query's <code>QueryID</code>.
+    </p>
+    <p class="mt-4 text-muted">
+      A <code>QueryID</code> has the form <code>&lt;task&gt;-&lt;8 hex&gt;</code>: the prefix names the task and the
+      rest is opaque. A source can be the subject of more than one query, typically an equivalence-mode
+      and a subsumption-mode one with different candidate pools; neither the identifier nor the row order
+      reveals which is which.
+    </p>
+    <p class="mt-4 text-muted">
+      Under the primary metric a prediction counts only when it matches the reference on <em>both</em> the
+      target entity and the relation. The secondary metric also gives graded credit to ontologically close
+      answers; both are defined <a href="#evaluation">below</a>.
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-4xl px-4" aria-labelledby="pipeline-title">
+    <figure>
+      <h2 id="pipeline-title" class="sr-only">From ontologies to the leaderboard</h2>
+      {/* The drawing from 768px up; below that it would be too small to read, so the same content is laid out as cards. */}
+      <div class="hidden md:block"><PipelineFigure /></div>
+      <div class="md:hidden"><Pipeline /></div>
+      <figcaption class="mt-3 text-center text-sm text-muted">
+        The full pipeline: five projected ontologies feed one knowledge graph, which feeds the
+        typed-candidate-ranking task evaluated on this page; the leaderboard scores it on a hidden test split.
+        Counts are for data release {site.release}.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="mx-auto max-w-3xl px-4 pb-12 md:pb-16">
+    <h2 class="mt-12 text-2xl">The relations</h2>
+    <dl class="mt-4 space-y-3">
+      {RELATIONS.map((r) => (
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <dt class="font-mono text-sm text-ink"><span aria-hidden="true" class="mr-1">{r.symbol}</span>{r.id}</dt>
+          <dd class="flex-1 text-sm text-muted">{r.meaning}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <h2 class="mt-12 text-2xl">A worked example</h2>
+    <p class="mt-3 text-muted">
+      Ranking {DEMO.targetOntology} candidates for the source concept
+      <span class="onto-pill mr-1">{DEMO.sourceOntology}</span>{DEMO.sourceLabel}.
+    </p>
+    <ol class="mt-4 space-y-3">
+      {DEMO.candidates.map((c, i) => (
+        <li class="rounded-lg border border-line bg-surface p-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="w-4 font-mono text-sm text-muted">{i + 1}</span>
+            <span class="min-w-0 flex-1"><span class="onto-pill mr-2">{DEMO.targetOntology}</span>{c.label}</span>
+            <span class="flex items-center gap-1 whitespace-nowrap text-xs text-muted"><span class="font-mono text-ink" aria-hidden="true">{rel(c.relation).symbol}</span>{rel(c.relation).short}</span>
+            <span class={`tag tag-${c.verdict}`}>{c.verdict}</span>
+          </div>
+          <p class="mt-2 text-sm text-muted">{c.explanation}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-2 text-xs text-muted">Illustrative example ({DEMO.sourceOntology} → {DEMO.targetOntology}) with simplified labels. Hidden test data is never shown.</p>
+
+    <h2 class="mt-12 text-2xl">Task pairs</h2>
+    <p class="mt-3 text-muted">The release defines {TASKS.length} ontology-pair tasks. Queries are split by source, so a source never appears in both the training data and the hidden test of a task.</p>
+    <div class="table-scroll mt-4" tabindex="0" role="region" aria-label="Task pairs and their query counts">
+      <table class="data-table">
+        <caption class="sr-only">The ontology-pair tasks in release {site.release}, with query counts per split</caption>
+        <thead>
+          <tr>
+            <th scope="col">Task</th>
+            <th scope="col">Source → target</th>
+            <th scope="col">Focus</th>
+            <th scope="col" class="num">Train</th>
+            <th scope="col" class="num">Validation</th>
+            <th scope="col" class="num">Test</th>
+          </tr>
+        </thead>
+        <tbody>
+          {TASKS.map((t) => (
+            <tr>
+              <th scope="row"><code>{t.id}</code></th>
+              <td class="whitespace-nowrap">{t.source} <span aria-hidden="true">→</span><span class="sr-only">to</span> {t.target}</td>
+              <td class="text-muted">{t.focus}</td>
+              <td class="num">{fmtInt(q[t.id].train)}</td>
+              <td class="num">{fmtInt(q[t.id].valid)}</td>
+              <td class="num">{fmtInt(q[t.id].test)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note mt-4">
+      ORDO is projected into the unified graph but is the source or target of none of the task pairs.
+    </p>
+
+    <h2 class="mt-12 text-2xl">Three methodological entry points</h2>
+    <p class="mt-3 text-muted">
+      The public package supports three entry points, each adding a data layer to the
+      one before. Use as much or as little as your method needs.
+    </p>
+    <dl class="mt-4 space-y-3">
+      {LEVELS.map((l) => (
+        <div class="rounded-lg border border-line bg-surface p-3">
+          <dt class="font-semibold text-ink">{l.title}</dt>
+          <dd class="mt-1 text-sm text-muted">{l.adds} <span class="text-ink">Enables:</span> {l.enables}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <h2 id="evaluation" class="mt-12 text-2xl">Evaluation</h2>
+    <p class="mt-3 text-muted">
+      Submissions are ranked by one primary metric; the secondary and supporting metrics add
+      resolution. Every metric is computed per task and then macro-averaged over the {TASKS.length} tasks.
+    </p>
+
+    <h3 class="mt-6 text-lg">Primary</h3>
+    <dl class="mt-3 space-y-3">
+      <div>
+        <dt class="font-semibold text-ink">{METRIC.primary}</dt>
+        <dd class="text-sm text-muted">Mean reciprocal rank of the single preferred (target, relation) pair of each query. Entity and relation must both match the reference.</dd>
+      </div>
+    </dl>
+
+    <h3 class="mt-6 text-lg">Secondary</h3>
+    <dl class="mt-3 space-y-3">
+      <div>
+        <dt class="font-semibold text-ink">{METRIC.secondary}</dt>
+        <dd class="text-sm text-muted">
+          Graded relevance that rewards ontologically close candidates, decaying with distance <em>d</em> in the class
+          hierarchy. For equivalence-preferred queries: gain 1.0 for the preferred pair, 0.6 for the preferred target
+          with a subsumption relation, 0.6/(<em>d</em>+1) along the hierarchy. For subsumption-preferred queries: gain
+          1.0 for the preferred pair, 1.0/(<em>d</em>+1) along the hierarchy, and none for the preferred target with
+          another relation. The <a href={docHref('graded_relevance')}>graded-relevance guide</a> has the full table.
+        </dd>
+      </div>
+    </dl>
+
+    <h3 class="mt-6 text-lg">Supporting</h3>
+    <p class="mt-2 text-sm text-muted">Preferred Typed Hits@1, Hits@5 and Hits@10.</p>
+
+    <h3 class="mt-6 text-lg">Diagnostic</h3>
+    <p class="mt-2 text-sm text-muted">
+      Typed diagnostic MRR, Hits@1/5/10, MAP and nDCG@10 over each query's gold set; and relation accuracy and
+      macro-F1 on the preferred entity, which are measured only on queries whose top-ranked entity is the
+      preferred target and are reported with a support count.
+    </p>
+    <p class="note mt-3">
+      The diagnostic values come from the same scorer and are reported next to the headline metrics to help
+      you debug a system. They never decide a leaderboard rank.
+    </p>
+
+    <h2 class="mt-12 text-2xl">Baselines</h2>
+    <p class="mt-3 text-muted">
+      The <a href={withBase('/baselines/')}>Baselines</a> page reports {inWords(SHOWN.length)} organiser baselines on the
+      test split: {listOf(SHOWN.map((s) => nameOf(s.id)))}. Their test predictions ship with the data release.
+      {kitRunnable.length > 0 && <> {kitRunnable.map((s, i) => <>{i > 0 && (i === kitRunnable.length - 1 ? ' and ' : ', ')}<code>{s.id}</code></>)} also {kitRunnable.length === 1 ? 'runs' : 'run'} from the starting kit.</>}
+    </p>
+
+    <h2 class="mt-12 text-2xl">Specifications</h2>
+    <p class="mt-3 text-sm text-muted">
+      The exact contracts are part of the starting kit's documentation; this page states the headline and links to them.
+    </p>
+    <dl class="mt-4 space-y-3">
+      <div>
+        <dt><a href={docHref('submission_scoring')}>Submission scoring</a></dt>
+        <dd class="text-sm text-muted">How submission rows are joined to queries by <code>QueryID</code>, validated and scored.</dd>
+      </div>
+      <div>
+        <dt><a href={docHref('pool_model')}>Pool model</a></dt>
+        <dd class="text-sm text-muted">How a source's queries relate to their fixed candidate pools, and why queries are keyed by an opaque identifier.</dd>
+      </div>
+      <div>
+        <dt><a href={docHref('metric_families')}>Metric families</a></dt>
+        <dd class="text-sm text-muted">Exact definitions of the typed metrics, their output keys, and how they relate.</dd>
+      </div>
+      <div>
+        <dt><a href={docHref('graded_relevance')}>Graded relevance</a></dt>
+        <dd class="text-sm text-muted">The graded-relevance scheme behind {METRIC.secondary}.</dd>
+      </div>
+    </dl>
+
+    <h2 class="mt-12 text-2xl">Leaderboard</h2>
+    <p class="mt-3 text-muted">
+      Test-split scores are computed on CodaBench with the kit's scorer and shown on the
+      <a href={withBase('/leaderboard/')}>Leaderboard</a> page. <a href={withBase('/participate/')}>Participate</a>
+      explains how to submit.
+    </p>
+  </section>
+</Base>

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://biokg-align.lasige.di.ciencias.ulisboa.pt/schemas/submission_schema_v0.4.0.json",
   "title": "BioKG-Align v0.4.0 Submission Schema",
-  "description": "JSON-Schema description of the participant submission TSV for the BioKG-Align main track (ID-joined format). The submission is one tab-separated file covering every task; rows are joined to queries by the opaque QueryID, in any order. Validation tooling: `biokg-align-kit verify` runs the platform's strict loader.",
+  "description": "JSON-Schema description of the participant submission TSV of the BioKG-Align benchmark (ID-joined format). The submission is one tab-separated file covering every task; rows are joined to queries by the opaque QueryID, in any order. An instance of this schema is a descriptor of the format, not a submission; the TSV itself is validated by `biokg-align-kit verify`, which runs the leaderboard's strict loader.",
   "type": "object",
   "properties": {
     "format": {
@@ -71,7 +71,7 @@
         },
         "files": {
           "type": "string",
-          "const": "one file for all tasks of the phase",
+          "const": "one file for all tasks",
           "description": "A single submission covers every task; the QueryID prefix names the task."
         },
         "rows_per_query": {
@@ -94,14 +94,14 @@
     },
     "validation_rules": {
       "type": "object",
-      "description": "Rules applied by the platform scorer, the organiser's private test scoring and `biokg-align-kit verify` (strict mode, all fatal). The kit's local `score` command for train/valid is lenient by default and reports the same violations as warnings with a documented fallback; see documentation/submission_scoring.md.",
+      "description": "Rules applied by the leaderboard's scorer, the organisers' private test scoring and `biokg-align-kit verify` (strict mode, all fatal). The kit's local `score` command for train/valid is lenient by default and reports the same violations as warnings with a documented fallback (a wrong header, and a file in which no query has a valid row, remain errors); see documentation/submission_scoring.md.",
       "properties": {
         "fatal": {
           "type": "array",
           "items": { "type": "string" },
           "const": [
             "The header is exactly QueryID, SrcEntity, TgtEntity, Relation, Score (and every row has five fields)",
-            "Every QueryID exists in the phase's candidate files, and every query appears",
+            "Every QueryID exists in the split's candidate files, and every query appears",
             "SrcEntity equals the query's source entity",
             "TgtEntity is in the query's candidate set",
             "Relation is one of equivalent, source_subsumed_by_target, source_subsumes_target",
@@ -125,27 +125,22 @@
     },
     "sizing": {
       "type": "object",
-      "description": "Expected test-phase file sizes for the canonical v0.4.0 build.",
+      "description": "Expected test-split file sizes for the v0.4.0 release.",
       "properties": {
         "n_queries_canonical": {
           "type": "integer",
           "const": 30261,
-          "description": "Total test queries across all three tasks in the canonical v0.4.0 build."
+          "description": "Total test queries across all three tasks in the v0.4.0 release."
         },
         "n_rows_canonical": {
           "type": "integer",
           "const": 4539150,
-          "description": "Total test submission rows for the canonical build (n_queries_canonical * 150)."
+          "description": "Total test submission rows for the v0.4.0 release (n_queries_canonical * 150)."
         }
       },
       "required": ["n_queries_canonical", "n_rows_canonical"]
     }
   },
   "required": ["format", "file_layout", "query_layout", "validation_rules", "sizing"],
-  "examples": [
-    {
-      "format": "biokg-align-submission-v0.4.0-ids",
-      "_excerpt_of_submission_tsv": "QueryID\tSrcEntity\tTgtEntity\tRelation\tScore\nNCIT-DOID-5f0c2a91\tNCIT:C2991\tDOID:1909\tequivalent\t0.987651\nNCIT-DOID-5f0c2a91\tNCIT:C2991\tDOID:1909\tsource_subsumed_by_target\t0.123456\nNCIT-DOID-5f0c2a91\tNCIT:C2991\tDOID:1909\tsource_subsumes_target\t0.012345\nSNOMED-FMA-0b7d33e4\tSNOMED:80891009\tFMA:7088\tequivalent\t0.456789"
-    }
-  ]
+  "x-submission-tsv-excerpt": "QueryID\tSrcEntity\tTgtEntity\tRelation\tScore\nNCIT-DOID-5f0c2a91\tNCIT:C2991\tDOID:1909\tequivalent\t0.987651\nNCIT-DOID-5f0c2a91\tNCIT:C2991\tDOID:1909\tsource_subsumed_by_target\t0.123456\nNCIT-DOID-5f0c2a91\tNCIT:C2991\tDOID:1909\tsource_subsumes_target\t0.012345\nSNOMED-FMA-0b7d33e4\tSNOMED:80891009\tFMA:7088\tequivalent\t-1.5"
 }

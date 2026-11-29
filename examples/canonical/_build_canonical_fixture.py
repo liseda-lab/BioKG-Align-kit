@@ -6,14 +6,14 @@ v0.4.0 release: ``tasks/<task>/<split>.cands.tsv`` with ``QueryID,
 SrcEntity, TgtCandidates``; ``evaluation/<task>/<split>.{answers,
 preferred,graded}.tsv``; ``evaluation/query_metadata.tsv``;
 ``release_manifest.json``) but uses ``|C_q| = 50`` candidates per query —
-matching the official challenge shape. Unlike the mini fixture, it is generated rather than
+matching the shape of a release. Unlike the mini fixture, it is generated rather than
 hand-authored, because 50-row TSVs would be unreadable as hand-written
 source.
 
 What it exercises that the mini fixture doesn't:
 
 - The full ``50 x 3 = 150`` candidate-relation pair count per query in
-  submissions, matching paper §2.1. The mini fixture has 4 candidates
+  submissions, as in the release. The mini fixture has 4 candidates
   per query and exists to be human-readable, not realistic.
 
 Run::

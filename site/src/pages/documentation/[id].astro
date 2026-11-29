@@ -1,0 +1,11 @@
+---
+import { getCollection } from 'astro:content';
+import DocPage from '../../layouts/DocPage.astro';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+  return docs.filter((d) => d.id !== 'readme').map((d) => ({ params: { id: d.id } }));
+}
+const { id } = Astro.params;
+---
+<DocPage id={id} />

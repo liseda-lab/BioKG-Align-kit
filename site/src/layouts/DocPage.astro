@@ -1,0 +1,85 @@
+---
+// One documentation page, rendered from a Markdown file of the kit's
+// documentation/ directory. Three columns on a wide screen (page list, text,
+// on-page contents), collapsing to a disclosure above the text on a phone.
+import 'katex/dist/katex.min.css';
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from './Base.astro';
+import { DOCS, docHref, site, withBase } from '../config';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const entry = await getEntry('docs', id);
+if (!entry) throw new Error(`DocPage: no documentation entry with id "${id}"`);
+const { Content, headings } = await render(entry);
+
+// Title of a Markdown file: its first level-1 heading, without a trailing
+// "— BioKG-Align vX" qualifier.
+const h1 = (body: string | undefined) => {
+  const m = /^#\s+(.+)$/m.exec(body ?? '');
+  return m ? m[1].replace(/\s+[—–-]\s+BioKG-Align.*$/i, '').trim() : null;
+};
+const all = await getCollection('docs');
+const known = new Map(DOCS.map((d) => [d.id, d]));
+const extra = all
+  .filter((e) => e.id !== 'readme' && !known.has(e.id))
+  .map((e) => ({ id: e.id, title: h1(e.body) ?? e.id, blurb: '' }))
+  .sort((a, b) => a.title.localeCompare(b.title));
+const pages = [...DOCS.filter((d) => all.some((e) => e.id === d.id)), ...extra];
+
+const isIndex = id === 'readme';
+const title = isIndex ? 'Documentation' : (known.get(id)?.title ?? h1(entry.body) ?? id);
+const description = isIndex
+  ? `The BioKG-Align starting kit's reference documentation for kit ${site.kitVersion} and data release ${site.release}.`
+  : `${known.get(id)?.blurb ?? title} Part of the BioKG-Align starting kit's documentation.`;
+const toc = headings.filter((h) => h.depth === 2);
+const sourceFile = `documentation/${isIndex ? 'README' : id}.md`;
+const idx = pages.findIndex((p) => p.id === id);
+const prev = idx > 0 ? pages[idx - 1] : null;
+const next = isIndex ? pages[0] : idx >= 0 && idx < pages.length - 1 ? pages[idx + 1] : null;
+---
+<Base title={title} description={description}>
+  <div class="mx-auto grid max-w-6xl gap-x-10 px-4 py-10 md:py-14 lg:grid-cols-[13.5rem_minmax(0,1fr)] xl:grid-cols-[13.5rem_minmax(0,1fr)_12rem]">
+    <aside class="lg:sticky lg:top-24 lg:self-start">
+      <details class="card mb-6 lg:hidden">
+        <summary class="cursor-pointer font-semibold text-ink">Documentation pages</summary>
+        <nav class="docs-nav mt-3" aria-label="Documentation pages">
+          <a href={docHref('readme')} aria-current={isIndex ? 'page' : undefined}>Overview</a>
+          {pages.map((p) => <a href={docHref(p.id)} aria-current={p.id === id ? 'page' : undefined}>{p.title}</a>)}
+        </nav>
+      </details>
+      <nav class="docs-nav hidden lg:block" aria-label="Documentation">
+        <p class="mb-2 px-3 font-mono text-xs uppercase tracking-wider text-muted">Documentation</p>
+        <a href={docHref('readme')} aria-current={isIndex ? 'page' : undefined}>Overview</a>
+        {pages.map((p) => <a href={docHref(p.id)} aria-current={p.id === id ? 'page' : undefined}>{p.title}</a>)}
+      </nav>
+    </aside>
+
+    <article class="min-w-0">
+      <span class="eyebrow">Kit {site.kitVersion} · release {site.release}</span>
+      <h1 class="mt-3 text-3xl md:text-4xl">{title}</h1>
+      <div class="prose mt-8">
+        <Content />
+      </div>
+
+      <nav class="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm" aria-label="Documentation pager">
+        {prev ? <a href={docHref(prev.id)}><span aria-hidden="true">← </span>{prev.title}</a> : isIndex ? <span></span> : <a href={docHref('readme')}><span aria-hidden="true">← </span>Overview</a>}
+        {next && <a href={docHref(next.id)}>{next.title}<span aria-hidden="true"> →</span></a>}
+      </nav>
+      <p class="mt-4 text-xs text-muted">
+        This page is rendered from <a href={`${site.links.kitRepo}/blob/main/${sourceFile}`}><code>{sourceFile}</code></a> in the starting kit.
+      </p>
+    </article>
+
+    {toc.length > 1 && (
+      <aside class="hidden xl:block xl:sticky xl:top-24 xl:self-start">
+        <nav class="toc" aria-label="On this page">
+          <p class="mb-2 font-mono text-xs uppercase tracking-wider text-muted">On this page</p>
+          {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+        </nav>
+      </aside>
+    )}
+  </div>
+</Base>

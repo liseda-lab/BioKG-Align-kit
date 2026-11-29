@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import { docHref, site, withBase } from '../config';
+const { links } = site;
+---
+<Base
+  title="FAQ"
+  description="Short answers about BioKG-Align: data access, required background, external resources, submission limits and how the hidden labels are protected."
+>
+  <section class="mx-auto max-w-3xl px-4 py-12 md:py-16">
+    <span class="eyebrow">FAQ</span>
+    <h1 class="mt-3 text-3xl md:text-4xl">Frequently asked questions</h1>
+    <p class="mt-4 text-lg text-muted">
+      Short answers, each linked to the page that owns the detail.
+    </p>
+    <div class="mt-6 space-y-3">
+      <details class="card faq">
+        <summary>Where do I get the data?</summary>
+        {links.dataset ? (
+          <p class="mt-2 text-sm text-muted">Data release {site.release} is available from <a href={links.dataset}>{links.dataset}</a>. The <a href={withBase('/data/')}>Data</a> page describes its contents, licences and terms.</p>
+        ) : (
+          <p class="mt-2 text-sm text-muted">The download link will be added to the <a href={withBase('/data/#get')}>Data</a> page, which already describes what release {site.release} contains. The <a href={links.kitRepo}>starting kit</a> ships small example fixtures in the same layout, so its commands can be tried without the data.</p>
+        )}
+      </details>
+      <details class="card faq">
+        <summary>Is OWL expertise required?</summary>
+        <p class="mt-2 text-sm text-muted">No. The task is framed as typed link prediction over a knowledge graph, so no OWL or description-logic background is presumed. The OWL 2 RL Datalog layer of the release is there for methods that want it; nothing requires it.</p>
+      </details>
+      <details class="card faq">
+        <summary>Can external resources be used?</summary>
+        <p class="mt-2 text-sm text-muted">Yes: any method, and any external resource or pretrained model that is public, cited, and declared when you submit. The one restriction is that the test labels must not be recovered: not from cross-reference annotations or mapping resources outside the release, and not by labelling test queries by hand. See the <a href={withBase('/participate/#rules')}>rules</a>.</p>
+      </details>
+      <details class="card faq">
+        <summary>How many submissions can I make?</summary>
+        <p class="mt-2 text-sm text-muted">Up to {site.submissionCap} scored test submissions per team in each edition, and an edition is a calendar year. A file rejected for its format is not scored and does not count. Scoring on the public training and validation splits is local and unlimited.</p>
+      </details>
+      <details class="card faq">
+        <summary>When can I submit?</summary>
+        <p class="mt-2 text-sm text-muted">At any time once the leaderboard is open: there is no submission window within an edition. The {site.edition} edition runs on data release {site.release}; the Participate page links to the leaderboard.</p>
+      </details>
+      <details class="card faq">
+        <summary>How is the hidden ground truth protected?</summary>
+        <p class="mt-2 text-sm text-muted">The test split releases candidate sets only (<code>QueryID</code>, source, candidates). The gold targets, the preferred pairs, the graded relevance and the per-query mode are withheld, and scoring runs on the leaderboard against those held-out files, so a submission is judged on labels it never sees. The opaque part of a query identifier is a keyed hash and rows are shuffled, so neither reveals a query's mode.</p>
+      </details>
+      <details class="card faq">
+        <summary>Will my local score match the leaderboard?</summary>
+        <p class="mt-2 text-sm text-muted">The leaderboard runs the same scorer as the starting kit, in strict mode. Local scores are computed on the public training and validation splits and the leaderboard's on the hidden test split, so the numbers differ because the queries differ, not because the code does. See <a href={docHref('submission_scoring')}>submission scoring</a>.</p>
+      </details>
+      <details class="card faq">
+        <summary>Are scores comparable across data releases?</summary>
+        <p class="mt-2 text-sm text-muted">No. Release {site.release} changed the query set and the scoring join, so its scores are not comparable with those of earlier releases. Within an edition every entry is scored on the same release.</p>
+      </details>
+      <details class="card faq">
+        <summary>How do I cite BioKG-Align?</summary>
+        <p class="mt-2 text-sm text-muted">See <a href={withBase('/data/#cite')}>How to cite</a> on the Data page.</p>
+      </details>
+    </div>
+  </section>
+</Base>

@@ -4,8 +4,11 @@ loading, the shared evaluation validator, metrics, fixtures and CLI."""
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
+import json
 import random
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -131,7 +134,7 @@ class KitTest(unittest.TestCase):
 
 
 class TieBreakOrderTest(unittest.TestCase):
-    """Explicit relation tie-break ordering (paper §2.1)."""
+    """Explicit relation tie-break ordering (documentation/submission_format.md)."""
 
     def test_explicit_relation_order_when_score_and_target_tie(self) -> None:
         from biokg_align_kit.scoring import RELATION_TIEBREAK_ORDER
@@ -884,7 +887,7 @@ class SubmissionValidatorTest(unittest.TestCase):
 
 
 class SubmissionIdentityTest(unittest.TestCase):
-    """The §4.4 cases (the v0.3.2 swap probe), strict and lenient, through the
+    """The §4.4 cases (the swap probe), strict and lenient, through the
     loader and through score_submission."""
 
     def setUp(self) -> None:
@@ -1213,6 +1216,137 @@ class CliTest(unittest.TestCase):
             self.assertEqual(2, result.returncode)
         result = self._run("verify", "--predictions", "x", "--data-dir", "y", "--candidates-per-query", "1")
         self.assertEqual(2, result.returncode)
+
+    def test_a_split_with_no_candidate_file_is_an_error_not_a_pass(self) -> None:
+        # examples/mini has no train split: verify must not report success over
+        # zero tasks, and score must print a message rather than a traceback.
+        with tempfile.TemporaryDirectory() as tmp:
+            predictions = Path(tmp) / "p.tsv"
+            predict(MINI, TASK, "valid", "hybrid_lexical", predictions)
+            for command in (["verify"], ["score"]):
+                with self.subTest(command=command[0]):
+                    result = self._run(*command, "--predictions", str(predictions), "--data-dir", str(MINI), "--split", "train")
+                    self.assertEqual(1, result.returncode)
+                    self.assertIn("ERROR: train.cands.tsv is missing", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertNotIn("validation passed", result.stdout)
+
+    def test_a_partial_download_is_not_validated_as_a_whole_release(self) -> None:
+        # the manifest names the tasks of the release: a data directory that lacks one
+        # task's candidate file must not pass with the remaining tasks
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "release"
+            shutil.copytree(MINI, data)
+            manifest = json.loads((data / "release_manifest.json").read_text(encoding="utf-8"))
+            manifest["tasks"] = [TASK, "SNOMED-FMA"]
+            (data / "release_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            predictions = Path(tmp) / "p.tsv"
+            predict(data, TASK, "valid", "hybrid_lexical", predictions)
+            result = self._run("verify", "--predictions", str(predictions), "--data-dir", str(data), "--split", "valid")
+            self.assertEqual(1, result.returncode)
+            self.assertIn("valid.cands.tsv is missing", result.stderr)
+            self.assertIn("SNOMED-FMA", result.stderr)
+            only = self._run("verify", "--predictions", str(predictions), "--data-dir", str(data), "--split", "valid", "--tasks", TASK)
+            self.assertEqual(0, only.returncode, only.stderr)
+            self.assertIn("(1 task, split valid)", only.stdout)
+
+    def test_a_candidate_file_that_differs_from_the_manifest_is_refused(self) -> None:
+        # a release manifest lists the checksum of every file: a candidate file that lost
+        # a query must not let an equally short submission pass
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "release"
+            shutil.copytree(MINI, data)
+            cands = data / "tasks" / TASK / "valid.cands.tsv"
+            manifest = json.loads((data / "release_manifest.json").read_text(encoding="utf-8"))
+            manifest["public_checksums"] = {f"tasks/{TASK}/valid.cands.tsv": hashlib.sha256(cands.read_bytes()).hexdigest()}
+            (data / "release_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            predictions = Path(tmp) / "p.tsv"
+            predict(data, TASK, "valid", "hybrid_lexical", predictions)
+            ok = self._run("verify", "--predictions", str(predictions), "--data-dir", str(data), "--split", "valid")
+            self.assertEqual(0, ok.returncode, ok.stderr)
+            lines = cands.read_text(encoding="utf-8").splitlines(keepends=True)
+            cands.write_text("".join(lines[:-1]), encoding="utf-8")       # one query lost
+            predict(data, TASK, "valid", "hybrid_lexical", predictions)     # predictions for the remaining queries
+            for command in ("verify", "score"):
+                with self.subTest(command=command):
+                    result = self._run(command, "--predictions", str(predictions), "--data-dir", str(data), "--split", "valid")
+                    self.assertEqual(1, result.returncode)
+                    self.assertIn("does not match the checksum in release_manifest.json", result.stderr)
+
+    def test_a_gold_file_that_differs_from_the_manifest_is_not_scored(self) -> None:
+        # a graded file that lost a partial-credit row would shift H-nDCG without any error
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "release"
+            shutil.copytree(MINI, data)
+            graded = data / "evaluation" / TASK / "valid.graded.tsv"
+            manifest = json.loads((data / "release_manifest.json").read_text(encoding="utf-8"))
+            manifest["public_checksums"] = {f"evaluation/{TASK}/valid.graded.tsv": hashlib.sha256(graded.read_bytes()).hexdigest()}
+            (data / "release_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            predictions = Path(tmp) / "p.tsv"
+            predict(data, TASK, "valid", "hybrid_lexical", predictions)
+            arguments = ["--predictions", str(predictions), "--data-dir", str(data), "--split", "valid", "--strict"]
+            ok = self._run("score", *arguments)
+            self.assertEqual(0, ok.returncode, ok.stderr)
+            lines = graded.read_text(encoding="utf-8").splitlines(keepends=True)
+            partial = [i for i, line in enumerate(lines) if i and not line.rstrip("\n").endswith("\t1.000000")]
+            graded.write_text("".join(line for i, line in enumerate(lines) if i != partial[0]), encoding="utf-8")
+            changed = self._run("score", *arguments)
+            self.assertEqual(1, changed.returncode)
+            self.assertIn("valid.graded.tsv does not match the checksum", changed.stderr)
+            # the single-task route reads the same files and applies the same check
+            single = self._run("score", "--predictions", str(predictions), "--strict",
+                               "--answers", str(data / "evaluation" / TASK / "valid.answers.tsv"))
+            self.assertEqual(1, single.returncode)
+            self.assertIn("valid.graded.tsv does not match the checksum", single.stderr)
+            # verify reads no gold, so it is not affected
+            self.assertEqual(0, self._run("verify", *arguments[:-1]).returncode)
+
+    def test_a_data_directory_without_a_manifest_is_announced(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "release"
+            shutil.copytree(MINI, data)
+            (data / "release_manifest.json").unlink()
+            predictions = Path(tmp) / "p.tsv"
+            predict(data, TASK, "valid", "hybrid_lexical", predictions)
+            result = self._run("verify", "--predictions", str(predictions), "--data-dir", str(data), "--split", "valid")
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertIn("cannot be checked for completeness", result.stderr)
+
+    def test_verify_names_the_number_of_tasks_it_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            predictions = Path(tmp) / "p.tsv"
+            predict(MINI, TASK, "valid", "hybrid_lexical", predictions)
+            result = self._run("verify", "--predictions", str(predictions), "--data-dir", str(MINI), "--split", "valid")
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertIn("Submission validation passed (1 task, split valid)", result.stdout)
+
+    def test_bad_paths_and_parameters_give_messages(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = str(Path(tmp) / "absent")
+            summary = self._run("summarize-data", "--data-dir", missing)
+            self.assertEqual(1, summary.returncode)
+            self.assertIn("is not a directory", summary.stderr)
+            baseline = self._run(
+                "run-baseline", "--data-dir", missing, "--task", TASK, "--split", "valid",
+                "--baseline", "random", "--output", str(Path(tmp) / "o.tsv"),
+            )
+            self.assertEqual(1, baseline.returncode)
+            self.assertNotIn("Traceback", baseline.stderr)
+            evaluation = MINI / "evaluation" / TASK
+            arguments = [
+                "build-graded-relevance", "--preferred", str(evaluation / "valid.preferred.tsv"),
+                "--candidates", str(MINI / "tasks" / TASK / "valid.cands.tsv"),
+                "--triples", str(MINI / "graph" / "triples.csv"), "--output", str(Path(tmp) / "g.tsv"),
+            ]
+            for gain, message in (("0", "must be in (0, 1]"), ("1.5", "must be in (0, 1]"), ("1e-8", "would be written as 0.000000")):
+                with self.subTest(gain=gain):
+                    graded = self._run(*arguments, "--equivalence-partial-gain", gain)
+                    self.assertEqual(1, graded.returncode)
+                    self.assertIn(message, graded.stderr)
+            self.assertFalse((Path(tmp) / "g.tsv").exists())
+            # a small gain that still survives six decimals on these data is accepted
+            small = self._run(*arguments, "--equivalence-partial-gain", "1.2e-6")
+            self.assertEqual(0, small.returncode, small.stderr)
 
 
 if __name__ == "__main__":

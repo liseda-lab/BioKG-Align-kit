@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import Pending from '../components/Pending.astro';
+import { METRIC, site, withBase } from '../config';
+import { COLUMN_LABELS, PRIMARY_KEY, labelFor, readSnapshot } from '../../lib/leaderboard.mjs';
+
+interface Row {
+  system: string;
+  team: string | null;
+  date: string | null;
+  scores: Record<string, number>;
+  external_resources?: string | null;
+  code_url?: string | null;
+}
+interface Phase {
+  name: string;
+  rows: Row[];
+}
+const { links } = site;
+const snapshot = readSnapshot() as { fetched_at: string; competition_url: string; phases: Phase[] } | null;
+// Newest edition first; an edition with no entries yet is still listed.
+const phases: Phase[] = snapshot ? snapshot.phases.slice().reverse() : [];
+const hasRows = phases.some((p) => p.rows.length > 0);
+const labels = COLUMN_LABELS as Record<string, string>;
+
+const columnsOf = (rows: Row[]) => {
+  const keys = new Set<string>();
+  rows.forEach((r) => Object.keys(r.scores).forEach((k) => keys.add(k)));
+  const known = Object.keys(labels).filter((k) => keys.has(k));
+  const other = [...keys].filter((k) => !(k in labels)).sort();
+  return [...known, ...other];
+};
+// a timestamp as whole seconds plus its fraction in nanoseconds (Date.parse keeps milliseconds only)
+const stamp = (iso: string): [number, number] => {
+  const fraction = /\.(\d+)/.exec(iso);
+  return [Math.floor((Date.parse(iso) || 0) / 1000), fraction ? Number((fraction[1] + '000000000').slice(0, 9)) : 0];
+};
+// CodaBench's order: the primary column, then the other columns from left to right,
+// then the earlier submission. Every column of this board is "higher is better".
+const ranked = (rows: Row[]) => {
+  const order = [PRIMARY_KEY, ...columnsOf(rows).filter((k) => k !== PRIMARY_KEY)];
+  return rows.slice().sort((a, b) => {
+    for (const key of order) {
+      const diff = (b.scores[key] ?? -Infinity) - (a.scores[key] ?? -Infinity);
+      if (diff) return diff;
+    }
+    const [sa, na] = stamp(String(a.date)), [sb, nb] = stamp(String(b.date));
+    return sa - sb || na - nb;
+  });
+};
+const fmt = (key: string, v: number | undefined) => (v === undefined ? '–' : key === 'queries' ? Math.round(v).toLocaleString('en-GB') : v.toFixed(4));
+const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '–');
+const safeUrl = (u: string | null | undefined) => (u && /^https?:\/\//i.test(u) ? u : null);
+---
+<Base
+  title="Leaderboard"
+  description="Scores of systems submitted to BioKG-Align, computed on the hidden test split with the starting kit's scorer."
+>
+  <section class="mx-auto max-w-5xl px-4 py-12 md:py-16">
+    <span class="eyebrow">Leaderboard · {site.edition} edition</span>
+    <h1 class="mt-3 text-3xl md:text-4xl">Submitted systems on the hidden test split</h1>
+    <p class="mt-4 max-w-3xl text-lg text-muted">
+      Entries are scored on CodaBench with the starting kit's scorer and ranked by macro {METRIC.primary}.
+      Each team's best scored submission of the edition is shown.
+    </p>
+
+    {links.leaderboard ? (
+      <p class="mt-6"><a class="btn btn-primary" href={links.leaderboard}>Open the leaderboard on CodaBench</a></p>
+    ) : (
+      <p class="mt-6 max-w-3xl"><Pending what="The link to the CodaBench leaderboard" /></p>
+    )}
+
+    {hasRows ? (
+      phases.map((phase) => (
+        <>
+          <h2 class="mt-12 text-2xl">{phase.name}</h2>
+          {phase.rows.length === 0 ? (
+            <p class="mt-3 text-muted">No scored entries yet.</p>
+          ) : (
+            <div class="table-scroll mt-4" tabindex="0" role="region" aria-label={`Leaderboard, ${phase.name}`}>
+              <table class="data-table board">
+                <caption>Test split. Ranked by {labelFor(PRIMARY_KEY)}, macro over the tasks.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" class="num">#</th>
+                    <th scope="col">System</th>
+                    <th scope="col">Team</th>
+                    {columnsOf(phase.rows).map((k) => <th scope="col" class="num">{labelFor(k)}</th>)}
+                    <th scope="col">Submitted</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ranked(phase.rows).map((r, i) => (
+                    <tr>
+                      <td class="num">{i + 1}</td>
+                      <th scope="row">
+                        {safeUrl(r.code_url) ? <a href={safeUrl(r.code_url)}>{r.system}</a> : r.system}
+                        {r.external_resources && <span class="block text-xs font-normal text-muted">External resources: {r.external_resources}</span>}
+                      </th>
+                      <td class="text-muted">{r.team ?? '–'}</td>
+                      {columnsOf(phase.rows).map((k) => <td class={`num${k === PRIMARY_KEY ? ' best' : ''}`}>{fmt(k, r.scores[k])}</td>)}
+                      <td class="whitespace-nowrap text-muted">{day(r.date)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      ))
+    ) : (
+      <div class="card mt-10 max-w-3xl">
+        <h2 class="text-xl">No entries to show yet</h2>
+        <p class="mt-2 text-sm text-muted">
+          This page shows a snapshot of the CodaBench leaderboard, taken each time the site is built. Once the
+          {site.edition} edition has scored entries, each appears here with its method name, team, the external
+          resources it declared and its scores.
+        </p>
+      </div>
+    )}
+    {snapshot && hasRows && (
+      <p class="mt-4 text-xs text-muted">Snapshot of <a href={snapshot.competition_url}>the CodaBench leaderboard</a> taken on {day(snapshot.fetched_at)}. CodaBench is authoritative.</p>
+    )}
+
+    <h2 class="mt-12 text-2xl">Reading the board</h2>
+    <dl class="mt-4 max-w-3xl space-y-4">
+      <div>
+        <dt class="font-semibold text-ink">One board per edition</dt>
+        <dd class="text-sm text-muted">An edition is a calendar year on a fixed data release; the {site.edition} edition runs on release {site.release}. Scores from different releases are not comparable.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold text-ink">Up to {site.submissionCap} scored submissions per team</dt>
+        <dd class="text-sm text-muted">The limit keeps the hidden test split from being tuned against. A file rejected for its format is not scored and does not count.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold text-ink">Reference points</dt>
+        <dd class="text-sm text-muted">The organiser baselines, scored the same way on the same split, are on the <a href={withBase('/baselines/')}>Baselines</a> page.</dd>
+      </div>
+    </dl>
+    <p class="mt-6"><a class="btn btn-ghost" href={withBase('/participate/')}>How to submit</a></p>
+  </section>
+</Base>

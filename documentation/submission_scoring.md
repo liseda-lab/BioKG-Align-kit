@@ -2,12 +2,12 @@
 
 How a submission is joined to the queries, which violations are fatal, what the kit's local
 lenient mode does instead, and how the per-query scores are computed. The implementation is
-`biokg_align_kit.scoring` — the **single scorer**: the platform scoring program and the
-organiser's private test scoring call the same functions.
+`biokg_align_kit.scoring` — the **single scorer**: the leaderboard's scoring program and the
+organisers' private test scoring call the same functions.
 
 ## The join
 
-1. The **query index** is built from the candidate files of the phase
+1. The **query index** is built from the candidate files of the split
    (`tasks/<task>/<split>.cands.tsv`, columns `QueryID, SrcEntity, TgtCandidates`). Each file
    must sit in a directory named after its task; every `QueryID` must carry that task as its
    prefix; IDs are unique across the release; pools contain no empty lists and no duplicates.
@@ -17,13 +17,13 @@ organiser's private test scoring call the same functions.
 
 ## Rules and their two modes
 
-`verify`, the platform scorer and the organiser's private test scoring are **strict**: every
+`verify`, the leaderboard's scorer and the organisers' private test scoring are **strict**: every
 rule is fatal and the error names the offending queries and lines (at most 50 examples per
 rule). The kit's `score` command for **train/valid** is **lenient by default**: the same checks
 run, every violation is reported as a warning with the fallback below, and scoring proceeds over
-the queries that are present. `score --strict` applies the platform behaviour.
+the queries that are present. `score --strict` applies the leaderboard's behaviour.
 
-| # | Rule | Strict (platform, `verify`, `score --strict`) | Lenient (`score` on train/valid) |
+| # | Rule | Strict (leaderboard, `verify`, `score --strict`) | Lenient (`score` on train/valid) |
 |---|------|------|------|
 | 1 | Header is exactly `QueryID, SrcEntity, TgtEntity, Relation, Score` (and every row has five fields) | fatal | header: fatal (nothing can be joined); malformed row: dropped |
 | 2a | Every `QueryID` exists in the index | fatal | row dropped, count reported |
@@ -39,7 +39,7 @@ Lenient semantics, precisely:
 
 - a query is **present** iff it keeps at least one valid row after invalid rows are dropped; a
   query whose rows were all dropped is skipped, not ranked as all-`-inf`;
-- the reference files are validated in full before scoring is restricted to present queries;
+- the reference files are validated before scoring is restricted to present queries;
 - a task with no scored query reports only `{queries_expected, queries_scored: 0,
   submission_warnings}`;
 - the macro averages the rate metrics over the tasks with at least one scored query, and sums
@@ -47,7 +47,9 @@ Lenient semantics, precisely:
   of task B reports `queries_expected = 100`, `queries_scored = 10`, `tasks_scored = 1`);
 - a submission in which no query has a valid row raises, even in lenient mode;
 - lenient results carry `queries_expected`, `queries_scored` and `submission_warnings` (the
-  number of violations attributed to the task); violations no scored task can own — malformed
+  fallbacks applied for the task: one per dropped or merged row, one per missing query and one
+  per missing pair, so it can exceed the number of violations listed in the warning text);
+  violations no scored task can own — malformed
   rows, and unknown `QueryID`s without a task prefix or of a task that is not being scored — are
   reported in the macro block as `submission_warnings_unattributed`, and
   `submission_warnings_total` adds them to the per-task sum; the CLI prints that the numbers are
@@ -75,8 +77,9 @@ preferred pair's gain is not 1.0; or if a query lacks its metadata row or the me
 4. If the top-ranked row's target is the preferred target, the query also contributes to the
    gated relation-typing diagnostic with the top row's relation.
 
-Per-task values are arithmetic means over queries; the macro is the unweighted mean over tasks.
-See [metric_families.md](metric_families.md) for the key names.
+The per-task rates are arithmetic means over the task's queries, except the two relation
+macro-F1 values (computed from the task's confusion matrix) and the median rank; the macro is the
+unweighted mean over tasks. See [metric_families.md](metric_families.md) for the key names.
 
 ## Worked example (mini_paired fixture)
 
@@ -84,16 +87,16 @@ See [metric_families.md](metric_families.md) for the key names.
 subsumption-mode query whose pools differ:
 
 ```bash
-PYTHONPATH=src python3 -m biokg_align_kit run-baseline --data-dir examples/mini_paired \
+biokg-align-kit run-baseline --data-dir examples/mini_paired \
     --task NCIT-DOID --split valid --baseline hybrid_lexical --output /tmp/sub.tsv
-PYTHONPATH=src python3 -m biokg_align_kit verify --predictions /tmp/sub.tsv \
+biokg-align-kit verify --predictions /tmp/sub.tsv \
     --data-dir examples/mini_paired --split valid          # strict: passes
-PYTHONPATH=src python3 -m biokg_align_kit score --predictions /tmp/sub.tsv \
+biokg-align-kit score --predictions /tmp/sub.tsv \
     --data-dir examples/mini_paired --split valid          # 4 queries scored
 ```
 
 Exchanging the `QueryID`s of one source's two queries while keeping every row's target and
-score (the v0.3.2 "swap" probe) is **rejected** by `verify` and by the platform: some targets
+score is **rejected** by `verify` and by the leaderboard: some targets
 are not in the other query's pool (`[off_pool_target]`, naming the query). In lenient mode the
 same file scores with warnings: the off-pool rows are dropped and the resulting missing pairs
 are filled with `-inf`. Permuting the rows of a valid file changes nothing.

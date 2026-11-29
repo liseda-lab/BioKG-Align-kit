@@ -25,7 +25,7 @@ def select_preferred_pairs(gold_pairs: set[tuple[str, str]]) -> list[tuple[str, 
     as list[tuple[str, str]]; the preferred (target, relation) pairs.
     """
     if not gold_pairs:
-        raise ValueError("select_preferred_pairs: gold set is empty; each query must have min(1) gold pair.")
+        raise ValueError("select_preferred_pairs: gold set is empty; each query must have at least one gold pair.")
 
     equivalent_pairs = sorted(
         (tgt, rel) for (tgt, rel) in gold_pairs if rel == "equivalent"

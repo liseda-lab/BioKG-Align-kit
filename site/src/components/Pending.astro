@@ -1,0 +1,10 @@
+---
+// A fact that is not settled yet: site.config.mjs holds null for it. States
+// what will appear here and nothing else, so no value is ever invented.
+interface Props {
+  /** What will be added, e.g. "The download link". */
+  what: string;
+}
+const { what } = Astro.props;
+---
+<span class="pending">{what} will be added here.<slot /></span>

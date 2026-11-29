@@ -1,7 +1,7 @@
 # Submission format
 
 A BioKG-Align submission (kit 0.4.0, format id `biokg-align-submission-v0.4.0-ids`) is a
-single TSV file covering **every task of the phase**. Rows are joined to queries by their
+single TSV file covering **every task**. Rows are joined to queries by their
 `QueryID`; the row order is irrelevant. This document defines the per-row structure;
 [submission_scoring.md](submission_scoring.md) covers the join, the validation rules and the
 lenient local mode.
@@ -11,7 +11,7 @@ lenient local mode.
 - **Separator:** tab (`\t`).
 - **Header row:** required, exactly `QueryID\tSrcEntity\tTgtEntity\tRelation\tScore`.
 - **Encoding:** UTF-8. Identifiers in the released data are ASCII.
-- **Line endings:** LF (`\n`).
+- **Line endings:** LF (`\n`); CRLF is accepted.
 - **One file for all tasks.** The task of a row is the prefix of its `QueryID`.
 
 ## Columns
@@ -44,23 +44,45 @@ Only the order of scores within a query matters. Ties are broken deterministical
 
 ## Worked example
 
+The first rows of a submission, with the tab-separated columns aligned here for reading (the
+identifiers are illustrative):
+
 ```text
-QueryID              SrcEntity    TgtEntity   Relation                    Score
-NCIT-DOID-5f0c2a91   NCIT:C2991   DOID:1909   equivalent                  0.987651
-NCIT-DOID-5f0c2a91   NCIT:C2991   DOID:1909   source_subsumed_by_target   0.123456
-NCIT-DOID-5f0c2a91   NCIT:C2991   DOID:1909   source_subsumes_target      0.012345
-SNOMED-FMA-0b7d33e4  SNOMED:8089  FMA:7088    equivalent                  -1.5
-...
+QueryID              SrcEntity        TgtEntity   Relation                    Score
+NCIT-DOID-5f0c2a91   NCIT:C2991       DOID:1909   equivalent                  0.987651
+NCIT-DOID-5f0c2a91   NCIT:C2991       DOID:1909   source_subsumed_by_target   0.123456
+NCIT-DOID-5f0c2a91   NCIT:C2991       DOID:1909   source_subsumes_target      0.012345
+SNOMED-FMA-0b7d33e4  SNOMED:80891009  FMA:7088    equivalent                  -1.5
 ```
 
-`evaluation/sample_submission.tsv` in the release shows the header with two rows of an
-obviously fake query (`EXAMPLE-TASK-00000000`). `evaluation/submission_schema.json` (a copy of
+`biokg-align-kit run-baseline` writes a complete, valid file for any task and split, which is the
+quickest way to see a real one. `evaluation/sample_submission.tsv` in the release shows the header
+with two rows of an obviously fake query (`EXAMPLE-TASK-00000000`). `evaluation/submission_schema.json` (a copy of
 the kit's [`submission_schema.json`](../submission_schema.json)) states the contract in
 machine-readable form.
 
-## Changes from the v0.2–v0.3 format
+## Packaging for the leaderboard
 
-The positional four-column block format (`SrcEntity, TgtEntity, Relation, Score`, rows grouped
-by position into 150-row blocks) is **removed**: a file in that format is rejected with a
-header error. The test candidate files now carry `QueryID`; the train/valid candidate files no
-longer carry gold columns (the gold moved to `evaluation/`).
+Upload a zip archive that contains the submission file. The file may have any name that ends
+in `.tsv` and does not start with a dot, and it must be the only such file in the archive; the
+leaderboard ignores everything else in the archive, including the `__MACOSX` entries that macOS
+adds. An archive with no such file, or with more than one, is rejected. To create one:
+
+```bash
+zip -X submission.zip submission.tsv
+```
+
+Check the file first:
+
+```bash
+biokg-align-kit verify --predictions submission.tsv --data-dir "$DATA" --split test
+```
+
+A file the leaderboard rejects is not scored and does not count towards the submission limit;
+a valid file always does.
+
+## Older formats
+
+The positional four-column format of the development versions before v0.4.0 (`SrcEntity,
+TgtEntity, Relation, Score`, rows grouped by position into 150-row blocks) is no longer accepted:
+a file in that format is rejected with a header error.

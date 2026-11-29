@@ -12,18 +12,14 @@ Two simple baselines ship with the kit:
   between the source and target ``preferred_label`` + ``synonyms``
   strings, with a small additive bias toward the ``equivalent``
   relation. Mirrors the organiser-side ``hybrid_lexical`` baseline
-  from the canonical Table 2 (paper §1.6); intended as a lower-bound
+  of the published baseline tables; intended as a lower-bound
   reference rather than a competitive system.
 
 The baseline catalogue is deliberately small. Participants are
 expected to bring their own ranking model; these exist only to
 exercise the kit end-to-end and to populate the canonical fixture.
 
-Naming history: kits before 0.2 released this baseline
-under the name ``lexical``. The canonical name organiser-side is
-``hybrid_lexical`` (matches paper §1.6 Table 2), and the kit now
-aligns. Calling ``score(..., baseline="lexical", ...)`` raises a
-:class:`ValueError` with a one-line migration pointer.
+The old name ``lexical`` is rejected with a pointer to ``hybrid_lexical``.
 """
 
 from __future__ import annotations
@@ -38,7 +34,7 @@ from .text import lexical_score
 # Canonical relation list emitted by every prediction row. Mirrors
 # the organiser-side ``baselines.RELATIONS`` which is derived from
 # ``config["submission"]["relations"]``. The kit hard-codes the
-# canonical triple from paper §1.4.
+# canonical triple (documentation/submission_format.md).
 RELATIONS: list[str] = [
     "equivalent",
     "source_subsumed_by_target",
@@ -100,8 +96,8 @@ def predict(
     if baseline == "hybrid_lexical" and not properties:
         raise ValueError(
             f"hybrid_lexical requires graph/properties.csv under {data_path} "
-            "(no labels found); without it every pair scores identically and "
-            "the output ranking is a meaningless alphabetical tie-break."
+            "(no labels found); without labels every candidate gets the same "
+            "lexical score and the ranking is a meaningless alphabetical tie-break."
         )
     rows = []
     for row in candidates:
@@ -154,7 +150,7 @@ def score(
             target.get("preferred_label", ""),
             target.get("synonyms", ""),
         ])
-        # The canonical organiser bias table (paper §1.6 Table 2): the two
+        # The canonical organiser bias table: the two
         # subsumption relations carry distinct biases, so kit-computed baseline
         # numbers match the organiser-published rows.
         relation_bias = {
@@ -166,8 +162,8 @@ def score(
     if baseline == "lexical":
         raise ValueError(
             "Baseline 'lexical' was renamed to 'hybrid_lexical' in "
-            "v0.2.0 to match the canonical organiser baseline name "
-            "(paper §1.6 Table 2). Pass --baseline hybrid_lexical."
+            "v0.2.0 to match the canonical organiser baseline name. "
+            "Pass --baseline hybrid_lexical."
         )
     raise ValueError(
         f"Unsupported baseline: {baseline!r}. Choose one of "
