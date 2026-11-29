@@ -174,7 +174,7 @@ def compute_graded_relevance(
 ) -> dict[tuple[str, str], float]:
     """
     Compute graded relevance gains for the Hierarchy-Aware Typed nDCG@10
-    metric (paper §1.5) for a single query.
+    metric (documentation/graded_relevance.md) for a single query.
 
     Gain table (only non-zero entries are returned; absence from the
     result dict denotes gain 0):
@@ -254,7 +254,7 @@ def hierarchy_aware_ndcg(
 ) -> float:
     """
     Compute Hierarchy-Aware Typed nDCG@K against continuous graded
-    relevance (paper §1.5):
+    relevance (documentation/metric_families.md):
 
       DCG@K(q) = sum_{i=1..K} gain_q(p_i) / log_2(i + 1)
       IDCG@K(q) = max achievable DCG@K (top-K gains, sorted descending)

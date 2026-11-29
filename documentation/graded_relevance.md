@@ -55,16 +55,18 @@ $g_{eq} \in \{0.3, 0.6, 0.9\}$ and the cap $\in \{1, 3, 5\}$.
 
 ## Construction with the kit
 
-For a complete release-shape build:
+For a complete release-shape build (`$DATA` is the release directory):
 
 ```bash
-PYTHONPATH=src python3 -m biokg_align_kit build-graded-relevance \
-  --preferred  evaluation/NCIT-DOID/valid.preferred.tsv \
-  --candidates tasks/NCIT-DOID/valid.cands.tsv \
-  --triples    graph/triples.csv \
-  --output     /tmp/NCIT-DOID.valid.graded.tsv \
-  [--max-distance 3] [--equivalence-partial-gain 0.6]
+biokg-align-kit build-graded-relevance \
+  --preferred  "$DATA/evaluation/NCIT-DOID/valid.preferred.tsv" \
+  --candidates "$DATA/tasks/NCIT-DOID/valid.cands.tsv" \
+  --triples    "$DATA/graph/triples.csv" \
+  --output     /tmp/NCIT-DOID.valid.graded.tsv
 ```
+
+The two parameters of the ladder default to the canonical values and can be set with
+`--max-distance` (default 3) and `--equivalence-partial-gain` (default 0.6, must be in (0, 1]).
 
 The helper reads only `relation = subclass_of` rows from `triples.csv` (other relations are silently filtered). The hierarchy index is built once and reused across all queries.
 
@@ -78,15 +80,19 @@ organiser's files use the private ELK-augmented hierarchy, which can contain inf
 Mini fixture preferred pairs (`evaluation/NCIT-DOID/valid.preferred.tsv`, both
 equivalence-preferred):
 
-  NCIT-DOID-5650697f  NCIT:C002  DOID:D002  equivalent
-  NCIT-DOID-e4b065eb  NCIT:C001  DOID:D001  equivalent
+```text
+NCIT-DOID-5650697f  NCIT:C002  DOID:D002  equivalent
+NCIT-DOID-e4b065eb  NCIT:C001  DOID:D001  equivalent
+```
 
 Hierarchy from `triples.csv` (`subclass_of` only, restricted to DOID):
 
-  DOID:D001 $\sqsubseteq$ DOID:D000
-  DOID:D002 $\sqsubseteq$ DOID:D000
-  DOID:D000 $\sqsubseteq$ DOID:DROOT
-  DOID:D003 $\sqsubseteq$ DOID:DROOT
+```text
+DOID:D001 ⊑ DOID:D000
+DOID:D002 ⊑ DOID:D000
+DOID:D000 ⊑ DOID:DROOT
+DOID:D003 ⊑ DOID:DROOT
+```
 
 Candidate set: `{DOID:D000, DOID:D001, DOID:D002, DOID:D003}`.
 
