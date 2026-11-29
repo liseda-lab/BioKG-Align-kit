@@ -1,0 +1,38 @@
+---
+// Ranked horizontal bars for one measure: one hue, thin bars from a single
+// baseline, the value in text ink at the tip. The same numbers are always in
+// a table next to the chart, so nothing here is the only way to read a value.
+interface Row {
+  label: string;
+  sub?: string; // a second, smaller line under the label (a model id, a family)
+  value: number;
+  display: string;
+  note?: string;
+}
+interface Props {
+  rows: Row[];
+  max: number;
+  ticks: number[];
+  label: string;
+}
+const { rows, max, ticks, label } = Astro.props;
+const pct = (v: number) => `${Math.max(0, Math.min(100, (v / max) * 100)).toFixed(2)}%`;
+// one hairline gridline per tick interval
+const gridStep = `${(100 / Math.max(1, ticks.length - 1)).toFixed(4)}%`;
+---
+<div class="barchart" role="img" aria-label={label} style={`--grid-step:${gridStep}`}>
+  {rows.map((r) => (
+    <div class="barchart-row" title={`${r.label}${r.sub ? ` (${r.sub})` : ''}: ${r.display}`}>
+      <div class="barchart-label">{r.label}{r.note && <sup>{r.note}</sup>}{r.sub && <span class="barchart-sub">{r.sub}</span>}</div>
+      <div class="barchart-track">
+        <div class="barchart-plot">
+          <div class="barchart-bar" style={`width:${pct(r.value)}`}></div>
+          <span class="barchart-value" style={`left:${pct(r.value)}`}>{r.display}</span>
+        </div>
+      </div>
+    </div>
+  ))}
+  <div class="barchart-axis" aria-hidden="true">
+    {ticks.map((t) => <span style={`left:${pct(t)}`}>{t.toFixed(1)}</span>)}
+  </div>
+</div>

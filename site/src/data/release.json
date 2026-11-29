@@ -1,0 +1,56 @@
+{
+ "nodes": 723801,
+ "triples": 2180468,
+ "relationTypes": 348,
+ "anchors": 10,
+ "candidatesPerQuery": 50,
+ "ontologies": [
+  {
+   "code": "DOID",
+   "classes": 12191,
+   "version": "2026-06-15",
+   "licence": "CC0 1.0"
+  },
+  {
+   "code": "FMA",
+   "classes": 104721,
+   "version": "2026-06-15",
+   "licence": "FMA license"
+  },
+  {
+   "code": "NCIT",
+   "classes": 206379,
+   "version": "2026-06-15",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "code": "ORDO",
+   "classes": 14537,
+   "version": "4.8",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "code": "SNOMED",
+   "classes": 385973,
+   "version": "2026-03-01",
+   "licence": "SNOMED CT Affiliate License"
+  }
+ ],
+ "queries": {
+  "NCIT-DOID": {
+   "train": 7345,
+   "valid": 1200,
+   "test": 3688
+  },
+  "SNOMED-FMA": {
+   "train": 12369,
+   "valid": 2063,
+   "test": 5940
+  },
+  "SNOMED-NCIT": {
+   "train": 42207,
+   "valid": 7011,
+   "test": 20633
+  }
+ }
+}

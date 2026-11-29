@@ -1,0 +1,189 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroDemo from '../components/HeroDemo.astro';
+import KgMotif from '../components/KgMotif.astro';
+import BarChart from '../components/BarChart.astro';
+import { METRIC, fmtInt, site, withBase } from '../config';
+import { ONTOLOGIES, SYSTEMS, TASKS } from '../data/content';
+import { SHOWN, axisFor, capitalise, inWords, shortModel } from '../lib/baselines';
+import release from '../data/release.json';
+
+const queries = Object.values(release.queries as Record<string, { train: number; valid: number; test: number }>);
+const totalQueries = queries.reduce((n, q) => n + q.train + q.valid + q.test, 0);
+const testQueries = queries.reduce((n, q) => n + q.test, 0);
+
+// One representative per family for the teaser: the best of the baselines the
+// site shows (site.config.mjs, `baselines`) in each. SHOWN is ranked best first.
+const familyOf = (id: string) => SYSTEMS[id].family.replace(' + logic', '');
+const seen = new Set<string>();
+const teaser = SHOWN
+  .filter((s) => {
+    if (seen.has(familyOf(s.id))) return false;
+    seen.add(familyOf(s.id));
+    return true;
+  })
+  .map((s) => ({
+    label: SYSTEMS[s.id].label,
+    sub: [familyOf(s.id).toLowerCase(), shortModel(s.id)].filter(Boolean).join(' · '),
+    value: s.macro.preferred_typed_mrr.mean,
+    display: s.macro.preferred_typed_mrr.mean.toFixed(3),
+    note: s.id === 'logmap' ? '‡' : undefined,
+  }));
+const teaserAxis = axisFor(teaser.map((r) => r.value));
+const kitRunnable = SHOWN.filter((s) => SYSTEMS[s.id].kit).length;
+
+const description =
+  'BioKG-Align is a benchmark that frames biomedical ontology alignment as typed link prediction over a unified knowledge graph, with a standing leaderboard.';
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    description,
+    url: new URL(withBase('/'), Astro.site).href,
+  },
+];
+---
+<Base title={site.name} description={description} structuredData={structuredData}>
+  <section class="mx-auto max-w-6xl px-4 py-12 md:py-16">
+    <div class="grid items-center gap-10 md:grid-cols-2">
+      <div class="min-w-0">
+        <span class="eyebrow">Benchmark · {site.edition} edition</span>
+        <h1 class="mt-4 text-4xl md:text-5xl">{site.tagline}</h1>
+        <p class="mt-4 max-w-[46ch] text-lg text-muted">
+          Systems receive a source concept and a fixed set of target candidates, then
+          rank candidate–relation pairs for equivalence or directional subsumption:
+          one familiar interface for graph, text, and neuro-symbolic methods.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a class="btn btn-primary" href={withBase('/task/')}>Read the task</a>
+          <a class="btn btn-ghost" href={withBase('/participate/')}>Take part</a>
+        </div>
+      </div>
+      <div class="min-w-0"><HeroDemo /></div>
+    </div>
+  </section>
+
+  <section class="border-y border-line bg-surface-2" aria-label="Ontologies in the graph">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4 text-sm text-muted">
+      <span class="font-mono text-xs uppercase tracking-wider text-muted">Ontologies</span>
+      {ONTOLOGIES.map((o) => <span class="onto-pill"><span class="onto-dot" style={`background:${o.hue}`} aria-hidden="true"></span>{o.name}</span>)}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-12 md:py-16">
+    <div class="grid items-start gap-10 md:grid-cols-2">
+      <div>
+        <span class="eyebrow">At a glance</span>
+        <h2 class="mt-3 text-2xl">One graph, three task pairs, one primary metric</h2>
+        <dl class="mt-6 space-y-4">
+          <div>
+            <dt class="font-semibold text-ink">{ONTOLOGIES.length} ontologies</dt>
+            <dd class="text-sm text-muted">{ONTOLOGIES.map((o) => o.code).join(', ')}, projected into one knowledge graph.</dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-ink">{TASKS.length} task pairs</dt>
+            <dd class="text-sm text-muted">{TASKS.map((t, i) => <>{i > 0 && ', '}<code>{t.id}</code></>)}.</dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-ink">Metrics</dt>
+            <dd class="text-sm text-muted">Primary: {METRIC.primary}, macro-averaged over the task pairs. Secondary: {METRIC.secondary}.</dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-ink">Candidate sets</dt>
+            <dd class="text-sm text-muted">{release.candidatesPerQuery} target candidates × 3 relations = {release.candidatesPerQuery * 3} scored rows per query.</dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-ink">Three methodological entry points</dt>
+            <dd class="text-sm text-muted">Triples, then node properties, then Datalog rules: for graph, text, and neuro-symbolic methods.</dd>
+          </div>
+        </dl>
+      </div>
+      <div>
+        <div class="card">
+          <KgMotif />
+          <p class="mt-2 text-center text-xs text-muted">The unified graph spans multiple projected ontologies with three task pairs.</p>
+        </div>
+        <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="rounded-lg border border-line bg-surface p-3">
+            <dt class="font-mono text-[0.66rem] uppercase tracking-wider text-muted">Input</dt>
+            <dd class="mt-1 text-sm text-ink">A source entity and a fixed candidate set, per query.</dd>
+          </div>
+          <div class="rounded-lg border border-line bg-surface p-3">
+            <dt class="font-mono text-[0.66rem] uppercase tracking-wider text-muted">Output</dt>
+            <dd class="mt-1 text-sm text-ink">A score for every (candidate, relation) pair.</dd>
+          </div>
+          <div class="rounded-lg border border-line bg-surface p-3">
+            <dt class="font-mono text-[0.66rem] uppercase tracking-wider text-muted">Primary metric</dt>
+            <dd class="mt-1 text-sm text-ink">Counts a pair only when target and relation both match the hidden reference.</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <dl class="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div class="stat"><dt>Graph nodes</dt><dd>{fmtInt(release.nodes)}</dd></div>
+      {release.triples && <div class="stat"><dt>Graph triples</dt><dd>{fmtInt(release.triples)}</dd></div>}
+      <div class="stat"><dt>Queries</dt><dd>{fmtInt(totalQueries)}<span class="stat-sub">train, validation and test</span></dd></div>
+      <div class="stat"><dt>Hidden test queries</dt><dd>{fmtInt(testQueries)}</dd></div>
+    </dl>
+    <p class="mt-3 text-xs text-muted">Counts for data release {site.release}. The <a href={withBase('/data/')}>Data</a> page lists what the release contains.</p>
+  </section>
+
+  <section class="border-y border-line bg-surface-2">
+    <div class="mx-auto grid max-w-6xl items-start gap-10 px-4 py-12 md:grid-cols-2 md:py-16">
+      <div>
+        <span class="eyebrow">Baselines</span>
+        <h2 class="mt-3 text-2xl">Reference systems, scored on the hidden test split</h2>
+        <p class="mt-3 text-muted">
+          {capitalise(inWords(SHOWN.length))} organiser baselines are scored with the leaderboard's scorer, and their test
+          predictions ship with the data release, so a new system can be set beside them.
+          {kitRunnable > 0 && <> {capitalise(inWords(kitRunnable))} of them {kitRunnable === 1 ? 'runs' : 'run'} from the starting kit as {kitRunnable === 1 ? 'it is' : 'they are'}.</>}
+        </p>
+        <p class="mt-5"><a class="btn btn-ghost" href={withBase('/baselines/')}>See all baseline results</a></p>
+      </div>
+      <figure class="card">
+        <figcaption class="mb-3 text-sm text-muted">
+          <span class="font-semibold text-ink">Macro {METRIC.primary}</span>, test split, best system of each family.
+        </figcaption>
+        <BarChart
+          rows={teaser}
+          max={teaserAxis.max}
+          ticks={teaserAxis.ticks}
+          label={`Macro ${METRIC.primary} of the best baseline in each family: ${teaser.map((r) => `${r.label} (${r.sub}) ${r.display}`).join('; ')}.`}
+        />
+        {teaser.some((r) => r.note) && (
+          <p class="mt-3 text-xs text-muted">‡ LogMap did not finish one of the three tasks (SNOMED-FMA) within the time limit; the <a href={withBase('/baselines/')}>Baselines</a> page explains how it is scored.</p>
+        )}
+      </figure>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-12 md:py-16">
+    <span class="eyebrow">Taking part</span>
+    <h2 class="mt-3 text-2xl">A standing leaderboard, open all year</h2>
+    <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="card">
+        <h3 class="font-sans text-base font-semibold tracking-normal">Open all year</h3>
+        <p class="mt-1 text-sm text-muted">There is no submission window. Build on the public training and validation data and submit when your system is ready.</p>
+      </div>
+      <div class="card">
+        <h3 class="font-sans text-base font-semibold tracking-normal">One edition per year</h3>
+        <p class="mt-1 text-sm text-muted">Each calendar year is an edition on a fixed data release. The {site.edition} edition runs on release {site.release}.</p>
+      </div>
+      <div class="card">
+        <h3 class="font-sans text-base font-semibold tracking-normal">{site.submissionCap} scored test submissions</h3>
+        <p class="mt-1 text-sm text-muted">Per team, per edition. A file rejected for its format is not scored and does not count.</p>
+      </div>
+      <div class="card">
+        <h3 class="font-sans text-base font-semibold tracking-normal">One scorer</h3>
+        <p class="mt-1 text-sm text-muted">The leaderboard runs the starting kit's scorer on CodaBench against test labels that are never released.</p>
+      </div>
+    </div>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a class="btn btn-primary" href={withBase('/participate/')}>How to take part</a>
+      <a class="btn btn-ghost" href={withBase('/leaderboard/')}>Leaderboard</a>
+      <a class="btn btn-ghost" href={withBase('/documentation/')}>Documentation</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,76 @@
+/**
+ * THE single place to change when the site moves or when a pending fact is
+ * settled. Nothing else in site/ hard-codes a domain, a link, a version or a
+ * submission limit.
+ *
+ * ── Deployment ──────────────────────────────────────────────────────────────
+ * Custom domain at the root (current):
+ *   SITE_ORIGIN = 'https://biokg-align.lasige.di.ciencias.ulisboa.pt'
+ *   BASE_PATH   = ''
+ *   CNAME       = 'biokg-align.lasige.di.ciencias.ulisboa.pt'
+ * GitHub Pages project site (no custom domain):
+ *   SITE_ORIGIN = 'https://liseda-lab.github.io'
+ *   BASE_PATH   = '/BioKG-Align-kit'
+ *   CNAME       = null            // project sites must not ship a CNAME file
+ */
+export const SITE_ORIGIN = 'https://biokg-align.lasige.di.ciencias.ulisboa.pt';
+export const BASE_PATH = '';
+export const CNAME = 'biokg-align.lasige.di.ciencias.ulisboa.pt';
+
+/**
+ * ── Benchmark facts ─────────────────────────────────────────────────────────
+ * A value of `null` means "not settled yet": the page that needs it says the
+ * detail will be added, and nothing is invented in its place. Fill a value in
+ * here and rebuild; no page needs editing.
+ */
+export const site = {
+  name: 'BioKG-Align',
+  tagline: 'Biomedical ontology alignment as typed link prediction',
+
+  release: 'v0.4.0', // the data release the current edition runs on
+  kitVersion: '0.4.0', // the starting kit version these pages document
+  edition: 2027, // one edition per calendar year
+  submissionCap: 3, // scored test submissions per team per edition
+
+  links: {
+    kitRepo: 'https://github.com/liseda-lab/BioKG-Align-kit',
+    dataset: null, // where the data release is downloaded
+    datasetDoi: null, // e.g. 'https://doi.org/10.5281/zenodo.…'
+    leaderboard: null, // the CodaBench benchmark (test split, capped)
+    practice: null, // optional CodaBench practice board (validation split)
+    contactEmail: null, // a plain address, without 'mailto:'
+    paper: null, // the paper describing the resource
+  },
+
+  // Access terms of the data release (one or two sentences of plain text),
+  // shown on the Data page once the dataset link is set.
+  datasetTerms: null,
+
+  // How to cite the resource: { text: '…', bibtex: '…' } (bibtex optional).
+  citation: null,
+
+  // Which organiser baselines the site shows: true = shown, false = hidden.
+  // A hidden baseline is left out of the Baselines page (chart, tables and
+  // descriptions), of the home page's chart and of every sentence on the site
+  // that lists or counts baselines. The Baselines page then says how many
+  // further systems the data release holds, without naming them.
+  // The switch does not reach the data release, which ships the predictions of
+  // every baseline, or the kit's documentation pages, which name them all.
+  // The keys are the system ids of src/data/baselines.json; a system that is
+  // missing here is shown, and an id that does not exist stops the build.
+  baselines: {
+    cross_encoder_minilm: false,
+    text_ranker_minilm: false,
+    text_ranker_minilm_reach: false,
+    text_ranker_minilm_closure: false,
+    word_embedding_based: true,
+    hybrid_lexical: false,
+    logmap: true,
+    rotate: true,
+    distmult: true,
+    complex: true,
+    transe: true,
+    exact_lexical: true,
+    random: true,
+  },
+};

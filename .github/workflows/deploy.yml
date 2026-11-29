@@ -1,0 +1,83 @@
+# Builds the Astro site in site/ and deploys it to GitHub Pages.
+#
+# This workflow serves the site only when the repository's Pages setting
+# "Build and deployment -> Source" is "GitHub Actions". While that setting is
+# still "Deploy from a branch" (main:/docs), the deploy job is skipped: set the
+# repository variable PAGES_FROM_ACTIONS to "true" after switching the setting.
+# The build, the link check and the accessibility audit run either way.
+# See site/README.md for both deployment paths.
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'documentation/**'
+      - 'submission_schema.json'
+      - '.github/workflows/deploy.yml'
+      - '.github/scripts/**'
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'documentation/**'
+      - 'submission_schema.json'
+  workflow_dispatch:
+  # Leaderboard refresh: rebuilds the site with a fresh CodaBench snapshot.
+  # A no-op until the repository variable CODABENCH_COMPETITION is set.
+  schedule:
+    - cron: '17 */6 * * *' # every six hours
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # the scheduled run exists only to refresh the leaderboard snapshot
+    if: github.event_name != 'schedule' || vars.CODABENCH_COMPETITION != ''
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Fetch the CodaBench leaderboard (no-op until CODABENCH_COMPETITION is set)
+        working-directory: .
+        env:
+          CODABENCH_COMPETITION: ${{ vars.CODABENCH_COMPETITION }}
+        run: python3 .github/scripts/fetch_codabench.py
+      - name: Build (includes the link check)
+        run: npm run build
+      - name: Install Playwright (for the accessibility audit)
+        run: npx playwright install --with-deps chromium
+      - name: Accessibility audit (axe-core, light and dark themes)
+        run: npm run a11y
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && vars.PAGES_FROM_ACTIONS == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    if: github.event_name != 'pull_request' && vars.PAGES_FROM_ACTIONS == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

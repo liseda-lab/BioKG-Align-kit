@@ -1,0 +1,729 @@
+@import "tailwindcss";
+
+/* Dark mode is driven by the [data-theme] attribute, set by the no-flash head
+   script and the toggle. This variant lets a utility opt in when a token is not
+   enough (rare: most theming flows through the swapping variables below). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Design tokens exposed to Tailwind as runtime var() references, so a single
+   [data-theme] swap re-themes every utility without duplicate dark: classes. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-onto-ncit: var(--onto-ncit);
+  --color-onto-doid: var(--onto-doid);
+  --color-onto-ordo: var(--onto-ordo);
+  --color-onto-snomed: var(--onto-snomed);
+  --color-onto-fma: var(--onto-fma);
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Light is the default. Dark applies either through the OS preference when no
+   explicit choice is stored (the no-JavaScript path) or through an explicit
+   [data-theme]. Text and small UI use AA-tested neutrals; the vivid --onto-*
+   hues are for non-text marks only. */
+:root {
+  --bg: #faf8f3;
+  --surface: #ffffff;
+  --surface-2: #f1efe8;
+  --ink: #191b19;
+  --muted: #4d524c;
+  --faint: #6e736c;
+  --line: rgba(25, 27, 25, 0.12);
+  --line-strong: rgba(25, 27, 25, 0.26);
+  --accent: #0c6a52;
+  --accent-ink: #06493a;
+  --accent-soft: #e3f1ec;
+  --on-accent: #ffffff;
+  --onto-ncit: #2563eb;
+  --onto-doid: #7c3aed;
+  --onto-ordo: #b45309;
+  --onto-snomed: #0d7d70;
+  --onto-fma: #be123c;
+  /* chart mark colours: the brand green, stepped to pass the chart palette checks */
+  --bar: #0b7a5c;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #14161a;
+  --surface: #1b1e23;
+  --surface-2: #242830;
+  --ink: #eceae2;
+  --muted: #b3b8b0;
+  --faint: #8b918a;
+  --line: rgba(236, 234, 226, 0.14);
+  --line-strong: rgba(236, 234, 226, 0.28);
+  --accent: #5dcaa5;
+  --accent-ink: #a6e6d0;
+  --accent-soft: rgba(93, 202, 165, 0.14);
+  --on-accent: #0c1f19;
+  --onto-ncit: #7aa7ff;
+  --onto-doid: #c0a3ff;
+  --onto-ordo: #f0a868;
+  --onto-snomed: #4fd6c0;
+  --onto-fma: #fb7185;
+  --bar: #3fb38b;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #14161a;
+    --surface: #1b1e23;
+    --surface-2: #242830;
+    --ink: #eceae2;
+    --muted: #b3b8b0;
+    --faint: #8b918a;
+    --line: rgba(236, 234, 226, 0.14);
+    --line-strong: rgba(236, 234, 226, 0.28);
+    --accent: #5dcaa5;
+    --accent-ink: #a6e6d0;
+    --accent-soft: rgba(93, 202, 165, 0.14);
+    --on-accent: #0c1f19;
+    --onto-ncit: #7aa7ff;
+    --onto-doid: #c0a3ff;
+    --onto-ordo: #f0a868;
+    --onto-snomed: #4fd6c0;
+    --onto-fma: #fb7185;
+    --bar: #3fb38b;
+    color-scheme: dark;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Sticky-header anchor offset (WCAG 2.4.11). */
+    scroll-padding-top: 5.5rem;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.14;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  a {
+    color: var(--accent-ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  /* Content links must read as links without relying on colour alone (WCAG
+     1.4.1). Chrome links (nav, footer) sit outside <main>; button CTAs opt out. */
+  main a:not(.btn):not(.plain) {
+    text-decoration-line: underline;
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  /* The skip link focuses <main> programmatically; it is a container, not a
+     control, so suppress the ring it would otherwise draw around the page. */
+  main:focus {
+    outline: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    left: 1rem;
+    top: 1rem;
+    z-index: 200;
+    padding: 0.6rem 1rem;
+    background: var(--surface);
+    color: var(--accent-ink);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    transform: translateY(-180%);
+    transition: transform 0.15s ease;
+  }
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 46px;
+    padding: 0.7rem 1.25rem;
+    border-radius: 10px;
+    font-weight: 500;
+    border: 1px solid transparent;
+    text-decoration: none;
+  }
+  .btn-sm {
+    min-height: 40px;
+    padding: 0.45rem 0.95rem;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn-primary:hover {
+    filter: brightness(1.06);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .btn-ghost:hover {
+    background: var(--surface-2);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    padding: 0.35rem 0.65rem;
+    border-radius: 6px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.3rem 1.4rem;
+  }
+
+  /* A fact that is not settled yet (site.config.mjs holds null for it). Plain
+     text with a quiet marker: it states what will appear, never a guess. */
+  .pending {
+    display: block;
+    border-left: 3px solid var(--line-strong);
+    padding: 0.5rem 0 0.5rem 0.9rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .note {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .onto-pill {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.86em;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    padding: 0.3rem 0.7rem;
+    white-space: nowrap;
+  }
+  .onto-dot {
+    display: inline-block;
+    width: 0.62rem;
+    height: 0.62rem;
+    border-radius: 999px;
+    margin-right: 0.45rem;
+    vertical-align: baseline;
+  }
+
+  /* Toggle shows the moon in light (click -> dark) and the sun in dark. The
+     button only appears when JavaScript runs, but the icon must also be correct
+     on the OS-preference path, hence the media query. */
+  .icon-sun { display: none; }
+  .icon-moon { display: inline; }
+  :root[data-theme="dark"] .icon-sun { display: inline; }
+  :root[data-theme="dark"] .icon-moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .icon-sun { display: inline; }
+    :root:not([data-theme]) .icon-moon { display: none; }
+  }
+
+  /* Hide the native disclosure triangle on the mobile menu summary. */
+  .nav-menu > summary { list-style: none; }
+  .nav-menu > summary::-webkit-details-marker { display: none; }
+
+  .nav-link {
+    color: var(--ink);
+    padding: 0.25rem 0;
+    border-bottom: 2px solid transparent;
+    text-decoration: none;
+  }
+  .nav-link:hover { color: var(--accent-ink); }
+  .nav-link[aria-current] {
+    color: var(--accent-ink);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ── Worked example (home hero) ────────────────────────────────────────────
+     A native radio group. The explanation of the selected candidate is shown
+     with CSS alone (:has), so the example works without JavaScript; each radio
+     also names its explanation through aria-describedby. */
+  .demo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .demo-candidate {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .demo-candidate:hover { border-color: var(--line-strong); }
+  .demo-candidate:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .demo-candidate:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .demo-explanation {
+    display: none;
+    order: 99;
+    margin-top: 0.25rem;
+    border-radius: 8px;
+    background: var(--surface-2);
+    padding: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .demo-candidate:has(input:checked) + .demo-explanation { display: block; }
+  /* Browsers without :has() show every explanation, numbered like its row. */
+  @supports not selector(:has(*)) {
+    .demo-explanation { display: block; order: 0; }
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 500;
+    padding: 0.1rem 0.45rem;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .tag-exact, .tag-near { color: var(--accent-ink); background: var(--accent-soft); }
+  .tag-miss { color: var(--muted); border: 1px solid var(--line-strong); }
+  .tag-family { color: var(--muted); border: 1px solid var(--line-strong); text-transform: none; }
+
+  /* ── Stat tiles ────────────────────────────────────────────────────────── */
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+  }
+  .stat dt {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .stat dd {
+    margin-top: 0.2rem;
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .stat .stat-sub {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  /* ── Pipeline figure (task page) ───────────────────────────────────────── */
+  .pipeline {
+    display: grid;
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+  @media (min-width: 768px) {
+    .pipeline { grid-template-columns: minmax(0, 0.85fr) auto minmax(0, 1.15fr) auto minmax(0, 1fr); }
+  }
+  .pipeline-stage {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+  }
+  .pipeline-stage > h3 {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .pipeline-arrow {
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+  }
+  .pipeline-arrow svg { transform: rotate(90deg); }
+  @media (min-width: 768px) {
+    .pipeline-arrow svg { transform: none; }
+  }
+  .layer-chip {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+  }
+
+  /* ── Pipeline drawing (task page, from 768px up) ──────────────────────────
+     The first site's drawing as themed SVG: every colour is a token, so it
+     follows the light and the dark theme. */
+  .pipeline-figure text { font-family: var(--font-sans); fill: var(--ink); }
+  .pipeline-figure .pf-muted { fill: var(--muted); }
+  .pipeline-figure .pf-ink { fill: var(--ink); }
+  .pipeline-figure .pf-surface { fill: var(--surface); }
+  .pipeline-figure .pf-stroke { stroke: var(--accent); }
+  .pipeline-figure .pf-arrowhead { fill: var(--accent); stroke: var(--accent); }
+  .pipeline-figure .pf-heading { font-size: 16px; letter-spacing: 0.02em; }
+  .pipeline-figure .pf-label { font-size: 14px; font-weight: 600; }
+  .pipeline-figure .pf-title { font-size: 15px; }
+  .pipeline-figure .pf-box-title { font-size: 15px; font-weight: 600; }
+  .pipeline-figure .pf-box-sub { font-size: 14px; }
+  .pipeline-figure .pf-count { font-size: 13px; }
+  .pipeline-figure .pf-small { font-size: 12px; }
+  .pipeline-figure .pf-chip { font-size: 11.5px; }
+
+  /* ── Participation steps ───────────────────────────────────────────────── */
+  .steps {
+    display: grid;
+    gap: 0.75rem;
+    counter-reset: step;
+  }
+  @media (min-width: 768px) {
+    .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .step {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1rem 1.1rem 1.1rem;
+  }
+  .step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  /* ── Tables ────────────────────────────────────────────────────────────── */
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .table-scroll:focus-visible { outline-offset: 2px; }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    text-align: left;
+  }
+  .data-table caption {
+    caption-side: top;
+    text-align: left;
+    padding: 0.8rem 1rem 0.5rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .data-table th, .data-table td {
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: baseline;
+  }
+  .data-table thead th {
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom-color: var(--line-strong);
+    white-space: nowrap;
+  }
+  .data-table tbody th { font-weight: 500; color: var(--ink); }
+  .data-table th code { white-space: nowrap; }
+  /* a model id under a system's name wraps only where the page allows it (<wbr> after the organisation) */
+  .data-table th code.model-id { white-space: normal; }
+  .data-table.paths tbody th { width: 40%; }
+  .data-table.board tbody th { min-width: 13rem; }
+  .data-table.board tbody th + td { min-width: 8rem; }
+  .data-table.paths th code { white-space: normal; overflow-wrap: anywhere; }
+  .data-table tbody tr:last-child > * { border-bottom: none; }
+  .data-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .data-table .sd { color: var(--muted); font-size: 0.82em; }
+  .data-table tbody tr:hover > * { background: var(--surface-2); }
+  .data-table .best { font-weight: 600; }
+
+  /* ── Ranked bar chart (baselines) ──────────────────────────────────────────
+     One series, one hue. Thin bars from a single baseline, square at the
+     baseline and rounded at the data end; values in text ink at the tip. The
+     plot area stops short of the right edge so the longest bar's value fits. */
+  .barchart {
+    --value-room: 3.6rem;
+    display: grid;
+    grid-template-columns: minmax(8.5rem, max-content) minmax(0, 1fr);
+    column-gap: 0.9rem;
+    font-size: 0.85rem;
+  }
+  .barchart-row { display: contents; }
+  .barchart-label {
+    padding: 0.4rem 0;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .barchart-sub {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+  .barchart-track { padding-right: var(--value-room); }
+  .barchart-plot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    /* hairline gridlines at every tick of the axis (BarChart sets --grid-step) */
+    background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+    background-size: var(--grid-step, 25%) 100%;
+    border-right: 1px solid var(--line);
+  }
+  .barchart-bar {
+    height: 14px;
+    min-width: 2px;
+    background: var(--bar);
+    border-radius: 0 4px 4px 0;
+  }
+  .barchart-value {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 0.3rem;
+    padding: 0 0.2rem;
+    /* the chart sits on a card: the value interrupts a gridline it crosses */
+    background: var(--surface);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .barchart-row:hover .barchart-bar { filter: brightness(1.18); }
+  .barchart-row:hover .barchart-label { color: var(--accent-ink); }
+  .barchart-axis {
+    grid-column: 2;
+    position: relative;
+    height: 1.4rem;
+    margin-right: var(--value-room);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .barchart-axis > span {
+    position: absolute;
+    top: 0.3rem;
+    transform: translateX(-50%);
+  }
+  @media (max-width: 560px) {
+    .barchart { grid-template-columns: minmax(0, 1fr); }
+    .barchart-label { padding-bottom: 0; white-space: normal; overflow-wrap: anywhere; }
+    .barchart-track { padding-top: 0.1rem; padding-bottom: 0.35rem; }
+    .barchart-plot { height: 1.1rem; }
+    .barchart-axis { grid-column: 1; }
+  }
+
+  /* ── Documentation layout ──────────────────────────────────────────────── */
+  .docs-nav a {
+    display: block;
+    padding: 0.35rem 0.7rem;
+    border-radius: 8px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    border-left: 2px solid transparent;
+  }
+  .docs-nav a:hover { color: var(--ink); background: var(--surface-2); }
+  .docs-nav a[aria-current="page"] {
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    font-weight: 500;
+  }
+  .toc a {
+    display: block;
+    padding: 0.2rem 0;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+  .toc a:hover { color: var(--accent-ink); text-decoration: underline; }
+
+  /* ── Prose (rendered Markdown) ─────────────────────────────────────────── */
+  .prose { max-width: 46rem; color: var(--ink); }
+  .prose > * + * { margin-top: 1.05rem; }
+  .prose h2 {
+    margin-top: 2.6rem;
+    padding-top: 0.2rem;
+    font-size: 1.55rem;
+  }
+  .prose h3 { margin-top: 2rem; font-size: 1.2rem; }
+  .prose h4 { margin-top: 1.5rem; font-size: 1.02rem; font-family: var(--font-sans); font-weight: 600; letter-spacing: 0; }
+  .prose > :first-child { margin-top: 0; }
+  .prose p, .prose li { color: var(--ink); }
+  .prose ul, .prose ol { padding-left: 1.4rem; }
+  .prose ul { list-style: disc; }
+  .prose ol { list-style: decimal; }
+  .prose li + li { margin-top: 0.35rem; }
+  .prose li > ul, .prose li > ol { margin-top: 0.35rem; }
+  .prose strong { font-weight: 600; }
+  .prose blockquote {
+    border-left: 3px solid var(--line-strong);
+    padding: 0.2rem 0 0.2rem 1rem;
+    color: var(--muted);
+  }
+  .prose blockquote p { color: var(--muted); }
+  .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+  .prose :not(pre) > code {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 0.08em 0.36em;
+    overflow-wrap: anywhere;
+  }
+  .prose pre {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    overflow-x: auto;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    background: var(--surface) !important;
+  }
+  .prose pre code { font-size: inherit; }
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    text-align: left;
+  }
+  .prose th, .prose td {
+    padding: 0.55rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .prose thead th {
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom-color: var(--line-strong);
+    white-space: nowrap;
+  }
+  .prose tbody tr:last-child > * { border-bottom: none; }
+  /* identifiers never break mid-word; a many-column table scrolls instead of wrapping */
+  .prose th code, .prose td code { white-space: nowrap; }
+  .prose table.table-wide { width: max-content; min-width: 100%; }
+  .prose table.table-wide th, .prose table.table-wide td { white-space: nowrap; }
+  .prose .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.4rem 0;
+  }
+  .prose .katex { font-size: 1.04em; }
+  .prose h2 a, .prose h3 a { color: inherit; }
+
+  /* Shiki dual themes: the highlighter emits both colour sets as CSS variables;
+     pick one by theme (same three-way rule as the tokens above). */
+  .astro-code, .astro-code span { color: var(--shiki-light); }
+  :root[data-theme="dark"] .astro-code,
+  :root[data-theme="dark"] .astro-code span { color: var(--shiki-dark); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .astro-code,
+    :root:not([data-theme]) .astro-code span { color: var(--shiki-dark); }
+  }
+
+  /* Command and file snippets written by hand in .astro pages. */
+  .snippet {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    padding: 0.85rem 1rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--ink);
+    white-space: pre;
+  }
+
+  /* FAQ disclosure */
+  .faq > summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--ink);
+  }
+}

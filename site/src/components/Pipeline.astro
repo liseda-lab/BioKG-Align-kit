@@ -1,0 +1,66 @@
+---
+// The pipeline for narrow screens, where the drawing (PipelineFigure.astro)
+// would be too small to read: five source ontologies are projected into one
+// knowledge graph, which defines the typed candidate-ranking tasks. Built from
+// lists and cards, so it reflows on a phone and every label is real text.
+// Counts come from the imported release facts. task.astro shows it below 768px.
+import { ONTOLOGIES, TASKS } from '../data/content';
+import release from '../data/release.json';
+import { fmtInt } from '../config';
+
+const classes = (code: string) => release.ontologies.find((o) => o.code === code)?.classes;
+const order = ['SNOMED', 'NCIT', 'FMA', 'ORDO', 'DOID'];
+const sources = order.map((code) => ONTOLOGIES.find((o) => o.code === code)!);
+const total = (t: string) => {
+  const q = (release.queries as Record<string, { train: number; valid: number; test: number }>)[t];
+  return q.train + q.valid + q.test;
+};
+---
+<div class="pipeline">
+  <section class="pipeline-stage" aria-label="Source ontologies">
+    <h3>Source ontologies</h3>
+    <ul class="mt-3 space-y-2 text-sm">
+      {sources.map((o) => (
+        <li class="flex items-baseline justify-between gap-3">
+          <span><span class="onto-dot" style={`background:${o.hue}`} aria-hidden="true"></span><span class="font-medium text-ink">{o.code === 'SNOMED' ? 'SNOMED CT' : o.code}</span></span>
+          {classes(o.code) && <span class="text-xs text-muted tabular-nums">{fmtInt(classes(o.code)!)} classes</span>}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="pipeline-arrow" aria-hidden="true">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+  </div>
+
+  <section class="pipeline-stage" aria-label="Unified knowledge graph">
+    <h3>Projected into one graph</h3>
+    <p class="mt-3 font-display text-xl text-ink">Unified biomedical knowledge graph</p>
+    <p class="mt-2 text-sm text-muted">
+      {fmtInt(release.nodes)} nodes{release.triples && <>, {fmtInt(release.triples)} triples</>}{release.relationTypes && <>, {fmtInt(release.relationTypes)} relation types</>}.
+    </p>
+    <p class="mt-3 text-xs text-muted">Three layers, each adding to the one before:</p>
+    <p class="mt-2 flex flex-wrap gap-2">
+      <span class="layer-chip">Triples</span>
+      <span class="layer-chip">Node properties</span>
+      <span class="layer-chip">Datalog (OWL 2 RL)</span>
+    </p>
+  </section>
+
+  <div class="pipeline-arrow" aria-hidden="true">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+  </div>
+
+  <section class="pipeline-stage" aria-label="Typed candidate ranking">
+    <h3>Typed candidate ranking</h3>
+    <ul class="mt-3 space-y-2 text-sm">
+      {TASKS.map((t) => (
+        <li class="flex items-baseline justify-between gap-3">
+          <code class="text-ink">{t.id}</code>
+          <span class="text-xs text-muted tabular-nums">{fmtInt(total(t.id))} queries</span>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-3 text-xs text-muted">{release.candidatesPerQuery} candidates × 3 relations per query, scored on a hidden test split.</p>
+  </section>
+</div>

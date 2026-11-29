@@ -1,0 +1,109 @@
+---
+// The pipeline drawing of the task page: five source ontologies are projected
+// into one knowledge graph, which feeds the benchmark's task and leaderboard.
+// It is the drawing of the first site, redrawn as plain SVG in the original
+// coordinates so that it follows the theme. Changed from that drawing: the
+// "Complex Track" box is gone, the right-hand column shows the task and the
+// leaderboard, the counts come from the imported release facts instead of
+// being typed in, and labels are centred in their boxes.
+// task.astro shows it from 768px up and the card layout (Pipeline.astro) below.
+import { TASKS } from '../data/content';
+import release from '../data/release.json';
+import { fmtInt } from '../config';
+
+const sources = [
+  { label: 'SNOMED CT', y: 275 },
+  { label: 'NCIT', y: 325 },
+  { label: 'FMA', y: 375 },
+  { label: 'ORDO', y: 425 },
+  { label: 'DOID', y: 475 },
+];
+const BOX = { x: 260.5, w: 152, h: 36 };
+const PORT = { x: 450.4, r: 8.87 }; // the small circle each ontology feeds
+const BAR = { x: 488.7, y: 300, w: 22.2, h: 185.6 }; // the "PROJECT" bar
+const fanY = [370.4, 381.6, 392.7, 403.9, 415.0]; // where the five lines meet the bar
+// A line from the rim of an ontology's port to its point on the bar.
+const fan = sources.map((s, i) => {
+  const cy = s.y + BOX.h / 2;
+  const d = Math.hypot(BAR.x - PORT.x, fanY[i] - cy);
+  return { x1: PORT.x + ((BAR.x - PORT.x) / d) * PORT.r, y1: cy + ((fanY[i] - cy) / d) * PORT.r, x2: BAR.x, y2: fanY[i] };
+});
+const chips = [
+  { label: 'Triples', x: 547 },
+  { label: 'Properties', x: 637 },
+  { label: 'Datalog', x: 727 },
+];
+const KG = { x: 537, y: 301.25, w: 280, h: 190.25, cx: 677 };
+const RIGHT = { x: 853.6, w: 206, h: 48.4, cx: 956.6 };
+const TASK_Y = 343.06;
+const BOARD_Y = 415.4;
+
+const nodes = fmtInt(release.nodes);
+const triples = release.triples ? fmtInt(release.triples) : null;
+const label =
+  `BioKG-Align pipeline. Five source ontologies (${sources.map((s) => s.label).join(', ')}) are projected, ` +
+  `by an OWL2Vec*-style projection with ELK reasoning, into one unified biomedical knowledge graph of ${nodes} nodes` +
+  `${triples ? ` and ${triples} triples` : ''}, released as triples, node properties and a Datalog program. ` +
+  `The graph feeds the benchmark: typed candidate ranking over ${TASKS.length} task pairs, scored by a leaderboard on a hidden test split.`;
+---
+<svg class="pipeline-figure h-auto w-full" viewBox="243.75 239.35 823.5 272.2" role="img" aria-label={label}>
+  <defs>
+    <marker id="pf-arrow" orient="auto" overflow="visible" markerUnits="userSpaceOnUse" viewBox="-4 -4 10 8" markerWidth="10" markerHeight="8">
+      <path d="M5 0 -3 -3 0 0 -3 3Z" class="pf-arrowhead" />
+    </marker>
+  </defs>
+
+  <text x="249.5" y="258.4" class="pf-heading">SOURCE ONTOLOGIES</text>
+  <text x="855.8" y="317.9" class="pf-heading">BENCHMARK</text>
+
+  <!-- the knowledge graph -->
+  <rect x={KG.x} y={KG.y} width={KG.w} height={KG.h} rx="14" class="pf-surface pf-stroke" stroke-width="1.25" />
+  <text x={KG.cx} y="325.5" class="pf-title" text-anchor="middle">Unified Biomedical</text>
+  <text x={KG.cx} y="345.5" class="pf-title" text-anchor="middle">Knowledge Graph</text>
+  <g>
+    <path d="M 657.4512 408.63904 C 657.4512 410.1117 657.11236 411.49316 656.4868 412.7182 C 655.0011 415.7157 651.89935 417.7618 648.3284 417.7618 C 643.28484 417.7618 639.2057 413.68263 639.2057 408.63904 C 639.2057 403.59545 643.28484 399.51627 648.3284 399.51627 C 650.166 399.51627 651.86025 400.0506 653.2808 400.9759 C 655.7961 402.60497 657.4512 405.42 657.4512 408.63904 Z" fill="var(--onto-ordo)" />
+    <path d="M 683.9203 415.74177 C 685.3017 417.33173 686.1228 419.4039 686.1228 421.67157 C 686.1228 426.71516 682.0436 430.79434 677 430.79434 C 671.9564 430.79434 667.8772 426.71516 667.8772 421.67157 C 667.8772 420.61593 668.0597 419.61243 668.3855 418.6741 C 669.01106 416.8365 670.21005 415.28563 671.77396 414.1909 C 673.2466 413.1483 675.0451 412.5488 677 412.5488 C 679.7759 412.5488 682.26514 413.7869 683.9203 415.74177 Z" fill="var(--onto-snomed)" />
+    <path d="M 705.6716 383.87723 C 710.71516 383.87723 714.7943 387.9564 714.7943 393 C 714.7943 398.0436 710.71516 402.12277 705.6716 402.12277 C 703.22145 402.12277 701.0059 401.1714 699.37685 399.58143 C 697.6305 397.93933 696.5488 395.59347 696.5488 393 C 696.5488 392.58296 696.5749 392.17895 696.64 391.77494 C 696.9007 389.74187 697.839 387.93035 699.2205 386.5489 C 700.8756 384.89377 703.14326 383.87723 705.6716 383.87723 Z" fill="var(--onto-ordo)" />
+    <path d="M 686.03154 390.3153 C 685.4451 394.77242 681.62655 398.213 677 398.213 C 671.9564 398.213 667.8772 394.13383 667.8772 389.09024 C 667.8772 387.61757 668.2161 386.2361 668.8416 385.01106 C 670.32734 382.01358 673.4291 379.96747 677 379.96747 C 682.0436 379.96747 686.1228 384.04665 686.1228 389.09024 C 686.1228 389.5073 686.0967 389.9113 686.03154 390.3153 Z" fill="var(--onto-fma)" />
+    <path d="M 677 355.20566 C 682.0436 355.20566 686.1228 359.28484 686.1228 364.32843 C 686.1228 366.85674 685.1062 369.1244 683.4511 370.77954 C 681.796 372.43467 679.5283 373.4512 677 373.4512 C 675.1624 373.4512 673.4682 372.91687 672.0476 371.99156 C 670.3925 370.9229 669.1023 369.33293 668.4246 367.4432 C 668.0727 366.4788 667.8772 365.42317 667.8772 364.32843 C 667.8772 359.28484 671.9564 355.20566 677 355.20566 Z" fill="var(--onto-doid)" />
+    <path d="M 656.9038 371.6397 C 657.2557 372.6041 657.4512 373.65973 657.4512 374.75446 C 657.4512 376.22713 657.11236 377.6086 656.4868 378.83364 C 655.70485 380.39754 654.4928 381.7008 652.9941 382.587 C 651.6387 383.40806 650.0357 383.87723 648.3284 383.87723 C 643.28484 383.87723 639.2057 379.79805 639.2057 374.75446 C 639.2057 369.71087 643.28484 365.6317 648.3284 365.6317 C 652.2773 365.6317 655.62665 368.13393 656.9038 371.6397 Z" fill="var(--onto-ncit)" />
+    <path d="M 652.8429 399.2556 C 651.4745 398.59487 649.9471 398.213 648.3284 398.213 C 642.5798 398.213 637.9024 402.8904 637.9024 408.63904 C 637.9024 414.3877 642.5798 419.06506 648.3284 419.06506 C 651.9358 419.06506 655.1197 417.22226 656.99246 414.4294 L 666.84114 419.3596 C 666.6717 420.10375 666.574 420.8766 666.574 421.67157 C 666.574 427.4202 671.25135 432.0976 677 432.0976 C 682.74865 432.0976 687.426 427.4202 687.426 421.67157 C 687.426 419.51077 686.7653 417.50246 685.63405 415.8356 L 699.4733 401.3656 C 701.2092 402.6532 703.3492 403.42602 705.6716 403.42602 C 711.4202 403.42602 716.0976 398.74865 716.0976 393 C 716.0976 387.25135 711.4202 382.57398 705.6716 382.57398 C 703.2658 382.57398 701.05544 383.40024 699.2882 384.77387 L 685.2261 370.71177 C 686.5998 368.94456 687.426 366.73424 687.426 364.32843 C 687.426 358.5798 682.74865 353.9024 677 353.9024 C 671.25135 353.9024 666.574 358.5798 666.574 364.32843 C 666.574 365.1208 666.6704 365.89103 666.8398 366.6339 L 657.5972 370.0015 C 655.86515 366.6378 652.3646 364.32843 648.3284 364.32843 C 642.5798 364.32843 637.9024 369.0058 637.9024 374.75446 C 637.9024 380.5031 642.5798 385.1805 648.3284 385.1805 C 649.8115 385.1805 651.22035 384.8651 652.49884 384.3034 L 657.2961 392.37705 Z M 648.3284 416.45855 C 644.016 416.45855 640.5089 412.9515 640.5089 408.63904 C 640.5089 404.32657 644.016 400.8195 648.3284 400.8195 C 652.6409 400.8195 656.14795 404.32657 656.14795 408.63904 C 656.14795 412.9515 652.6409 416.45855 648.3284 416.45855 Z M 658.15366 412.09396 C 658.5355 411.01096 658.75446 409.85106 658.75446 408.63904 C 658.75446 405.44216 657.30524 402.5802 655.0337 400.66704 L 658.7818 394.878 L 670.0823 413.89375 C 669.13096 414.74087 668.3347 415.7548 667.7443 416.89514 Z M 677 374.75446 C 679.4058 374.75446 681.6161 373.9282 683.3833 372.55457 L 697.4467 386.61797 C 696.6035 387.70228 695.97276 388.9547 695.60915 390.3179 L 687.4221 389.1919 C 687.4208 389.158 687.426 389.12413 687.426 389.09024 C 687.426 383.3416 682.74865 378.6642 677 378.6642 C 673.3926 378.6642 670.20745 380.507 668.336 383.2999 L 666.7812 382.52315 L 672.4868 373.71186 C 673.85395 374.3726 675.3814 374.75446 677 374.75446 Z M 678.30325 411.33547 L 678.30325 399.42504 C 682.5388 398.8933 685.9846 395.81503 687.0637 391.77234 L 695.25076 392.89835 C 695.25076 392.93223 695.24554 392.9661 695.24554 393 C 695.24554 395.4892 696.1239 397.7738 697.5849 399.5684 L 683.9007 413.8768 C 682.3668 412.5175 680.4367 411.60394 678.30325 411.33547 Z M 677 381.27072 C 681.3125 381.27072 684.8195 384.77778 684.8195 389.09024 C 684.8195 393.4027 681.3125 396.90976 677 396.90976 C 672.6875 396.90976 669.1805 393.4027 669.1805 389.09024 C 669.1805 384.77778 672.6875 381.27072 677 381.27072 Z M 667.1748 385.6353 C 666.7929 386.7183 666.574 387.8782 666.574 389.09024 C 666.574 394.3971 670.5619 398.78123 675.69675 399.42634 L 675.69675 411.33677 C 674.4613 411.49186 673.29485 411.862 672.2327 412.41065 L 660.3627 392.4357 L 665.3554 384.72565 Z M 677 429.4911 C 672.6875 429.4911 669.1805 425.98403 669.1805 421.67157 C 669.1805 417.3591 672.6875 413.85205 677 413.85205 C 681.3125 413.85205 684.8195 417.3591 684.8195 421.67157 C 684.8195 425.98403 681.3125 429.4911 677 429.4911 Z M 705.6716 385.1805 C 709.984 385.1805 713.4911 388.68754 713.4911 393 C 713.4911 397.31246 709.984 400.8195 705.6716 400.8195 C 701.3591 400.8195 697.85205 397.31246 697.85205 393 C 697.85205 388.68754 701.3591 385.1805 705.6716 385.1805 Z M 677 356.5089 C 681.3125 356.5089 684.8195 360.01597 684.8195 364.32843 C 684.8195 368.6409 681.3125 372.14795 677 372.14795 C 672.6875 372.14795 669.1805 368.6409 669.1805 364.32843 C 669.1805 360.01597 672.6875 356.5089 677 356.5089 Z M 667.7326 369.0814 C 668.36986 370.3182 669.2417 371.4116 670.2961 372.30043 L 664.43664 381.3502 L 658.155 378.2094 C 658.5355 377.1264 658.75446 375.9665 658.75446 374.75446 C 658.75446 373.9621 658.658 373.19186 658.4886 372.449 Z M 640.5089 374.75446 C 640.5089 370.442 644.016 366.93494 648.3284 366.93494 C 652.6409 366.93494 656.14795 370.442 656.14795 374.75446 C 656.14795 379.0669 652.6409 382.57398 648.3284 382.57398 C 644.016 382.57398 640.5089 379.0669 640.5089 374.75446 Z M 654.7339 382.96365 C 655.6071 382.28074 656.3734 381.4675 656.99246 380.5448 L 663.0096 383.5527 L 658.877 389.93475 Z" class="pf-ink" />
+  </g>
+  <text x={KG.cx} y="450.9" class="pf-small pf-muted" text-anchor="middle">OWL2Vec*-style projection with ELK reasoning</text>
+  <text x={KG.cx} y="470.6" class="pf-count pf-muted" text-anchor="middle">
+    <tspan>{nodes} nodes</tspan>{triples && <tspan dx="14">{triples} triples</tspan>}
+  </text>
+  {chips.map((c) => (
+    <g>
+      <rect x={c.x} y="480.12" width="80" height="22" rx="11" class="pf-surface pf-stroke" />
+      <text x={c.x + 40} y="494.9" class="pf-chip pf-muted" text-anchor="middle">{c.label}</text>
+    </g>
+  ))}
+
+  <!-- the source ontologies and their projection -->
+  {sources.map((s, i) => (
+    <g>
+      <rect x={BOX.x} y={s.y} width={BOX.w} height={BOX.h} rx="8" class="pf-surface pf-stroke" />
+      <text x={BOX.x + BOX.w / 2} y={s.y + 23} class="pf-label" text-anchor="middle">{s.label}</text>
+      <line x1={BOX.x + BOX.w} y1={s.y + BOX.h / 2} x2={PORT.x - PORT.r} y2={s.y + BOX.h / 2} class="pf-stroke" stroke-linecap="round" />
+      <circle cx={PORT.x} cy={s.y + BOX.h / 2} r={PORT.r} class="pf-surface pf-stroke" />
+      <line x1={fan[i].x1} y1={fan[i].y1} x2={fan[i].x2} y2={fan[i].y2} class="pf-stroke" stroke-linecap="round" />
+    </g>
+  ))}
+  <rect x={BAR.x} y={BAR.y} width={BAR.w} height={BAR.h} rx="8" class="pf-surface pf-stroke" />
+  {'PROJECT'.split('').map((letter, i) => (
+    <text x={BAR.x + BAR.w / 2} y={342.8 + 18 * i} class="pf-label" text-anchor="middle">{letter}</text>
+  ))}
+  <line x1={BAR.x + BAR.w} y1="393" x2="618.4" y2="393" class="pf-stroke" stroke-linecap="round" marker-end="url(#pf-arrow)" />
+
+  <!-- the benchmark: the task, then the leaderboard -->
+  <path d="M726.81 378.91C735.04 376.97 743.83 375.09 752.81 373.45 792.47 366.21 817 367.24 817 367.24" fill="none" class="pf-stroke" stroke-linecap="round" />
+  <line x1="817" y1="367.24" x2="846.07" y2="367.24" class="pf-stroke" stroke-linecap="round" marker-end="url(#pf-arrow)" />
+  <rect x={RIGHT.x} y={TASK_Y} width={RIGHT.w} height={RIGHT.h} rx="14" class="pf-surface pf-stroke" stroke-width="1.25" />
+  <text x={RIGHT.cx} y={TASK_Y + 19.6} class="pf-box-title" text-anchor="middle">Typed Candidate Ranking</text>
+  <text x={RIGHT.cx} y={TASK_Y + 38} class="pf-box-sub pf-muted" text-anchor="middle">{TASKS.length} task pairs</text>
+  <line x1={RIGHT.cx} y1={TASK_Y + RIGHT.h} x2={RIGHT.cx} y2={BOARD_Y - 8.5} class="pf-stroke" stroke-linecap="round" marker-end="url(#pf-arrow)" />
+  <rect x={RIGHT.x} y={BOARD_Y} width={RIGHT.w} height={RIGHT.h} rx="14" class="pf-surface pf-stroke" stroke-width="1.25" />
+  <text x={RIGHT.cx} y={BOARD_Y + 19.6} class="pf-box-title" text-anchor="middle">Leaderboard</text>
+  <text x={RIGHT.cx} y={BOARD_Y + 38} class="pf-box-sub pf-muted" text-anchor="middle">Hidden test split</text>
+</svg>

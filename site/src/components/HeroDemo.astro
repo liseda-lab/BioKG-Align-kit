@@ -1,0 +1,44 @@
+---
+// Worked example: ranking DOID candidates for one NCIT concept. A native radio
+// group; the explanation of the selected row is revealed with CSS (:has), so it
+// works without JavaScript, and each radio names its explanation through
+// aria-describedby for assistive technology.
+import { DEMO, RELATIONS } from '../data/content';
+const rel = (id: string) => RELATIONS.find((r) => r.id === id)!;
+---
+<div class="card" role="group" aria-label={`Worked example: ranking ${DEMO.targetOntology} candidates for the ${DEMO.sourceOntology} concept ${DEMO.sourceLabel}`}>
+  <div class="flex flex-wrap items-center gap-3 border-b border-line pb-3">
+    <div class="flex-1">
+      <div class="font-mono text-[0.66rem] uppercase tracking-wider text-muted">Source query</div>
+      <div class="mt-1"><span class="onto-pill mr-2">{DEMO.sourceOntology}</span><span class="font-semibold">{DEMO.sourceLabel}</span></div>
+    </div>
+    <span aria-hidden="true" class="text-muted">→</span>
+    <div class="flex-1">
+      <div class="font-mono text-[0.66rem] uppercase tracking-wider text-muted">Ranked candidates · {DEMO.targetOntology}</div>
+      <div class="mt-1 text-sm text-muted">each scored, each typed by relation</div>
+    </div>
+  </div>
+
+  <div class="my-3 flex flex-wrap gap-4 text-xs text-muted" aria-hidden="true">
+    {RELATIONS.map((r) => <span><span class="font-mono text-ink">{r.symbol}</span> {r.short}</span>)}
+  </div>
+
+  <fieldset class="m-0 border-0 p-0">
+    <legend class="sr-only">Candidate targets: select one to read why it matches or not</legend>
+    <div class="demo-list">
+      {DEMO.candidates.map((c, i) => (
+        <>
+          <label class="demo-candidate">
+            <input type="radio" name="demo-candidate" class="sr-only" checked={i === 0} aria-describedby={`demo-explanation-${i + 1}`} />
+            <span class="w-4 font-mono text-sm text-muted">{i + 1}</span>
+            <span class="min-w-0 flex-1"><span class="onto-pill mr-2">{DEMO.targetOntology}</span>{c.label}</span>
+            <span class="flex items-center gap-1 whitespace-nowrap text-xs text-muted"><span class="font-mono text-ink" aria-hidden="true">{rel(c.relation).symbol}</span>{rel(c.relation).short}</span>
+            <span class={`tag tag-${c.verdict}`}>{c.verdict}</span>
+          </label>
+          <p class="demo-explanation" id={`demo-explanation-${i + 1}`}>{c.explanation}</p>
+        </>
+      ))}
+    </div>
+  </fieldset>
+  <p class="mt-3 text-xs text-muted">Illustrative example ({DEMO.sourceOntology} → {DEMO.targetOntology}) with simplified labels. Hidden test data is never shown.</p>
+</div>

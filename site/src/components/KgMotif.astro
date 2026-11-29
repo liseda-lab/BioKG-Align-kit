@@ -1,0 +1,25 @@
+---
+// The home page's motif of the unified graph, as on the first site: four of
+// the ontologies as the corners of a diamond, joined to each other. It is a
+// decoration next to its caption, so it is hidden from assistive technology.
+// The vivid hues are non-text node fills only; labels use the text ink.
+import { hueOf } from '../data/content';
+const nodes = [
+  { code: 'NCIT', x: 170, y: 26 },
+  { code: 'DOID', x: 260, y: 111 },
+  { code: 'SNOMED', x: 170, y: 196 },
+  { code: 'FMA', x: 80, y: 111 },
+];
+---
+<svg class="kg-motif h-auto w-full" viewBox="0 0 340 232" fill="none" aria-hidden="true" focusable="false">
+  <g stroke="var(--line-strong)" stroke-width="1.4">
+    <path d="M170 26 260 111 170 196 80 111Z" />
+    <path d="M170 26 170 196M80 111 260 111" />
+  </g>
+  {nodes.map((n) => (
+    <g data-onto={n.code}>
+      <circle cx={n.x} cy={n.y} r="15" fill={hueOf(n.code)} />
+      <text x={n.x} y={n.y + 30} text-anchor="middle" font-family="var(--font-mono)" font-size="12" fill="var(--ink)">{n.code}</text>
+    </g>
+  ))}
+</svg>

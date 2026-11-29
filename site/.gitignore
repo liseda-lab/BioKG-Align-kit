@@ -1,0 +1,8 @@
+# build outputs
+node_modules/
+dist/
+.astro/
+
+# written by scripts/copy-assets.mjs on every build
+public/CNAME
+public/schemas/

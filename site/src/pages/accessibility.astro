@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, withBase } from '../config';
+const { links } = site;
+---
+<Base title="Accessibility statement" description="The BioKG-Align website targets WCAG 2.2 AA in both light and dark themes.">
+  <section class="mx-auto max-w-3xl px-4 py-12 md:py-16">
+    <span class="eyebrow">Accessibility</span>
+    <h1 class="mt-3 text-3xl md:text-4xl">Accessibility statement</h1>
+    <p class="mt-4 text-muted">
+      We aim to meet WCAG 2.2 level AA in both the light and dark themes. The site is
+      keyboard-operable, uses semantic landmarks and a single page heading per page, honours
+      reduced-motion preferences, and works without JavaScript: scripts only add the manual theme
+      switch and close the narrow-screen menu when you click away from it. Without them the site
+      follows your system's light or dark preference.
+    </p>
+    <p class="mt-4 text-muted">
+      Every chart on the site has a table with the same numbers next to it, and mathematical
+      notation in the documentation is rendered with MathML alongside its visual form.
+    </p>
+    <p class="mt-4 text-muted">
+      When the site is deployed through its build workflow, every page is checked with axe-core
+      against the WCAG 2.0, 2.1 and 2.2 A and AA rules, in both themes, and the deployment stops
+      if a check fails. Automated checks do not catch everything.
+      {links.contactEmail ? (
+        <> If you hit a barrier, please write to <a href={`mailto:${links.contactEmail}`}>{links.contactEmail}</a>.</>
+      ) : (
+        <> If you hit a barrier, the contact address on the <a href={withBase('/organisers/#contact')}>Organisers</a> page is the place to report it once it is published.</>
+      )}
+    </p>
+  </section>
+</Base>

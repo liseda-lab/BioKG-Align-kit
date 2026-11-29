@@ -1,0 +1,163 @@
+---
+import Base from '../layouts/Base.astro';
+import Pending from '../components/Pending.astro';
+import { docHref, site, withBase } from '../config';
+import { RELATIONS } from '../data/content';
+import release from '../data/release.json';
+
+const { links } = site;
+const rows = release.candidatesPerQuery * RELATIONS.length;
+const steps = [
+  {
+    title: 'Get the kit and the data',
+    text: 'Clone the starting kit and download the data release. The kit needs only Python 3.10 or later.',
+  },
+  {
+    title: 'Build',
+    text: 'Develop your system on the public training split and tune it on the public validation split.',
+  },
+  {
+    title: 'Validate',
+    text: "Score validation predictions locally, then check your test file with the kit's validator. Tune and repeat.",
+  },
+  {
+    title: 'Submit',
+    text: 'Upload your test predictions to the leaderboard, where the same scorer runs against the hidden labels.',
+  },
+];
+---
+<Base
+  title="Participate"
+  description="How to take part in BioKG-Align: get the kit and data, build, validate, submit, with the submission format, limits and rules."
+>
+  <section class="mx-auto max-w-3xl px-4 pt-12 md:pt-16">
+    <span class="eyebrow">Participate</span>
+    <h1 class="mt-3 text-3xl md:text-4xl">From download to leaderboard</h1>
+    <p class="mt-4 text-lg text-muted">
+      Get the public data and the starting kit, build a system, validate locally, then submit.
+      The leaderboard is open all year, with up to {site.submissionCap} scored test submissions per team in each edition.
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-4" aria-labelledby="steps-title">
+    <h2 id="steps-title" class="mx-auto mt-12 max-w-3xl text-2xl md:px-4">How to take part</h2>
+    <ol class="steps mt-4">
+      {steps.map((s, i) => (
+        <li class="step">
+          <span class="step-num" aria-hidden="true">{i + 1}</span>
+          <h3 class="mt-3 font-sans text-base font-semibold tracking-normal"><span class="sr-only">Step {i + 1}: </span>{s.title}</h3>
+          <p class="mt-1 text-sm text-muted">{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="mx-auto max-w-3xl px-4 pb-12 md:pb-16">
+    <h2 class="mt-12 text-2xl">1. Get the kit and the data</h2>
+    <p class="mt-3 text-muted">
+      The starting kit is on <a href={links.kitRepo}>GitHub</a>. It contains the scorer the leaderboard runs,
+      the submission validator, two runnable baselines and small example fixtures in the release layout.
+    </p>
+    <pre class="snippet mt-3" tabindex="0">{`git clone ${links.kitRepo}.git
+cd BioKG-Align-kit
+python3 -m pip install -e .
+biokg-align-kit --help`}</pre>
+    <p class="mt-3 text-sm text-muted">
+      Without installing, run <code>PYTHONPATH=src python3 -m biokg_align_kit</code> from the root of the kit
+      in place of <code>biokg-align-kit</code>.
+    </p>
+    {links.dataset ? (
+      <p class="mt-3 text-muted">Download data release {site.release} from <a href={links.dataset}>{links.dataset}</a>. The <a href={withBase('/data/')}>Data</a> page describes its contents and terms.</p>
+    ) : (
+      <p class="mt-3"><Pending what="The download link for the data release"> The <a href={withBase('/data/')}>Data</a> page describes what the release contains.</Pending></p>
+    )}
+
+    <h2 class="mt-12 text-2xl">2. Build and 3. validate</h2>
+    <p class="mt-3 text-muted">
+      Try the whole loop first on a fixture that ships with the kit: generate a baseline's predictions,
+      check them with the leaderboard's rules, and score them.
+    </p>
+    <pre class="snippet mt-3" tabindex="0">{`biokg-align-kit run-baseline --data-dir examples/mini --task NCIT-DOID \\
+    --split valid --baseline hybrid_lexical --output /tmp/mini.tsv
+biokg-align-kit verify --predictions /tmp/mini.tsv --data-dir examples/mini --split valid
+biokg-align-kit score  --predictions /tmp/mini.tsv --data-dir examples/mini --split valid`}</pre>
+    <p class="mt-3 text-muted">
+      On the data release a submission covers all three tasks in one file: run the baseline once per task,
+      join the three outputs under a single header, then run <code>verify</code> and <code>score</code> on
+      the joined file with the release directory as <code>--data-dir</code>. The kit's
+      <a href={site.links.kitRepo + '#quickstart'}>README</a> gives the exact commands.
+      <code>score</code> works on the training and validation splits, whose gold is public. For the test split,
+      <code>biokg-align-kit verify --predictions submission.tsv --data-dir "$DATA" --split test</code> checks a
+      submission against the released candidate files without scoring it.
+      The <a href={docHref('building_with_kit')}>build guide</a> walks through each workflow.
+    </p>
+
+    <h2 id="format" class="mt-12 text-2xl">Submission format</h2>
+    <p class="mt-3 text-muted">
+      One tab-separated file with a header and five columns
+      (<code>QueryID</code>, <code>SrcEntity</code>, <code>TgtEntity</code>, <code>Relation</code>, <code>Score</code>),
+      covering every task, with exactly one row for each (candidate, relation) pair of every query:
+      {release.candidatesPerQuery} candidates × {RELATIONS.length} relations = {rows} rows per query, in any order.
+    </p>
+    <ul class="mt-3 list-disc space-y-1 pl-6 text-sm text-muted">
+      <li><code>QueryID</code> is the identifier from the candidate file (<code>&lt;task&gt;-&lt;8 hex&gt;</code>). A source can own more than one query with different pools, so never key by source.</li>
+      <li><code>Relation</code> is one of {RELATIONS.map((r, i) => <>{i > 0 && ', '}<code>{r.id}</code></>)}.</li>
+      <li><code>Score</code> is a finite number; a higher score ranks earlier.</li>
+    </ul>
+    <p class="mt-3 text-sm text-muted">
+      The leaderboard applies the rules strictly: unknown or missing queries, missing or duplicate pairs,
+      targets outside the pool, unknown relations and non-finite scores all reject the file. Local scoring is
+      lenient by default and reports the same problems as warnings. The exact contract is in
+      <a href={docHref('submission_format')}>submission format</a> and
+      <a href={docHref('submission_scoring')}>submission scoring</a>.
+    </p>
+
+    <h2 id="submit" class="mt-12 text-2xl">4. Submit</h2>
+    <p class="mt-3 text-muted">
+      Scoring runs on CodaBench, so submitting needs a CodaBench account. A submission is a zip archive
+      containing the five-column TSV. Its name must end in <code>.tsv</code> and must not start with a dot, and it must be the
+      only such file in the archive; anything else in the archive, including macOS's <code>__MACOSX</code> entries, is ignored.
+      With it you declare, in a short form, your
+      method's name, your team, the external resources you used and, if you wish, a link to your code;
+      these are shown with your entry.
+    </p>
+    {links.leaderboard ? (
+      <p class="mt-3 text-muted">Submit at <a href={links.leaderboard}>{links.leaderboard}</a>.</p>
+    ) : (
+      <p class="mt-3"><Pending what="The link to the CodaBench leaderboard" /></p>
+    )}
+    {links.practice && (
+      <p class="mt-3 text-muted">
+        A separate practice board at <a href={links.practice}>{links.practice}</a> scores predictions for the public
+        validation split. It lets you check the upload end to end without using a test submission.
+      </p>
+    )}
+
+    <h2 id="rules" class="mt-12 text-2xl">Rules</h2>
+    <dl class="mt-4 space-y-4">
+      <div>
+        <dt class="font-semibold text-ink">Open all year, one edition per calendar year</dt>
+        <dd class="text-sm text-muted">There is no submission window. Each calendar year is an edition on a fixed data release; the {site.edition} edition runs on release {site.release}.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold text-ink">{site.submissionCap} scored test submissions per team per edition</dt>
+        <dd class="text-sm text-muted">A team submits from one account. A submission that is rejected for its format is not scored and does not count towards the limit. The leaderboard shows each team's best scored submission.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold text-ink">Any method, any public resource</dt>
+        <dd class="text-sm text-muted">Use any system to produce your ranking. External resources and pretrained models may be used if they are public, cited, and declared when you submit.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold text-ink">No reconstruction of the test labels</dt>
+        <dd class="text-sm text-muted">Do not use cross-reference annotations or mapping resources from outside the release to recover the reference alignments of the test queries, and do not label test queries by hand. Scores are meaningful only if the hidden labels stay hidden.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold text-ink">Reproducibility</dt>
+        <dd class="text-sm text-muted">We expect to be able to reproduce results. The organisers may ask the authors of a leaderboard entry for code and reproduction steps, and may remove an entry that cannot be reproduced or that breaks these rules.</dd>
+      </div>
+    </dl>
+    <p class="note mt-4">
+      Models trained on this benchmark are research prototypes and must not be used for clinical decision-making without independent expert validation.
+    </p>
+  </section>
+</Base>
