@@ -113,8 +113,8 @@ holds, without naming them. To show or hide a system, change its switch and rebu
 
 ```js
 baselines: {
-  cross_encoder_minilm: false,   // hidden
-  word_embedding_based: true,    // shown
+  text_ranker_minilm_reach: false,   // hidden
+  word_embedding_based: true,        // shown
   …
 },
 ```

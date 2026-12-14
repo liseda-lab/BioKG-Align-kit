@@ -148,9 +148,9 @@ const chartText = chartRows.map((r) => `${r.label}${r.sub ? ` (${r.sub})` : ''} 
       )}
       {withLogic.length > 0 && (
         <p>
-          The text rankers with OWL 2 RL support ({withLogic.map((s, i) => <>{i > 0 && ' and '}<code>{s.id}</code></>)}) add a logical-support
+          {withLogic.length === 1 ? 'The text ranker' : 'The text rankers'} with OWL 2 RL support ({withLogic.map((s, i) => <>{i > 0 && ' and '}<code>{s.id}</code></>)}) {withLogic.length === 1 ? 'adds' : 'add'} a logical-support
           term to the text ranker's score with a weight α chosen on the validation split. On this release the selected weight was
-          α = 0, so they rank exactly as the text ranker without that term{plainRanker && <>, and their rows are identical to the row of <code>text_ranker_minilm</code></>}.
+          α = 0, so {withLogic.length === 1 ? 'it ranks' : 'they rank'} exactly as the text ranker without that term{plainRanker && <>, and {withLogic.length === 1 ? 'its row is' : 'their rows are'} identical to the row of <code>text_ranker_minilm</code></>}.
         </p>
       )}
       {equivalentFirst.length > 0 && (

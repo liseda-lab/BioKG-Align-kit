@@ -3,6 +3,11 @@
  * settled. Nothing else in site/ hard-codes a domain, a link, a version or a
  * submission limit.
  *
+ * A change here reaches the live site only through a rebuild. While GitHub
+ * Pages serves the docs/ folder, run `npm run build:docs` in site/ and commit
+ * docs/ together with this file; pushing this file alone changes nothing.
+ * See README.md, "Deploying".
+ *
  * ── Deployment ──────────────────────────────────────────────────────────────
  * Custom domain at the root (current):
  *   SITE_ORIGIN = 'https://biokg-align.lasige.di.ciencias.ulisboa.pt'
