@@ -59,10 +59,10 @@ export const site = {
   // The keys are the system ids of src/data/baselines.json; a system that is
   // missing here is shown, and an id that does not exist stops the build.
   baselines: {
-    cross_encoder_minilm: false,
-    text_ranker_minilm: false,
+    cross_encoder_minilm: true,
+    text_ranker_minilm: true,
     text_ranker_minilm_reach: false,
-    text_ranker_minilm_closure: false,
+    text_ranker_minilm_closure: true,
     word_embedding_based: true,
     hybrid_lexical: false,
     logmap: true,
