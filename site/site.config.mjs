@@ -44,7 +44,7 @@ export const site = {
     kitRepo: 'https://github.com/liseda-lab/BioKG-Align-kit',
     dataset: `https://huggingface.co/datasets/${datasetId}/tree/${datasetRevision}`,
     datasetDoi: null, // e.g. 'https://doi.org/10.5281/zenodo.…'
-    leaderboard: null, // the CodaBench benchmark (test split, capped)
+    leaderboard: "https://www.codabench.org/competitions/18956/", // the CodaBench benchmark (test split, capped)
     practice: null, // optional CodaBench practice board (validation split)
     contactEmail: 'biokg-align-org@lasige.di.fc.ul.pt', // a plain address, without 'mailto:'
     paper: null, // the paper describing the resource
