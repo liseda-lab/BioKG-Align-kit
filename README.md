@@ -20,7 +20,18 @@ Website: <https://biokg-align.lasige.di.ciencias.ulisboa.pt>
 - a `build-graded-relevance` helper for the Hierarchy-Aware gain table
 - specifications under [documentation/](documentation/README.md)
 
-The [Data page](https://biokg-align.lasige.di.ciencias.ulisboa.pt/data/#get) explains how to request access to the dataset. This scorer requires revision `data-7d48cf20cbd0d62c` of BioKG-Align v0.4.0. The original `v0.4.0` tag uses different labels. Its training and validation files include all eligible direct reference mappings. The three fixtures in `examples/` let you try the commands without downloading the dataset.
+## Dataset access
+
+The kit and its examples are public. The dataset contains SNOMED CT content, so access requires a SNOMED CT licence. Follow the [access instructions](https://biokg-align.lasige.di.ciencias.ulisboa.pt/data/#get) to request access to the private Hugging Face repository.
+
+Once authorised, use the Hugging Face CLI to download the [BioKG-Align v0.4.0 revision used for the benchmark](https://huggingface.co/datasets/OAEI-ML/biokg-align/tree/data-7d48cf20cbd0d62c).
+
+```bash
+hf auth login
+hf download OAEI-ML/biokg-align --repo-type dataset --revision data-7d48cf20cbd0d62c --local-dir BioKG-Align-v0.4.0
+```
+
+The release digest in `README.md` should be `7d48cf20cbd0d62c`. This revision includes all eligible direct reference mappings for training and validation. The original `v0.4.0` tag preserves the earlier labels for reproducibility.
 
 ## Install
 

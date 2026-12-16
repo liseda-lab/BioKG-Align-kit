@@ -23,7 +23,7 @@ const files: { path: string; purpose: string }[] = [
     purpose:
       'The OWL 2 RL Datalog bundle: facts.dl (a Soufflé .input driver) with one <relation>.facts TSV per fact relation, owl2rl_core.dl (rule core), rules.dl (closure driver), conflict_rules.dl (conflict driver), the datalog_terms.tsv symbol dictionary and datalog_schema.json.',
   },
-  { path: 'alignments/{train,valid}.tsv', purpose: 'Public supervised labels with their relation types.' },
+  { path: 'alignments/{train,valid}.tsv', purpose: 'Training and validation mappings with their relation types.' },
   { path: 'tasks/*/*.cands.tsv', purpose: 'Candidate files for train, validation and test queries: QueryID, SrcEntity, TgtCandidates; rows shuffled.' },
   { path: 'evaluation/*/{train,valid}.answers.tsv', purpose: 'Target classes, their relations and the candidate set. Subsumption queries can have several reference mappings.' },
   { path: 'evaluation/*/{train,valid}.preferred.tsv', purpose: `One mapping used to construct each candidate set.` },
@@ -37,7 +37,7 @@ const files: { path: string; purpose: string }[] = [
   { path: 'data_card.md, *_manifest.json, reports/', purpose: 'The data card, licence and release manifests, and dataset reports.' },
 ];
 
-const description = `The BioKG-Align data release ${site.release}: the unified graph, the candidate sets, the public and private splits, licences, and how to cite it.`;
+const description = `The BioKG-Align data release ${site.release}: the knowledge graph, candidate sets, reference mappings, access conditions and citation.`;
 const structuredData = [
   {
     '@context': 'https://schema.org',
@@ -46,6 +46,7 @@ const structuredData = [
     description,
     url: new URL(withBase('/data/'), Astro.site).href,
     version: site.release,
+    conditionsOfAccess: site.datasetTerms,
     keywords: [...ONTOLOGIES.map((o) => o.name), 'ontology alignment', 'knowledge graph', 'typed link prediction', 'benchmark'],
     ...(links.datasetDoi ? { identifier: links.datasetDoi } : {}),
     ...(links.dataset ? { distribution: [{ '@type': 'DataDownload', contentUrl: links.dataset }] } : {}),
@@ -62,11 +63,12 @@ const structuredData = [
 <Base title="Data" description={description} structuredData={structuredData}>
   <section class="mx-auto max-w-3xl px-4 py-12 md:py-16">
     <span class="eyebrow">Data · release {site.release}</span>
-    <h1 class="mt-3 text-3xl md:text-4xl">Public graph package, hidden-label evaluation</h1>
+    <h1 class="mt-3 text-3xl md:text-4xl">Biomedical knowledge graph and reference mappings</h1>
     <p class="mt-4 text-lg text-muted">
-      Five ontologies ({ONTOLOGIES.map((o) => o.code).join(', ')}) are projected into one knowledge graph.
-      The public training (60%) and validation (10%) splits carry gold labels; the test split (30%)
-      releases its queries and candidates, with the gold withheld.
+      BioKG-Align combines five ontologies ({ONTOLOGIES.map((o) => o.code).join(', ')}) in one knowledge graph.
+      The dataset includes reference mappings and relevance grades for training (60%) and validation (10%).
+      For the test split (30%), participants receive the queries and candidate classes. The organisers keep
+      the reference mappings and relevance grades private.
     </p>
 
     <dl class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -85,15 +87,18 @@ const structuredData = [
     {links.dataset ? (
       <>
         <p class="mt-3 text-muted">
-          Once you have access, sign in to <a href={links.dataset}>Hugging Face</a> and download the revision
-          used for the {site.edition} benchmark. The repository is private and may appear to be missing until access is granted.
+          Once access is granted, use the Hugging Face CLI to download the
+          <a href={links.dataset}>revision used for the {site.edition} benchmark</a>.
+          The repository is visible only when you sign in with an authorised account.
           {links.datasetDoi && <> The release is also archived at <a href={links.datasetDoi}>{links.datasetDoi}</a>.</>}
         </p>
         <pre class="snippet mt-3" tabindex="0">{`hf auth login
-hf download OAEI-ML/biokg-align --repo-type dataset --revision ${site.datasetRevision} --local-dir BioKG-Align-${site.release}`}</pre>
-        <p class="mt-3 text-sm text-muted">Check the release digest in the downloaded README against
-          <code>{site.datasetRevision.replace('data-', '')}</code>. This revision includes all eligible direct
-          reference mappings in the training and validation sets. Test references remain private.</p>
+hf download ${site.datasetId} --repo-type dataset --revision ${site.datasetRevision} --local-dir BioKG-Align-${site.release}`}</pre>
+        <p class="mt-3 text-sm text-muted">
+          Check that the release digest in <code>README.md</code> is <code>{site.datasetRevision.replace('data-', '')}</code>.
+          This revision includes all eligible direct reference mappings for each training and validation query.
+          The original <code>{site.release}</code> tag preserves the earlier labels for reproducibility.
+        </p>
       </>
     ) : (
       <p class="mt-3 text-muted">
@@ -104,15 +109,14 @@ hf download OAEI-ML/biokg-align --repo-type dataset --revision ${site.datasetRev
       </p>
     )}
     <p class="mt-3 text-sm text-muted">
-      The <a href={links.kitRepo}>starting kit</a> is separate from the data: it holds the scorer, the
-      submission validator, two runnable baselines and small example fixtures in the release layout, so
-      every command can be tried before the data is downloaded.
+      The public <a href={links.kitRepo}>starting kit</a> includes the scorer, a submission validator,
+      two baselines and examples you can run without access to the dataset.
     </p>
 
     <h2 class="mt-12 text-2xl">What is in the package</h2>
-    <div class="table-scroll mt-4" tabindex="0" role="region" aria-label="Files of the public release">
+    <div class="table-scroll mt-4" tabindex="0" role="region" aria-label="Files in the participant dataset">
       <table class="data-table paths">
-        <caption class="sr-only">Public release files and their purpose</caption>
+        <caption class="sr-only">Participant files and their purpose</caption>
         <thead>
           <tr><th scope="col">Path</th><th scope="col">Purpose</th></tr>
         </thead>

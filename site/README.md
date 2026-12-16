@@ -18,12 +18,13 @@ Nothing on the site is a hand-kept second copy of something the kit or a data re
 | Links, versions, edition, submission limit, which baselines are shown | `site.config.mjs` | The single place for facts that change. |
 | Page text, organisers, baseline descriptions | `src/pages/*.astro`, `src/data/content.ts` | Hand-written. |
 
-### Pending facts
+### Dataset and submission links
 
-Keep `links.dataset` in `site.config.mjs` set to `null` until the remote tag matches
-`datasetRevision`. The Data page then lists the required revision and access conditions
-without offering an incompatible download. Once the tag is verified, set the dataset link
-and rebuild. Likewise, add the CodaBench links once the corresponding boards are available.
+The dataset link and CLI command use `datasetId` and `datasetRevision` in `site.config.mjs`.
+The current tag is `data-7d48cf20cbd0d62c`. The original `v0.4.0` tag reproduces the earlier labels.
+For each release, verify the tag and score the validation sample before enabling the download.
+While `links.dataset` is null, the Data page explains the access conditions without offering a download.
+Set the CodaBench links when the corresponding boards are available.
 
 | Key | Used on |
 |---|---|

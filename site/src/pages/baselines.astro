@@ -80,9 +80,9 @@ const chartText = chartRows.map((r) => `${r.label}${r.sub ? ` (${r.sub})` : ''} 
       new system's.
     </p>
     <p class="note mt-6 max-w-3xl">
-      {stochastic.length > 0 && <>Systems with a random component were run {inWords(stochastic[0].runs)} times and are reported as the mean ± sample standard deviation
-      over the runs; deterministic systems ran once. </>}Scores on release {site.release} are <strong class="text-ink">not comparable</strong>
-      with scores on earlier releases, which used a different query set and scoring join.
+      {stochastic.length > 0 && <>For stochastic methods, we report the mean and sample standard deviation over {inWords(stochastic[0].runs)} runs.
+      We ran deterministic methods once. </>}These results use <a href={withBase('/data/#get')}>revision <code>{site.datasetRevision}</code></a>
+      of {site.release}. To compare results, score each ranking with the same reference mappings and relevance grades.
     </p>
 
     <h2 class="mt-12 text-2xl">{METRIC.primary}, macro over the three tasks</h2>

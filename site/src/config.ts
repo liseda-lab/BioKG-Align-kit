@@ -19,6 +19,7 @@ export interface SiteConfig {
     paper: string | null;
   };
   datasetTerms: string | null;
+  datasetId: string;
   datasetRevision: string;
   citation: { text: string; bibtex?: string } | null;
   // system id -> shown on the site (see site.config.mjs); read through src/lib/baselines.ts

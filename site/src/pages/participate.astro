@@ -10,11 +10,11 @@ const rows = release.candidatesPerQuery * RELATIONS.length;
 const steps = [
   {
     title: 'Get the kit and the data',
-    text: 'Clone the starting kit and download the data release. The kit needs only Python 3.10 or later.',
+    text: 'Clone the public kit and request access to the dataset. The kit requires Python 3.10 or later.',
   },
   {
     title: 'Build',
-    text: 'Develop your system on the public training split and tune it on the public validation split.',
+    text: 'Develop your system on the training split and tune it on the validation split.',
   },
   {
     title: 'Validate',
@@ -34,7 +34,7 @@ const steps = [
     <span class="eyebrow">Participate</span>
     <h1 class="mt-3 text-3xl md:text-4xl">From download to leaderboard</h1>
     <p class="mt-4 text-lg text-muted">
-      Get the public data and the starting kit, build a system, validate locally, then submit.
+      Use the public starting kit to develop and evaluate your system locally before submitting test predictions.
       Each team may submit up to {site.submissionCap} times for scoring during the {site.edition} edition.
     </p>
   </section>
@@ -67,7 +67,7 @@ biokg-align-kit --help`}</pre>
       in place of <code>biokg-align-kit</code>.
     </p>
     {links.dataset ? (
-      <p class="mt-3 text-muted">Follow the <a href={withBase('/data/#get')}>data access instructions</a> to request and download release {site.release}. Use revision <code>{site.datasetRevision}</code> with this scorer.</p>
+      <p class="mt-3 text-muted">Follow the <a href={withBase('/data/#get')}>data access instructions</a> to request access to BioKG-Align {site.release}. Once authorised, download <a href={links.dataset}>revision <code>{site.datasetRevision}</code></a> for use with this scorer.</p>
     ) : (
       <p class="mt-3 text-muted">See the <a href={withBase('/data/#get')}>Data page</a> for access requirements and the revision used by the scorer. You can run the example below with the files in the kit.</p>
     )}
@@ -86,7 +86,7 @@ biokg-align-kit score  --predictions /tmp/mini.tsv --data-dir examples/mini --sp
       join the three outputs under a single header, then run <code>verify</code> and <code>score</code> on
       the joined file with the release directory as <code>--data-dir</code>. The kit's
       <a href={site.links.kitRepo + '#quickstart'}>README</a> gives the exact commands.
-      <code>score</code> works on the training and validation splits, whose gold is public. For the test split,
+      <code>score</code> uses the training and validation reference mappings in the dataset. For the test split,
       <code>biokg-align-kit verify --predictions submission.tsv --data-dir "$DATA" --split test</code> checks a
       submission against the released candidate files without scoring it.
       The <a href={docHref('building_with_kit')}>build guide</a> walks through each workflow.
@@ -128,7 +128,7 @@ biokg-align-kit score  --predictions /tmp/mini.tsv --data-dir examples/mini --sp
     )}
     {links.practice && (
       <p class="mt-3 text-muted">
-        A separate practice board at <a href={links.practice}>{links.practice}</a> scores predictions for the public
+        A separate practice board at <a href={links.practice}>{links.practice}</a> scores predictions for the
         validation split. It lets you check the upload end to end without using a test submission.
       </p>
     )}

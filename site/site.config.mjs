@@ -28,6 +28,9 @@ export const CNAME = 'biokg-align.lasige.di.ciencias.ulisboa.pt';
  * detail will be added, and nothing is invented in its place. Fill a value in
  * here and rebuild; no page needs editing.
  */
+const datasetId = 'OAEI-ML/biokg-align';
+const datasetRevision = 'data-7d48cf20cbd0d62c';
+
 export const site = {
   name: 'BioKG-Align',
   tagline: 'Biomedical ontology alignment as typed link prediction',
@@ -39,7 +42,7 @@ export const site = {
 
   links: {
     kitRepo: 'https://github.com/liseda-lab/BioKG-Align-kit',
-    dataset: null, // Set after verifying the remote tag for datasetRevision.
+    dataset: `https://huggingface.co/datasets/${datasetId}/tree/${datasetRevision}`,
     datasetDoi: null, // e.g. 'https://doi.org/10.5281/zenodo.…'
     leaderboard: null, // the CodaBench benchmark (test split, capped)
     practice: null, // optional CodaBench practice board (validation split)
@@ -47,10 +50,10 @@ export const site = {
     paper: null, // the paper describing the resource
   },
 
-  // Access terms of the data release (one or two sentences of plain text),
-  // shown on the Data page once the dataset link is set.
+  // The Data page shows the access terms even when the link is disabled.
   datasetTerms: 'The graph contains SNOMED CT content. Access is restricted to holders of a SNOMED CT licence. Each source retains its own licence.',
-  datasetRevision: 'data-7d48cf20cbd0d62c',
+  datasetId,
+  datasetRevision,
 
   // How to cite the resource: { text: '…', bibtex: '…' } (bibtex optional).
   citation: {
