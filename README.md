@@ -20,7 +20,7 @@ Website: <https://biokg-align.lasige.di.ciencias.ulisboa.pt>
 - a `build-graded-relevance` helper for the Hierarchy-Aware gain table
 - specifications under [documentation/](documentation/README.md)
 
-The [Data page](https://biokg-align.lasige.di.ciencias.ulisboa.pt/data/#get) explains how to request access to the dataset. Use revision `data-7d48cf20cbd0d62c` of BioKG-Align v0.4.0 with this scorer. Its training and validation files include all eligible direct reference mappings. The three fixtures in `examples/` let you try the commands without downloading the dataset.
+The [Data page](https://biokg-align.lasige.di.ciencias.ulisboa.pt/data/#get) explains how to request access to the dataset. This scorer requires revision `data-7d48cf20cbd0d62c` of BioKG-Align v0.4.0. The original `v0.4.0` tag uses different labels. Its training and validation files include all eligible direct reference mappings. The three fixtures in `examples/` let you try the commands without downloading the dataset.
 
 ## Install
 

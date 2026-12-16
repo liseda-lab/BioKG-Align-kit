@@ -39,7 +39,7 @@ export const site = {
 
   links: {
     kitRepo: 'https://github.com/liseda-lab/BioKG-Align-kit',
-    dataset: 'https://huggingface.co/datasets/OAEI-ML/biokg-align',
+    dataset: null, // Set after verifying the remote tag for datasetRevision.
     datasetDoi: null, // e.g. 'https://doi.org/10.5281/zenodo.…'
     leaderboard: null, // the CodaBench benchmark (test split, capped)
     practice: null, // optional CodaBench practice board (validation split)

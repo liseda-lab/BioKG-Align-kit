@@ -77,13 +77,13 @@ const structuredData = [
     </dl>
 
     <h2 id="get" class="mt-12 text-2xl">Get the data</h2>
+    {site.datasetTerms && <p class="mt-3 text-muted">{site.datasetTerms}</p>}
+    {links.contactEmail && <p class="mt-3 text-muted">
+      To request access, email <a href={`mailto:${links.contactEmail}`}>{links.contactEmail}</a> with
+      your Hugging Face username and confirmation that you hold a SNOMED CT licence.
+    </p>}
     {links.dataset ? (
       <>
-        {site.datasetTerms && <p class="mt-3 text-muted">{site.datasetTerms}</p>}
-        {links.contactEmail && <p class="mt-3 text-muted">
-          To request access, email <a href={`mailto:${links.contactEmail}`}>{links.contactEmail}</a> with
-          your Hugging Face username and confirmation that you hold a SNOMED CT licence.
-        </p>}
         <p class="mt-3 text-muted">
           Once you have access, sign in to <a href={links.dataset}>Hugging Face</a> and download the revision
           used for the {site.edition} benchmark. The repository is private and may appear to be missing until access is granted.
@@ -96,7 +96,12 @@ hf download OAEI-ML/biokg-align --repo-type dataset --revision ${site.datasetRev
           reference mappings in the training and validation sets. Test references remain private.</p>
       </>
     ) : (
-      <p class="mt-3"><Pending what="The download link for the data release" /></p>
+      <p class="mt-3 text-muted">
+        The results on this site use revision <code>{site.datasetRevision}</code> of {site.release}.
+        Its training and validation files include all direct reference mappings among the candidates.
+        The original {site.release} tag uses different labels. Please wait for the matching download
+        before comparing scores. Test reference mappings remain private.
+      </p>
     )}
     <p class="mt-3 text-sm text-muted">
       The <a href={links.kitRepo}>starting kit</a> is separate from the data: it holds the scorer, the

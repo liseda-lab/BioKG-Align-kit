@@ -20,11 +20,10 @@ Nothing on the site is a hand-kept second copy of something the kit or a data re
 
 ### Pending facts
 
-`site.config.mjs` holds `null` for every fact that is not settled yet: the dataset link and DOI, the
-access terms of the data release, the CodaBench links, the contact address, the paper and the
-citation. While a value is `null`, the page that needs it says that the detail "will be added here"
-and nothing is invented in its place. To settle one, fill the value in and rebuild; no page needs
-editing.
+Keep `links.dataset` in `site.config.mjs` set to `null` until the remote tag matches
+`datasetRevision`. The Data page then lists the required revision and access conditions
+without offering an incompatible download. Once the tag is verified, set the dataset link
+and rebuild. Likewise, add the CodaBench links once the corresponding boards are available.
 
 | Key | Used on |
 |---|---|

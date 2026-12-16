@@ -19,7 +19,7 @@ const { links } = site;
         {links.dataset ? (
           <p class="mt-2 text-sm text-muted">The <a href={withBase('/data/#get')}>Data page</a> explains how to request access and download release {site.release}. The graph includes SNOMED CT content, so access requires a SNOMED CT licence.</p>
         ) : (
-          <p class="mt-2 text-sm text-muted">The download link will be added to the <a href={withBase('/data/#get')}>Data</a> page, which already describes what release {site.release} contains. The <a href={links.kitRepo}>starting kit</a> ships small example fixtures in the same layout, so its commands can be tried without the data.</p>
+          <p class="mt-2 text-sm text-muted">The <a href={withBase('/data/#get')}>Data page</a> explains how to request access to the matching revision of {site.release}. The <a href={links.kitRepo}>starting kit</a> includes examples you can run while you wait for the download.</p>
         )}
       </details>
       <details class="card faq">
@@ -36,7 +36,7 @@ const { links } = site;
       </details>
       <details class="card faq">
         <summary>When can I submit?</summary>
-        <p class="mt-2 text-sm text-muted">At any time once the leaderboard is open: there is no submission window within an edition. The {site.edition} edition runs on data release {site.release}; the Participate page links to the leaderboard.</p>
+        <p class="mt-2 text-sm text-muted">Teams may submit at any time during the {site.edition} edition, which uses release {site.release}. See the <a href={withBase('/participate/')}>submission instructions</a> for access to the leaderboard.</p>
       </details>
       <details class="card faq">
         <summary>How is the hidden ground truth protected?</summary>
