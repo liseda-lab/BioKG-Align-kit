@@ -61,20 +61,21 @@ Before scoring a task, `score_task` loads `evaluation/<task>/<split>.answers.tsv
 siblings `<split>.preferred.tsv` and `<split>.graded.tsv`, and `evaluation/query_metadata.tsv`,
 and runs the shared validator `biokg_align_kit.evaluation.validate_evaluation_set` — the same
 function the organiser's release validation runs. It raises, naming the IDs, if any answers ID
-lacks exactly one preferred pair that is in its gold set and its pool; if a graded row names an
+lacks a unique construction seed that is in its gold set and its pool; if a graded row names an
 off-pool target, an unknown relation, a gain outside (0, 1] or a duplicate pair; if the
-preferred pair's gain is not 1.0; or if a query lacks its metadata row or the metadata
-`QueryMode` contradicts the preferred relation.
+seed has a gain other than 1.0 or the full-gain subsumption mappings differ from the accepted set; or if a query lacks its metadata row or the metadata
+`QueryMode` contradicts the seed relation.
 
 ## How one query is scored
 
 1. Its 150 rows are ranked by descending `Score`, ties broken by `TgtEntity` and then the
    relation order `equivalent` ≺ `source_subsumed_by_target` ≺ `source_subsumes_target`.
-2. The rank of the query's single preferred `(target, relation)` pair gives the reciprocal
-   rank (primary metric: macro Preferred Typed MRR) and Hits@K.
+2. The rank of the highest-ranked reference mapping determines the reciprocal rank and Hits@K.
+   Both class and relation must match the same reference mapping. The reference set contains
+   the retained equivalence or all eligible direct subsumptions in the candidate set.
 3. The graded gains (see [graded_relevance.md](graded_relevance.md)) give Hierarchy-Aware Typed
    nDCG@10 (secondary metric).
-4. If the top-ranked row's target is the preferred target, the query also contributes to the
+4. If the top-ranked row's target is an accepted target, the query also contributes to the
    gated relation-typing diagnostic with the top row's relation.
 
 The per-task rates are arithmetic means over the task's queries, except the two relation

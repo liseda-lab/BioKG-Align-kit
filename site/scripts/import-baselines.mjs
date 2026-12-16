@@ -50,6 +50,9 @@ const METRICS = [
 const macro = readJson('baseline_results_macro.json');
 const perTask = readJson('baseline_results.json');
 const manifest = readJson('release_manifest.json');
+if (manifest.construction?.evaluation_rule !== 'direct-mappings-v1') {
+  throw new Error('Use the release with full direct reference mappings to import benchmark results.');
+}
 const tasks = manifest.tasks;
 
 const cell = (rep, flat, key) => {

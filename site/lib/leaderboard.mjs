@@ -13,7 +13,7 @@ export const SNAPSHOT_REL = 'results/live/codabench.json';
 // Display names of the score keys the benchmark's scoring program writes.
 // A key that is not listed here is shown under its own name.
 export const COLUMN_LABELS = {
-  preferred_typed_mrr: 'Pref. Typed MRR',
+  preferred_typed_mrr: 'Typed MRR',
   hierarchy_aware_typed_ndcg_at_10: 'H-nDCG@10',
   preferred_typed_hits_at_1: 'Hits@1',
   preferred_typed_hits_at_5: 'Hits@5',

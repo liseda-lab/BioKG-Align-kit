@@ -1,11 +1,4 @@
-"""
-Preferred-pair construction rule of the BioKG-Align contract.
-
-Every query carries exactly one preferred (target, relation) gold pair; the
-primary metric (Macro Preferred Typed MRR) ranks that pair. The organiser
-pipeline builds the released ``preferred.tsv`` files with this function, so the
-rule a participant reads here is the rule the release was built with.
-"""
+"""One construction seed per query. Evaluation accepts all direct answers."""
 
 from __future__ import annotations
 
@@ -56,3 +49,15 @@ def query_mode(preferred_relation: str) -> str:
     if preferred_relation not in PREFERRED_RELATION_PRECEDENCE:
         raise ValueError(f"Unknown preferred relation: {preferred_relation!r}")
     return "equivalence" if preferred_relation == "equivalent" else "subsumption"
+
+
+def reference_pairs(seed: tuple[str, str], answers: set[tuple[str, str]]) -> set[tuple[str, str]]:
+    """Equivalence is exact only at the retained target. Subsumption answers
+    enumerate all eligible direct neighbours already in this candidate set.
+    Auxiliary subsumptions on an equivalence query are partial credit only.
+    """
+    if seed not in answers:
+        raise ValueError("The construction seed must occur in answers")
+    if seed[1] == "equivalent":
+        return {seed}
+    return set(answers)

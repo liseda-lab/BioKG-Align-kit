@@ -10,8 +10,8 @@ Subcommands:
   platform's strict rules before upload.
 * ``run-baseline`` — run a reference baseline (``random`` or ``hybrid_lexical``).
 * ``summarize-data`` — print a JSON summary of a data directory.
-* ``build-graded-relevance`` — build a graded-relevance TSV from a preferred-pair
-  file, a candidates file and a hierarchy source.
+* ``build-graded-relevance`` — build a graded-relevance TSV from the construction seeds,
+  answers, candidate pools and a hierarchy source.
 """
 
 from __future__ import annotations
@@ -126,12 +126,13 @@ def _build_parser() -> argparse.ArgumentParser:
     # ----- build-graded-relevance --------------------------------------
     graded_parser = subparsers.add_parser(
         "build-graded-relevance",
-        help="Build a graded-relevance TSV for Hierarchy-Aware Typed nDCG@10 from preferred pairs + candidates + hierarchy.",
+        help="Build a graded-relevance TSV for Hierarchy-Aware Typed nDCG@10 from seeds + answers + candidates + hierarchy.",
     )
+    graded_parser.add_argument("--answers", help="Paired answers table. Defaults to the sibling <split>.answers.tsv.")
     graded_parser.add_argument("--preferred", required=True, help="Path to <split>.preferred.tsv (QueryID, SrcEntity, TgtEntity, Relation).")
     graded_parser.add_argument("--candidates", required=True, help="Path to the cands or answers TSV providing each query's pool.")
     hierarchy_source = graded_parser.add_mutually_exclusive_group(required=True)
-    hierarchy_source.add_argument("--triples", default=None, help="graph/triples.csv (its 'subclass_of' rows are used).")
+    hierarchy_source.add_argument("--triples", default=None, help="graph/triples.csv (use normalized subclass edges).")
     hierarchy_source.add_argument("--hierarchy", default=None, help="Hierarchy TSV with child_id, parent_id.")
     graded_parser.add_argument("--output", required=True, help="Output path for the graded-relevance TSV.")
     graded_parser.add_argument("--max-distance", type=int, default=3, help="Maximum hierarchy distance for partial credit (default: 3).")
@@ -139,7 +140,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--equivalence-partial-gain",
         type=float,
         default=0.6,
-        help="Gain of the same-entity subsumption directions for an equivalence-preferred query, scaled by 1/(d+1) along the hierarchy (default: 0.6; must be in (0, 1]).",
+        help="Gain of the same-entity subsumption directions for an equivalence query, scaled by 1/(d+1) along the hierarchy (default: 0.6; must be in (0, 1]).",
     )
     return parser
 
@@ -181,6 +182,11 @@ def _gold_files(tasks: list[str], split: str) -> list[str]:
 
 def _check_listed(data_dir: Path, manifest: dict, relatives: list[str]) -> None:
     """Compare files of a release with the checksums its manifest lists for them."""
+    construction = manifest.get("construction", {})
+    if construction and construction.get("evaluation_rule") != "direct-mappings-v1" and any(
+        path.endswith(".answers.tsv") for path in relatives
+    ):
+        raise ValueError("These labels predate direct-mapping evaluation. See the Data page for the matching v0.4.0 revision.")
     checksums = manifest.get("public_checksums") or {}
     for relative in relatives:
         expected = checksums.get(relative)
@@ -305,11 +311,13 @@ def _dispatch(args: argparse.Namespace) -> None:
 
 
 def _run_build_graded_relevance(args: argparse.Namespace) -> None:
-    """Build per-query graded relevance from preferred pairs + candidates +
+    """Build per-query graded relevance from seeds + answers + candidates +
     hierarchy, and write the TSV."""
-    from .hierarchy import HierarchyIndex, compute_graded_relevance, load_hierarchy_from_triples, write_graded_relevance
+    from .hierarchy import HierarchyIndex, load_hierarchy_from_triples, write_graded_relevance
     from .io import parse_list, read_tsv
-    from .scoring import load_preferred_pairs
+    from .scoring import load_preferred_pairs, load_answers
+    from .preferred import reference_pairs
+    from .hierarchy import reference_gains
 
     if not 0.0 < args.equivalence_partial_gain <= 1.0:
         raise ValueError(f"--equivalence-partial-gain must be in (0, 1], got {args.equivalence_partial_gain}")
@@ -318,6 +326,17 @@ def _run_build_graded_relevance(args: argparse.Namespace) -> None:
     hierarchy = load_hierarchy_from_triples(args.triples) if args.triples is not None else HierarchyIndex(read_tsv(args.hierarchy))
 
     preferred = load_preferred_pairs(args.preferred)
+    seed_path = Path(args.preferred)
+    stem = seed_path.name.removesuffix(".tsv").removesuffix(".preferred")
+    answer_path = Path(args.answers) if args.answers else seed_path.with_name(stem + ".answers.tsv")
+    if args.answers or (answer_path != Path(args.preferred) and answer_path.is_file()):
+        answers = load_answers(answer_path)
+        if set(answers) != set(preferred):
+            raise ValueError("Answers and seeds must cover the same queries")
+    elif any(h != "equivalent" for t,h in preferred.values()):
+        raise ValueError("Subsumption grading requires --answers or a sibling .answers.tsv")
+    else:
+        answers = {q:{p} for q,p in preferred.items()}
     pools: dict[str, set[str]] = {}
     sources: dict[str, str] = {}
     for row in read_tsv(args.candidates):
@@ -330,9 +349,8 @@ def _run_build_graded_relevance(args: argparse.Namespace) -> None:
         if query_id not in pools:
             skipped_no_candidates += 1
             continue
-        gains = compute_graded_relevance(
-            preferred_target=target,
-            preferred_relation=relation,
+        gains = reference_gains(
+            reference_pairs((target,relation), answers[query_id]),
             candidate_set=pools[query_id],
             hierarchy=hierarchy,
             max_distance=args.max_distance,

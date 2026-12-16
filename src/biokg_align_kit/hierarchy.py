@@ -141,7 +141,8 @@ def load_hierarchy_from_triples(
 
     The triples file is expected to be a CSV with at least the columns
     head_id, relation and tail_id. Rows whose relation
-    matches subclass_relation are interpreted as (child, parent)
+    matches subclass_relation and whose provenance, if present, includes
+    normalized_hierarchy are interpreted as (child, parent)
     edges where head_id = child and tail_id = parent (the
     convention used by the organiser-side write_graph writer).
 
@@ -153,6 +154,10 @@ def load_hierarchy_from_triples(
     with Path(triples_path).open("r", encoding="utf-8", newline="") as handle:
         for row in csv.DictReader(handle):
             if row.get("relation") != subclass_relation:
+                continue
+            # Projection of restrictions also creates subclass_of triples.
+            # Only the normalized hierarchy was used to sample direct answers.
+            if "projection_method" in row and "normalized_hierarchy" not in (row["projection_method"] or "").split("|"):
                 continue
             edges.append({
                 "child_id": row["head_id"],
@@ -247,6 +252,24 @@ def compute_graded_relevance(
     return gains
 
 
+def reference_gains(
+    pairs: set[tuple[str, str]], candidate_set: set[str], hierarchy: HierarchyIndex,
+    max_distance: int = 3, equivalence_partial_gain: float = DEFAULT_EQUIVALENCE_PARTIAL_GAIN,
+) -> dict[tuple[str, str], float]:
+    """Maximum gain over accepted references, counting each prediction once."""
+    if not pairs or not all(t in candidate_set for t, _ in pairs):
+        raise ValueError("Expected a nonempty set of in-pool reference mappings")
+    if len(pairs) > 1 and any(h == "equivalent" for t,h in pairs):
+        raise ValueError("An equivalence query has one reference mapping")
+    gains = {}
+    for t, h in sorted(pairs):
+        for key, value in compute_graded_relevance(
+            t, h, candidate_set, hierarchy, max_distance, equivalence_partial_gain
+        ).items():
+            gains[key] = max(value, gains.get(key, 0.0))
+    return gains
+
+
 def hierarchy_aware_ndcg(
     ranked_predictions: list[dict[str, str]],
     graded_relevance: dict[tuple[str, str], float],
@@ -269,7 +292,7 @@ def hierarchy_aware_ndcg(
     graded_relevance : dict[(target, relation), gain]
         Per-query graded relevance lookup (typically the output of
         :func:`compute_graded_relevance` or
-        :func:`compute_graded_relevance` for this query).
+        :func:`reference_gains` for this query).
     k : int, default 10
         Cutoff for DCG@K and IDCG@K.
 

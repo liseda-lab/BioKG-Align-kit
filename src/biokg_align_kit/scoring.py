@@ -42,7 +42,7 @@ Metric families (key names shared with the organiser)
 * ``preferred_typed_mrr`` (primary), ``preferred_typed_hits_at_{1,5,10}``,
   ``median_preferred_typed_rank``, ``preferred_typed_queries``;
 * ``preferred_entity_relation_{accuracy,macro_f1,queries}`` — relation typing on
-  the queries whose top-ranked entity is the preferred target (gated);
+  the queries whose top-ranked entity is an accepted target (gated);
 * ``hierarchy_aware_typed_ndcg_at_10`` (secondary) and its ``_queries`` count;
 * ``diagnostic_*`` set-based metrics (not the leaderboard score); ``queries``.
 
@@ -51,6 +51,8 @@ relation order ``equivalent < source_subsumed_by_target < source_subsumes_target
 """
 
 from __future__ import annotations
+
+from .preferred import reference_pairs
 
 import csv
 import math
@@ -247,13 +249,15 @@ def load_answers(path: str | Path) -> dict[str, set[tuple[str, str]]]:
             log.add("malformed_gold", f"{path}:{line}: {query_id!r} has {len(targets)} targets and {len(relations)} relations")
             continue
         answers[query_id] = set(zip(targets, relations))
+        if len(answers[query_id]) != len(targets):
+            log.add("duplicate_answer", f"{path}:{line}: repeated typed answer in {query_id}")
     if log:
         raise EvaluationSetError(log.messages())
     return answers
 
 
 def load_preferred_pairs(path: str | Path) -> dict[str, tuple[str, str]]:
-    """QueryID -> the single preferred (TgtEntity, Relation). Raises on a
+    """QueryID -> one construction seed (TgtEntity, Relation). Raises on a
     missing file, a duplicate QueryID or a malformed row."""
     path = Path(path)
     header, rows = _read_header_and_rows(path)
@@ -271,7 +275,7 @@ def load_preferred_pairs(path: str | Path) -> dict[str, tuple[str, str]]:
             log.add(
                 "duplicate_preferred",
                 f"{path}:{line}: second preferred pair for {query_id!r}; the release "
-                "contract requires exactly one preferred typed answer per query",
+                "contract requires exactly one construction seed per query",
             )
             continue
         preferred[query_id] = (target, relation)
@@ -617,9 +621,9 @@ def score_prediction_rows(
         for pair in gold - predicted_positive:
             fn[pair[1]] += 1
 
-        preferred = preferred_pairs[query_id]
+        accepted = reference_pairs(preferred_pairs[query_id], gold)
         rank = next(
-            (position for position, row in enumerate(ranked, start=1) if (row["TgtEntity"], row["Relation"]) == preferred),
+            (position for position, row in enumerate(ranked, start=1) if (row["TgtEntity"], row["Relation"]) in accepted),
             None,
         )
         if rank is None:
@@ -635,19 +639,20 @@ def score_prediction_rows(
             pref_hits10.append(1.0 if rank <= 10 else 0.0)
             pref_ranks.append(float(rank))
 
-        # Relation typing on the preferred entity, gated: a query counts only when
-        # its top-ranked entity (per-entity max score, entity-id tie-break) IS the
-        # preferred target. The top row of the ranking is exactly that entity's
-        # best relation, so its relation is the system's relation prediction.
-        if ranked and ranked[0]["TgtEntity"] == preferred[0]:
-            gated_count += 1
-            predicted_relation = ranked[0]["Relation"]
-            if predicted_relation == preferred[1]:
-                gated_correct += 1
-                gated_tp[preferred[1]] += 1
-            else:
-                gated_fp[predicted_relation] += 1
-                gated_fn[preferred[1]] += 1
+        # Evaluate the relation against the target the system actually placed first.
+        if ranked:
+            target = ranked[0]["TgtEntity"]
+            allowed = {r for t, r in accepted if t == target}
+            if allowed:
+                gated_count += 1
+                predicted_relation = ranked[0]["Relation"]
+                if predicted_relation in allowed:
+                    gated_correct += 1
+                    gated_tp[predicted_relation] += 1
+                else:
+                    gated_fp[predicted_relation] += 1
+                    for relation in allowed:
+                        gated_fn[relation] += 1 / len(allowed)
 
         query_gains = graded_relevance.get(query_id)
         if query_gains:

@@ -12,7 +12,7 @@ document is self-contained; cross-references are explicit. The machine-readable 
 | [building_with_kit.md](building_with_kit.md) | End-to-end workflows for the typical participant journey, and the baseline results. |
 | [submission_format.md](submission_format.md) | The five-column, ID-joined submission TSV: columns, types, header, packaging. |
 | [submission_scoring.md](submission_scoring.md) | The join by `QueryID`, the eight rules (strict on the leaderboard, lenient for local train/valid scoring), worked example. |
-| [metric_families.md](metric_families.md) | Preferred-pair, Hierarchy-Aware Typed nDCG@10, diagnostic families; key names; macro and repeat-run conventions. |
+| [metric_families.md](metric_families.md) | Reference mappings, Hierarchy-Aware Typed nDCG@10, diagnostic families; key names; macro and repeat-run conventions. |
 | [graded_relevance.md](graded_relevance.md) | Gain ladder (with the equivalence partial gain parameter) and the construction of `graded.tsv`. |
 | [pool_model.md](pool_model.md) | Queries per source, why their pools differ, opaque IDs and shuffled rows, `QueryID` keying. |
 | [data_card.md](data_card.md) | Release file inventory, column schemas, source versions, licences and limitations. |

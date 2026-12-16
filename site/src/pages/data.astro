@@ -25,11 +25,11 @@ const files: { path: string; purpose: string }[] = [
   },
   { path: 'alignments/{train,valid}.tsv', purpose: 'Public supervised labels with their relation types.' },
   { path: 'tasks/*/*.cands.tsv', purpose: 'Candidate files for train, validation and test queries: QueryID, SrcEntity, TgtCandidates; rows shuffled.' },
-  { path: 'evaluation/*/{train,valid}.answers.tsv', purpose: 'Train and validation gold per QueryID (target, relation, pool).' },
-  { path: 'evaluation/*/{train,valid}.preferred.tsv', purpose: `One preferred (target, relation) gold per query; drives ${METRIC.primary}.` },
+  { path: 'evaluation/*/{train,valid}.answers.tsv', purpose: 'Target classes, their relations and the candidate set. Subsumption queries can have several reference mappings.' },
+  { path: 'evaluation/*/{train,valid}.preferred.tsv', purpose: `One mapping used to construct each candidate set.` },
   {
     path: 'evaluation/*/{train,valid}.graded.tsv',
-    purpose: `Graded relevance over (candidate, relation) pairs, from the preferred pairs and the target-ontology hierarchy; drives ${METRIC.secondary}.`,
+    purpose: `Graded relevance over (candidate, relation) pairs, computed from all reference mappings and the target hierarchy for ${METRIC.secondary}.`,
   },
   { path: 'evaluation/query_metadata.tsv', purpose: 'Task, split, source and query mode (equivalence or subsumption) of every train and validation query; test modes stay private.' },
   { path: 'evaluation/{sample_submission.tsv, submission_schema.json, scorer}', purpose: "A sample five-column submission, the submission schema, and a wrapper that calls the starting kit's scorer." },
@@ -79,10 +79,21 @@ const structuredData = [
     <h2 id="get" class="mt-12 text-2xl">Get the data</h2>
     {links.dataset ? (
       <>
-        <p class="mt-3 text-muted">
-          Release {site.release} is available from <a href={links.dataset}>{links.dataset}</a>{links.datasetDoi && <> and is archived at <a href={links.datasetDoi}>{links.datasetDoi}</a></>}.
-        </p>
         {site.datasetTerms && <p class="mt-3 text-muted">{site.datasetTerms}</p>}
+        {links.contactEmail && <p class="mt-3 text-muted">
+          To request access, email <a href={`mailto:${links.contactEmail}`}>{links.contactEmail}</a> with
+          your Hugging Face username and confirmation that you hold a SNOMED CT licence.
+        </p>}
+        <p class="mt-3 text-muted">
+          Once you have access, sign in to <a href={links.dataset}>Hugging Face</a> and download the revision
+          used for the {site.edition} benchmark. The repository is private and may appear to be missing until access is granted.
+          {links.datasetDoi && <> The release is also archived at <a href={links.datasetDoi}>{links.datasetDoi}</a>.</>}
+        </p>
+        <pre class="snippet mt-3" tabindex="0">{`hf auth login
+hf download OAEI-ML/biokg-align --repo-type dataset --revision ${site.datasetRevision} --local-dir BioKG-Align-${site.release}`}</pre>
+        <p class="mt-3 text-sm text-muted">Check the release digest in the downloaded README against
+          <code>{site.datasetRevision.replace('data-', '')}</code>. This revision includes all eligible direct
+          reference mappings in the training and validation sets. Test references remain private.</p>
       </>
     ) : (
       <p class="mt-3"><Pending what="The download link for the data release" /></p>

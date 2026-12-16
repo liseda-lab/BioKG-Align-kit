@@ -87,7 +87,7 @@ const structuredData = [
           </div>
           <div>
             <dt class="font-semibold text-ink">Metrics</dt>
-            <dd class="text-sm text-muted">Primary: {METRIC.primary}, macro-averaged over the task pairs. Secondary: {METRIC.secondary}.</dd>
+            <dd class="text-sm text-muted">{METRIC.primary} uses the rank of the highest-ranked reference mapping for each query. {METRIC.secondary} also rewards related mappings. Both scores are averaged equally over ontology pairs.</dd>
           </div>
           <div>
             <dt class="font-semibold text-ink">Candidate sets</dt>
@@ -115,7 +115,7 @@ const structuredData = [
           </div>
           <div class="rounded-lg border border-line bg-surface p-3">
             <dt class="font-mono text-[0.66rem] uppercase tracking-wider text-muted">Primary metric</dt>
-            <dd class="mt-1 text-sm text-ink">Counts a pair only when target and relation both match the hidden reference.</dd>
+            <dd class="mt-1 text-sm text-ink">Both the target class and the relation must match a reference mapping.</dd>
           </div>
         </dl>
       </div>

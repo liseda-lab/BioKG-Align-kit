@@ -18,91 +18,91 @@
    "runs": 3,
    "macro": {
     "preferred_typed_mrr": {
-     "mean": 0.771084,
-     "sd": 0.003569
+     "mean": 0.791018,
+     "sd": 0.003325
     },
     "hierarchy_aware_typed_ndcg_at_10": {
-     "mean": 0.719497,
-     "sd": 0.005177
+     "mean": 0.733908,
+     "sd": 0.005051
     },
     "preferred_typed_hits_at_1": {
-     "mean": 0.700422,
-     "sd": 0.004125
+     "mean": 0.722572,
+     "sd": 0.003865
     },
     "preferred_typed_hits_at_5": {
-     "mean": 0.855086,
-     "sd": 0.00419
+     "mean": 0.873509,
+     "sd": 0.003926
     },
     "preferred_typed_hits_at_10": {
-     "mean": 0.906055,
-     "sd": 0.00321
+     "mean": 0.919024,
+     "sd": 0.003239
     }
    },
    "tasks": {
     "NCIT-DOID": {
      "preferred_typed_mrr": {
-      "mean": 0.733336,
-      "sd": 0.005511
+      "mean": 0.758095,
+      "sd": 0.005712
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.68026,
-      "sd": 0.008404
+      "mean": 0.696892,
+      "sd": 0.008488
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.652567,
-      "sd": 0.007247
+      "mean": 0.680315,
+      "sd": 0.00775
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.832339,
-      "sd": 0.004061
+      "mean": 0.854483,
+      "sd": 0.003314
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.89145,
+      "mean": 0.906273,
       "sd": 0.00339
      }
     },
     "SNOMED-FMA": {
      "preferred_typed_mrr": {
-      "mean": 0.806304,
-      "sd": 0.004314
+      "mean": 0.819962,
+      "sd": 0.003847
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.756638,
-      "sd": 0.002853
+      "mean": 0.766976,
+      "sd": 0.002833
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.74523,
-      "sd": 0.007249
+      "mean": 0.761672,
+      "sd": 0.006503
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.876992,
-      "sd": 0.00486
+      "mean": 0.887935,
+      "sd": 0.005176
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.920819,
-      "sd": 0.003784
+      "mean": 0.92862,
+      "sd": 0.004134
      }
     },
     "SNOMED-NCIT": {
      "preferred_typed_mrr": {
-      "mean": 0.773612,
-      "sd": 0.002603
+      "mean": 0.794997,
+      "sd": 0.002068
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.721593,
-      "sd": 0.005487
+      "mean": 0.737857,
+      "sd": 0.005265
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.703469,
-      "sd": 0.002565
+      "mean": 0.725731,
+      "sd": 0.001842
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.855927,
-      "sd": 0.003865
+      "mean": 0.878108,
+      "sd": 0.003636
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.905895,
-      "sd": 0.003044
+      "mean": 0.92218,
+      "sd": 0.002869
      }
     }
    }
@@ -112,91 +112,91 @@
    "runs": 3,
    "macro": {
     "preferred_typed_mrr": {
-     "mean": 0.660869,
-     "sd": 0.002324
+     "mean": 0.675286,
+     "sd": 0.001896
     },
     "hierarchy_aware_typed_ndcg_at_10": {
-     "mean": 0.585449,
-     "sd": 0.001526
+     "mean": 0.594616,
+     "sd": 0.00183
     },
     "preferred_typed_hits_at_1": {
-     "mean": 0.567288,
-     "sd": 0.002898
+     "mean": 0.578981,
+     "sd": 0.001983
     },
     "preferred_typed_hits_at_5": {
-     "mean": 0.769335,
-     "sd": 0.002427
+     "mean": 0.790045,
+     "sd": 0.002942
     },
     "preferred_typed_hits_at_10": {
-     "mean": 0.838152,
-     "sd": 0.00105
+     "mean": 0.857348,
+     "sd": 0.001672
     }
    },
    "tasks": {
     "NCIT-DOID": {
      "preferred_typed_mrr": {
-      "mean": 0.586226,
-      "sd": 0.004395
+      "mean": 0.604779,
+      "sd": 0.003825
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.533775,
-      "sd": 0.004241
+      "mean": 0.54608,
+      "sd": 0.004073
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.477314,
-      "sd": 0.005506
+      "mean": 0.491866,
+      "sd": 0.004529
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.710774,
-      "sd": 0.00583
+      "mean": 0.738521,
+      "sd": 0.00643
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.800434,
-      "sd": 0.002983
+      "mean": 0.824928,
+      "sd": 0.003809
      }
     },
     "SNOMED-FMA": {
      "preferred_typed_mrr": {
-      "mean": 0.713809,
-      "sd": 0.001877
+      "mean": 0.723686,
+      "sd": 0.001689
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.63148,
-      "sd": 0.004133
+      "mean": 0.637225,
+      "sd": 0.004087
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.627722,
-      "sd": 0.002132
+      "mean": 0.6367,
+      "sd": 0.001438
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.816218,
-      "sd": 0.002292
+      "mean": 0.828676,
+      "sd": 0.003257
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.873008,
-      "sd": 0.000957
+      "mean": 0.883726,
+      "sd": 0.001854
      }
     },
     "SNOMED-NCIT": {
      "preferred_typed_mrr": {
-      "mean": 0.682572,
-      "sd": 0.001711
+      "mean": 0.697394,
+      "sd": 0.001328
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.591092,
-      "sd": 0.000932
+      "mean": 0.600543,
+      "sd": 0.001179
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.596827,
-      "sd": 0.002556
+      "mean": 0.608378,
+      "sd": 0.002004
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.781014,
-      "sd": 0.001044
+      "mean": 0.802937,
+      "sd": 0.001091
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.841015,
-      "sd": 0.001467
+      "mean": 0.86339,
+      "sd": 0.000633
      }
     }
    }
@@ -206,91 +206,91 @@
    "runs": 3,
    "macro": {
     "preferred_typed_mrr": {
-     "mean": 0.660869,
-     "sd": 0.002324
+     "mean": 0.675286,
+     "sd": 0.001896
     },
     "hierarchy_aware_typed_ndcg_at_10": {
-     "mean": 0.585449,
-     "sd": 0.001526
+     "mean": 0.594616,
+     "sd": 0.00183
     },
     "preferred_typed_hits_at_1": {
-     "mean": 0.567288,
-     "sd": 0.002898
+     "mean": 0.578981,
+     "sd": 0.001983
     },
     "preferred_typed_hits_at_5": {
-     "mean": 0.769335,
-     "sd": 0.002427
+     "mean": 0.790045,
+     "sd": 0.002942
     },
     "preferred_typed_hits_at_10": {
-     "mean": 0.838152,
-     "sd": 0.00105
+     "mean": 0.857348,
+     "sd": 0.001672
     }
    },
    "tasks": {
     "NCIT-DOID": {
      "preferred_typed_mrr": {
-      "mean": 0.586226,
-      "sd": 0.004395
+      "mean": 0.604779,
+      "sd": 0.003825
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.533775,
-      "sd": 0.004241
+      "mean": 0.54608,
+      "sd": 0.004073
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.477314,
-      "sd": 0.005506
+      "mean": 0.491866,
+      "sd": 0.004529
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.710774,
-      "sd": 0.00583
+      "mean": 0.738521,
+      "sd": 0.00643
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.800434,
-      "sd": 0.002983
+      "mean": 0.824928,
+      "sd": 0.003809
      }
     },
     "SNOMED-FMA": {
      "preferred_typed_mrr": {
-      "mean": 0.713809,
-      "sd": 0.001877
+      "mean": 0.723686,
+      "sd": 0.001689
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.63148,
-      "sd": 0.004133
+      "mean": 0.637225,
+      "sd": 0.004087
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.627722,
-      "sd": 0.002132
+      "mean": 0.6367,
+      "sd": 0.001438
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.816218,
-      "sd": 0.002292
+      "mean": 0.828676,
+      "sd": 0.003257
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.873008,
-      "sd": 0.000957
+      "mean": 0.883726,
+      "sd": 0.001854
      }
     },
     "SNOMED-NCIT": {
      "preferred_typed_mrr": {
-      "mean": 0.682572,
-      "sd": 0.001711
+      "mean": 0.697394,
+      "sd": 0.001328
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.591092,
-      "sd": 0.000932
+      "mean": 0.600543,
+      "sd": 0.001179
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.596827,
-      "sd": 0.002556
+      "mean": 0.608378,
+      "sd": 0.002004
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.781014,
-      "sd": 0.001044
+      "mean": 0.802937,
+      "sd": 0.001091
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.841015,
-      "sd": 0.001467
+      "mean": 0.86339,
+      "sd": 0.000633
      }
     }
    }
@@ -300,91 +300,91 @@
    "runs": 3,
    "macro": {
     "preferred_typed_mrr": {
-     "mean": 0.660869,
-     "sd": 0.002324
+     "mean": 0.675286,
+     "sd": 0.001896
     },
     "hierarchy_aware_typed_ndcg_at_10": {
-     "mean": 0.585449,
-     "sd": 0.001526
+     "mean": 0.594616,
+     "sd": 0.00183
     },
     "preferred_typed_hits_at_1": {
-     "mean": 0.567288,
-     "sd": 0.002898
+     "mean": 0.578981,
+     "sd": 0.001983
     },
     "preferred_typed_hits_at_5": {
-     "mean": 0.769335,
-     "sd": 0.002427
+     "mean": 0.790045,
+     "sd": 0.002942
     },
     "preferred_typed_hits_at_10": {
-     "mean": 0.838152,
-     "sd": 0.00105
+     "mean": 0.857348,
+     "sd": 0.001672
     }
    },
    "tasks": {
     "NCIT-DOID": {
      "preferred_typed_mrr": {
-      "mean": 0.586226,
-      "sd": 0.004395
+      "mean": 0.604779,
+      "sd": 0.003825
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.533775,
-      "sd": 0.004241
+      "mean": 0.54608,
+      "sd": 0.004073
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.477314,
-      "sd": 0.005506
+      "mean": 0.491866,
+      "sd": 0.004529
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.710774,
-      "sd": 0.00583
+      "mean": 0.738521,
+      "sd": 0.00643
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.800434,
-      "sd": 0.002983
+      "mean": 0.824928,
+      "sd": 0.003809
      }
     },
     "SNOMED-FMA": {
      "preferred_typed_mrr": {
-      "mean": 0.713809,
-      "sd": 0.001877
+      "mean": 0.723686,
+      "sd": 0.001689
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.63148,
-      "sd": 0.004133
+      "mean": 0.637225,
+      "sd": 0.004087
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.627722,
-      "sd": 0.002132
+      "mean": 0.6367,
+      "sd": 0.001438
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.816218,
-      "sd": 0.002292
+      "mean": 0.828676,
+      "sd": 0.003257
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.873008,
-      "sd": 0.000957
+      "mean": 0.883726,
+      "sd": 0.001854
      }
     },
     "SNOMED-NCIT": {
      "preferred_typed_mrr": {
-      "mean": 0.682572,
-      "sd": 0.001711
+      "mean": 0.697394,
+      "sd": 0.001328
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.591092,
-      "sd": 0.000932
+      "mean": 0.600543,
+      "sd": 0.001179
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.596827,
-      "sd": 0.002556
+      "mean": 0.608378,
+      "sd": 0.002004
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.781014,
-      "sd": 0.001044
+      "mean": 0.802937,
+      "sd": 0.001091
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.841015,
-      "sd": 0.001467
+      "mean": 0.86339,
+      "sd": 0.000633
      }
     }
    }
@@ -394,11 +394,11 @@
    "runs": 1,
    "macro": {
     "preferred_typed_mrr": {
-     "mean": 0.412341,
+     "mean": 0.415664,
      "sd": null
     },
     "hierarchy_aware_typed_ndcg_at_10": {
-     "mean": 0.365244,
+     "mean": 0.367364,
      "sd": null
     },
     "preferred_typed_hits_at_1": {
@@ -406,22 +406,22 @@
      "sd": null
     },
     "preferred_typed_hits_at_5": {
-     "mean": 0.482583,
+     "mean": 0.49225,
      "sd": null
     },
     "preferred_typed_hits_at_10": {
-     "mean": 0.555418,
+     "mean": 0.570927,
      "sd": null
     }
    },
    "tasks": {
     "NCIT-DOID": {
      "preferred_typed_mrr": {
-      "mean": 0.426556,
+      "mean": 0.43199,
       "sd": null
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.384997,
+      "mean": 0.388919,
       "sd": null
      },
      "preferred_typed_hits_at_1": {
@@ -429,21 +429,21 @@
       "sd": null
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.515184,
+      "mean": 0.532267,
       "sd": null
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.603308,
+      "mean": 0.628796,
       "sd": null
      }
     },
     "SNOMED-FMA": {
      "preferred_typed_mrr": {
-      "mean": 0.361865,
+      "mean": 0.363169,
       "sd": null
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.314486,
+      "mean": 0.315132,
       "sd": null
      },
      "preferred_typed_hits_at_1": {
@@ -451,21 +451,21 @@
       "sd": null
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.432492,
+      "mean": 0.436027,
       "sd": null
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.507912,
+      "mean": 0.513636,
       "sd": null
      }
     },
     "SNOMED-NCIT": {
      "preferred_typed_mrr": {
-      "mean": 0.448602,
+      "mean": 0.451832,
       "sd": null
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.396249,
+      "mean": 0.39804,
       "sd": null
      },
      "preferred_typed_hits_at_1": {
@@ -473,11 +473,11 @@
       "sd": null
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.500073,
+      "mean": 0.508457,
       "sd": null
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.555033,
+      "mean": 0.570348,
       "sd": null
      }
     }
@@ -488,11 +488,11 @@
    "runs": 1,
    "macro": {
     "preferred_typed_mrr": {
-     "mean": 0.402964,
+     "mean": 0.405504,
      "sd": null
     },
     "hierarchy_aware_typed_ndcg_at_10": {
-     "mean": 0.364693,
+     "mean": 0.366221,
      "sd": null
     },
     "preferred_typed_hits_at_1": {
@@ -500,22 +500,22 @@
      "sd": null
     },
     "preferred_typed_hits_at_5": {
-     "mean": 0.477281,
+     "mean": 0.484884,
      "sd": null
     },
     "preferred_typed_hits_at_10": {
-     "mean": 0.53763,
+     "mean": 0.547624,
      "sd": null
     }
    },
    "tasks": {
     "NCIT-DOID": {
      "preferred_typed_mrr": {
-      "mean": 0.410629,
+      "mean": 0.41509,
       "sd": null
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.369713,
+      "mean": 0.372222,
       "sd": null
      },
      "preferred_typed_hits_at_1": {
@@ -523,21 +523,21 @@
       "sd": null
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.497289,
+      "mean": 0.511931,
       "sd": null
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.564534,
+      "mean": 0.581345,
       "sd": null
      }
     },
     "SNOMED-FMA": {
      "preferred_typed_mrr": {
-      "mean": 0.386454,
+      "mean": 0.387625,
       "sd": null
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.359835,
+      "mean": 0.360701,
       "sd": null
      },
      "preferred_typed_hits_at_1": {
@@ -545,21 +545,21 @@
       "sd": null
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.473401,
+      "mean": 0.476768,
       "sd": null
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.549495,
+      "mean": 0.55404,
       "sd": null
      }
     },
     "SNOMED-NCIT": {
      "preferred_typed_mrr": {
-      "mean": 0.411808,
+      "mean": 0.413797,
       "sd": null
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.364532,
+      "mean": 0.365739,
       "sd": null
      },
      "preferred_typed_hits_at_1": {
@@ -567,11 +567,11 @@
       "sd": null
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.461154,
+      "mean": 0.465953,
       "sd": null
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.498861,
+      "mean": 0.507488,
       "sd": null
      }
     }
@@ -582,11 +582,11 @@
    "runs": 1,
    "macro": {
     "preferred_typed_mrr": {
-     "mean": 0.280716,
+     "mean": 0.283153,
      "sd": null
     },
     "hierarchy_aware_typed_ndcg_at_10": {
-     "mean": 0.162212,
+     "mean": 0.163483,
      "sd": null
     },
     "preferred_typed_hits_at_1": {
@@ -594,22 +594,22 @@
      "sd": null
     },
     "preferred_typed_hits_at_5": {
-     "mean": 0.279467,
+     "mean": 0.283824,
      "sd": null
     },
     "preferred_typed_hits_at_10": {
-     "mean": 0.30102,
+     "mean": 0.311021,
      "sd": null
     }
    },
    "tasks": {
     "NCIT-DOID": {
      "preferred_typed_mrr": {
-      "mean": 0.41723,
+      "mean": 0.419299,
       "sd": null
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.236472,
+      "mean": 0.237672,
       "sd": null
      },
      "preferred_typed_hits_at_1": {
@@ -617,21 +617,21 @@
       "sd": null
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.415944,
+      "mean": 0.418655,
       "sd": null
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.427061,
+      "mean": 0.43628,
       "sd": null
      }
     },
     "SNOMED-FMA": {
      "preferred_typed_mrr": {
-      "mean": 0.04552,
+      "mean": 0.047546,
       "sd": null
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.04464,
+      "mean": 0.045737,
       "sd": null
      },
      "preferred_typed_hits_at_1": {
@@ -639,21 +639,21 @@
       "sd": null
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.044276,
+      "mean": 0.048822,
       "sd": null
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.087205,
+      "mean": 0.094613,
       "sd": null
      }
     },
     "SNOMED-NCIT": {
      "preferred_typed_mrr": {
-      "mean": 0.379397,
+      "mean": 0.382614,
       "sd": null
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.205523,
+      "mean": 0.207041,
       "sd": null
      },
      "preferred_typed_hits_at_1": {
@@ -661,11 +661,11 @@
       "sd": null
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.378181,
+      "mean": 0.383997,
       "sd": null
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.388795,
+      "mean": 0.402171,
       "sd": null
      }
     }
@@ -676,91 +676,91 @@
    "runs": 3,
    "macro": {
     "preferred_typed_mrr": {
-     "mean": 0.183957,
-     "sd": 0.003714
+     "mean": 0.192418,
+     "sd": 0.003695
     },
     "hierarchy_aware_typed_ndcg_at_10": {
-     "mean": 0.193721,
-     "sd": 0.004875
+     "mean": 0.197884,
+     "sd": 0.005032
     },
     "preferred_typed_hits_at_1": {
-     "mean": 0.10606,
-     "sd": 0.00222
+     "mean": 0.111694,
+     "sd": 0.00193
     },
     "preferred_typed_hits_at_5": {
-     "mean": 0.245322,
-     "sd": 0.00785
+     "mean": 0.257767,
+     "sd": 0.007822
     },
     "preferred_typed_hits_at_10": {
-     "mean": 0.322732,
-     "sd": 0.00516
+     "mean": 0.338244,
+     "sd": 0.004801
     }
    },
    "tasks": {
     "NCIT-DOID": {
      "preferred_typed_mrr": {
-      "mean": 0.199353,
-      "sd": 0.008079
+      "mean": 0.209874,
+      "sd": 0.007578
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.196815,
-      "sd": 0.006182
+      "mean": 0.201773,
+      "sd": 0.005873
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.116142,
-      "sd": 0.005748
+      "mean": 0.123192,
+      "sd": 0.005118
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.27124,
-      "sd": 0.016301
+      "mean": 0.286696,
+      "sd": 0.016124
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.348066,
-      "sd": 0.012296
+      "mean": 0.366866,
+      "sd": 0.010336
      }
     },
     "SNOMED-FMA": {
      "preferred_typed_mrr": {
-      "mean": 0.17064,
-      "sd": 0.002613
+      "mean": 0.178,
+      "sd": 0.003011
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.170194,
-      "sd": 0.003849
+      "mean": 0.17383,
+      "sd": 0.004401
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.096577,
-      "sd": 0.001286
+      "mean": 0.102357,
+      "sd": 0.00202
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.224916,
-      "sd": 0.006147
+      "mean": 0.234792,
+      "sd": 0.006282
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.30174,
-      "sd": 0.006282
+      "mean": 0.312738,
+      "sd": 0.005584
      }
     },
     "SNOMED-NCIT": {
      "preferred_typed_mrr": {
-      "mean": 0.181877,
-      "sd": 0.002938
+      "mean": 0.189378,
+      "sd": 0.003088
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.214153,
-      "sd": 0.005018
+      "mean": 0.218048,
+      "sd": 0.00525
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.105462,
-      "sd": 0.001936
+      "mean": 0.109533,
+      "sd": 0.001679
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.23981,
-      "sd": 0.004666
+      "mean": 0.251813,
+      "sd": 0.005205
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.31839,
-      "sd": 0.004121
+      "mean": 0.335127,
+      "sd": 0.004957
      }
     }
    }
@@ -770,91 +770,91 @@
    "runs": 3,
    "macro": {
     "preferred_typed_mrr": {
-     "mean": 0.092474,
-     "sd": 0.002862
+     "mean": 0.10114,
+     "sd": 0.002231
     },
     "hierarchy_aware_typed_ndcg_at_10": {
-     "mean": 0.143284,
-     "sd": 0.000273
+     "mean": 0.146773,
+     "sd": 0.000221
     },
     "preferred_typed_hits_at_1": {
-     "mean": 0.021823,
-     "sd": 0.002274
+     "mean": 0.027653,
+     "sd": 0.001648
     },
     "preferred_typed_hits_at_5": {
-     "mean": 0.121325,
-     "sd": 0.003259
+     "mean": 0.13474,
+     "sd": 0.002822
     },
     "preferred_typed_hits_at_10": {
-     "mean": 0.227629,
-     "sd": 0.003592
+     "mean": 0.244425,
+     "sd": 0.002933
     }
    },
    "tasks": {
     "NCIT-DOID": {
      "preferred_typed_mrr": {
-      "mean": 0.087099,
-      "sd": 0.000429
+      "mean": 0.097869,
+      "sd": 0.002332
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.143893,
-      "sd": 0.003838
+      "mean": 0.147587,
+      "sd": 0.00448
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.020065,
-      "sd": 0.002857
+      "mean": 0.027928,
+      "sd": 0.001778
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.116142,
-      "sd": 0.007972
+      "mean": 0.130875,
+      "sd": 0.007935
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.210322,
-      "sd": 0.011537
+      "mean": 0.229573,
+      "sd": 0.01346
      }
     },
     "SNOMED-FMA": {
      "preferred_typed_mrr": {
-      "mean": 0.08966,
-      "sd": 0.004329
+      "mean": 0.096096,
+      "sd": 0.003981
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.137108,
-      "sd": 0.00279
+      "mean": 0.139962,
+      "sd": 0.002506
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.017228,
-      "sd": 0.002132
+      "mean": 0.021605,
+      "sd": 0.001451
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.116779,
-      "sd": 0.009272
+      "mean": 0.127946,
+      "sd": 0.008622
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.227666,
-      "sd": 0.0119
+      "mean": 0.239675,
+      "sd": 0.012362
      }
     },
     "SNOMED-NCIT": {
      "preferred_typed_mrr": {
-      "mean": 0.100665,
-      "sd": 0.005201
+      "mean": 0.109456,
+      "sd": 0.004591
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.14885,
-      "sd": 0.003168
+      "mean": 0.152769,
+      "sd": 0.0029
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.028175,
-      "sd": 0.002815
+      "mean": 0.033425,
+      "sd": 0.002159
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.131052,
-      "sd": 0.010224
+      "mean": 0.145398,
+      "sd": 0.009796
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.244899,
-      "sd": 0.010856
+      "mean": 0.264027,
+      "sd": 0.010513
      }
     }
    }
@@ -864,91 +864,91 @@
    "runs": 3,
    "macro": {
     "preferred_typed_mrr": {
-     "mean": 0.089282,
-     "sd": 0.000755
+     "mean": 0.093339,
+     "sd": 0.000466
     },
     "hierarchy_aware_typed_ndcg_at_10": {
-     "mean": 0.101327,
-     "sd": 0.001213
+     "mean": 0.103008,
+     "sd": 0.001103
     },
     "preferred_typed_hits_at_1": {
-     "mean": 0.028871,
-     "sd": 0.000761
+     "mean": 0.029956,
+     "sd": 0.000613
     },
     "preferred_typed_hits_at_5": {
-     "mean": 0.121021,
-     "sd": 0.001219
+     "mean": 0.127939,
+     "sd": 0.001492
     },
     "preferred_typed_hits_at_10": {
-     "mean": 0.197341,
-     "sd": 0.002527
+     "mean": 0.210328,
+     "sd": 0.002313
     }
    },
    "tasks": {
     "NCIT-DOID": {
      "preferred_typed_mrr": {
-      "mean": 0.089477,
-      "sd": 0.000779
+      "mean": 0.09388,
+      "sd": 0.001231
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.10457,
-      "sd": 0.000539
+      "mean": 0.106395,
+      "sd": 0.000639
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.024946,
-      "sd": 0.001085
+      "mean": 0.02594,
+      "sd": 0.000828
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.124548,
-      "sd": 0.004556
+      "mean": 0.132321,
+      "sd": 0.005872
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.211045,
+      "mean": 0.225416,
       "sd": 0.001846
      }
     },
     "SNOMED-FMA": {
      "preferred_typed_mrr": {
-      "mean": 0.07845,
-      "sd": 0.001415
+      "mean": 0.081619,
+      "sd": 0.00151
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.081388,
-      "sd": 0.002147
+      "mean": 0.082798,
+      "sd": 0.00195
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.025253,
-      "sd": 0.001758
+      "mean": 0.026319,
+      "sd": 0.001944
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.098204,
-      "sd": 0.00035
+      "mean": 0.103367,
+      "sd": 0.000583
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.169585,
-      "sd": 0.005356
+      "mean": 0.179798,
+      "sd": 0.004374
      }
     },
     "SNOMED-NCIT": {
      "preferred_typed_mrr": {
-      "mean": 0.099918,
-      "sd": 0.002987
+      "mean": 0.104517,
+      "sd": 0.003044
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.118022,
-      "sd": 0.003755
+      "mean": 0.119832,
+      "sd": 0.003843
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.036414,
-      "sd": 0.002117
+      "mean": 0.03761,
+      "sd": 0.002178
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.140309,
-      "sd": 0.004398
+      "mean": 0.148128,
+      "sd": 0.004693
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.211393,
-      "sd": 0.003931
+      "mean": 0.225771,
+      "sd": 0.004148
      }
     }
    }
@@ -958,91 +958,91 @@
    "runs": 3,
    "macro": {
     "preferred_typed_mrr": {
-     "mean": 0.083687,
-     "sd": 0.003869
+     "mean": 0.086381,
+     "sd": 0.004201
     },
     "hierarchy_aware_typed_ndcg_at_10": {
-     "mean": 0.072846,
-     "sd": 0.013269
+     "mean": 0.073865,
+     "sd": 0.013416
     },
     "preferred_typed_hits_at_1": {
-     "mean": 0.024072,
-     "sd": 0.001891
+     "mean": 0.024549,
+     "sd": 0.001987
     },
     "preferred_typed_hits_at_5": {
-     "mean": 0.10255,
-     "sd": 0.006178
+     "mean": 0.107,
+     "sd": 0.006583
     },
     "preferred_typed_hits_at_10": {
-     "mean": 0.183304,
-     "sd": 0.011319
+     "mean": 0.19245,
+     "sd": 0.012459
     }
    },
    "tasks": {
     "NCIT-DOID": {
      "preferred_typed_mrr": {
-      "mean": 0.077136,
-      "sd": 0.004531
+      "mean": 0.079945,
+      "sd": 0.004259
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.062518,
-      "sd": 0.013039
+      "mean": 0.06368,
+      "sd": 0.013086
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.022505,
-      "sd": 0.002933
+      "mean": 0.022777,
+      "sd": 0.002752
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.095083,
-      "sd": 0.007794
+      "mean": 0.100145,
+      "sd": 0.006268
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.160611,
-      "sd": 0.008953
+      "mean": 0.171005,
+      "sd": 0.009284
      }
     },
     "SNOMED-FMA": {
      "preferred_typed_mrr": {
-      "mean": 0.089027,
-      "sd": 0.002769
+      "mean": 0.090849,
+      "sd": 0.003234
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.074217,
-      "sd": 0.011297
+      "mean": 0.074906,
+      "sd": 0.011366
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.027609,
-      "sd": 0.001024
+      "mean": 0.027834,
+      "sd": 0.001121
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.109933,
-      "sd": 0.003872
+      "mean": 0.113019,
+      "sd": 0.004642
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.196633,
-      "sd": 0.010966
+      "mean": 0.203255,
+      "sd": 0.011664
      }
     },
     "SNOMED-NCIT": {
      "preferred_typed_mrr": {
-      "mean": 0.084898,
-      "sd": 0.005486
+      "mean": 0.088347,
+      "sd": 0.006201
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.081804,
-      "sd": 0.016196
+      "mean": 0.083007,
+      "sd": 0.016539
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.022101,
-      "sd": 0.002333
+      "mean": 0.023038,
+      "sd": 0.002677
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.102635,
-      "sd": 0.01002
+      "mean": 0.107837,
+      "sd": 0.011345
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.192669,
-      "sd": 0.018382
+      "mean": 0.203089,
+      "sd": 0.020296
      }
     }
    }
@@ -1052,11 +1052,11 @@
    "runs": 1,
    "macro": {
     "preferred_typed_mrr": {
-     "mean": 0.059928,
+     "mean": 0.062394,
      "sd": null
     },
     "hierarchy_aware_typed_ndcg_at_10": {
-     "mean": 0.049686,
+     "mean": 0.050961,
      "sd": null
     },
     "preferred_typed_hits_at_1": {
@@ -1064,22 +1064,22 @@
      "sd": null
     },
     "preferred_typed_hits_at_5": {
-     "mean": 0.054271,
+     "mean": 0.058629,
      "sd": null
     },
     "preferred_typed_hits_at_10": {
-     "mean": 0.080632,
+     "mean": 0.090617,
      "sd": null
     }
    },
    "tasks": {
     "NCIT-DOID": {
      "preferred_typed_mrr": {
-      "mean": 0.108772,
+      "mean": 0.11084,
       "sd": null
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.082107,
+      "mean": 0.083307,
       "sd": null
      },
      "preferred_typed_hits_at_1": {
@@ -1087,21 +1087,21 @@
       "sd": null
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.101139,
+      "mean": 0.10385,
       "sd": null
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.115239,
+      "mean": 0.124458,
       "sd": null
      }
     },
     "SNOMED-FMA": {
      "preferred_typed_mrr": {
-      "mean": 0.04552,
+      "mean": 0.047546,
       "sd": null
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.04464,
+      "mean": 0.045737,
       "sd": null
      },
      "preferred_typed_hits_at_1": {
@@ -1109,21 +1109,21 @@
       "sd": null
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.044276,
+      "mean": 0.048822,
       "sd": null
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.087205,
+      "mean": 0.094613,
       "sd": null
      }
     },
     "SNOMED-NCIT": {
      "preferred_typed_mrr": {
-      "mean": 0.025493,
+      "mean": 0.028794,
       "sd": null
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.02231,
+      "mean": 0.023837,
       "sd": null
      },
      "preferred_typed_hits_at_1": {
@@ -1131,11 +1131,11 @@
       "sd": null
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.017399,
+      "mean": 0.023215,
       "sd": null
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.039451,
+      "mean": 0.05278,
       "sd": null
      }
     }
@@ -1146,91 +1146,91 @@
    "runs": 3,
    "macro": {
     "preferred_typed_mrr": {
-     "mean": 0.037625,
-     "sd": 0.001228
+     "mean": 0.042563,
+     "sd": 0.001192
     },
     "hierarchy_aware_typed_ndcg_at_10": {
-     "mean": 0.044459,
-     "sd": 0.000794
+     "mean": 0.045971,
+     "sd": 0.000608
     },
     "preferred_typed_hits_at_1": {
-     "mean": 0.007068,
-     "sd": 0.001328
+     "mean": 0.009147,
+     "sd": 0.001299
     },
     "preferred_typed_hits_at_5": {
-     "mean": 0.033633,
-     "sd": 0.001714
+     "mean": 0.041383,
+     "sd": 0.00191
     },
     "preferred_typed_hits_at_10": {
-     "mean": 0.067633,
-     "sd": 0.000854
+     "mean": 0.080129,
+     "sd": 0.000152
     }
    },
    "tasks": {
     "NCIT-DOID": {
      "preferred_typed_mrr": {
-      "mean": 0.03907,
-      "sd": 0.001689
+      "mean": 0.044068,
+      "sd": 0.001998
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.046803,
-      "sd": 0.001637
+      "mean": 0.047953,
+      "sd": 0.001212
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.008225,
-      "sd": 0.001904
+      "mean": 0.010394,
+      "sd": 0.002306
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.035611,
-      "sd": 0.002743
+      "mean": 0.042932,
+      "sd": 0.003023
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.070499,
-      "sd": 0.002831
+      "mean": 0.08252,
+      "sd": 0.001764
      }
     },
     "SNOMED-FMA": {
      "preferred_typed_mrr": {
-      "mean": 0.036514,
-      "sd": 0.001636
+      "mean": 0.039871,
+      "sd": 0.001617
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.041771,
-      "sd": 0.000474
+      "mean": 0.042816,
+      "sd": 0.000323
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.006566,
-      "sd": 0.002103
+      "mean": 0.007969,
+      "sd": 0.001966
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.031425,
-      "sd": 0.001784
+      "mean": 0.036644,
+      "sd": 0.002273
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.064871,
-      "sd": 0.000486
+      "mean": 0.073457,
+      "sd": 0.001146
      }
     },
     "SNOMED-NCIT": {
      "preferred_typed_mrr": {
-      "mean": 0.037291,
-      "sd": 0.000563
+      "mean": 0.043751,
+      "sd": 0.000108
      },
      "hierarchy_aware_typed_ndcg_at_10": {
-      "mean": 0.044803,
-      "sd": 0.000483
+      "mean": 0.047144,
+      "sd": 0.000511
      },
      "preferred_typed_hits_at_1": {
-      "mean": 0.006414,
-      "sd": 0.000404
+      "mean": 0.009079,
+      "sd": 0.000074
      },
      "preferred_typed_hits_at_5": {
-      "mean": 0.033862,
-      "sd": 0.000736
+      "mean": 0.044573,
+      "sd": 0.000979
      },
      "preferred_typed_hits_at_10": {
-      "mean": 0.067529,
-      "sd": 0.000437
+      "mean": 0.084412,
+      "sd": 0.000461
      }
     }
    }

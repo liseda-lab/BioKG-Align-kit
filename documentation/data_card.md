@@ -172,8 +172,8 @@ candidate lists are sorted.
 |-----------------|--------|-------------|
 | `QueryID`       | string | Query identifier (joins to the cands file). |
 | `SrcEntity`     | string | Source query entity. |
-| `TgtEntities`   | list   | The query's gold target (one element: the preferred target). |
-| `Relations`     | list   | Its relation (parallel to `TgtEntities`). |
+| `TgtEntities`   | list   | Targets in the answers for this query. A subsumption query can have several. |
+| `Relations`     | list   | One relation per target (parallel to `TgtEntities`). |
 | `TgtCandidates` | list   | The query's pool (identical to the cands file). |
 
 ### `evaluation/<task>/{train,valid}.preferred.tsv`
@@ -182,8 +182,8 @@ candidate lists are sorted.
 |-------------|--------|-------------|
 | `QueryID`   | string | Query identifier. |
 | `SrcEntity` | string | Source query entity. |
-| `TgtEntity` | string | Preferred target entity (exactly one per query). |
-| `Relation`  | string | Preferred relation (precedence `equivalent` ≻ `source_subsumed_by_target` ≻ `source_subsumes_target`). |
+| `TgtEntity` | string | Target used to construct the candidate set (one per query). |
+| `Relation`  | string | Relation of the sampled mapping. The full set of accepted mappings is defined by the answers and the query mode. |
 
 ### `evaluation/<task>/{train,valid}.graded.tsv`
 
@@ -196,7 +196,7 @@ Graded relevance for the secondary metric (Hierarchy-Aware Typed nDCG@10); see
 | `SrcEntity` | string | Source query entity. |
 | `TgtEntity` | string | Candidate target (member of the pool). |
 | `Relation`  | string | Relation. |
-| `Gain`      | float  | Gain in (0, 1]; the preferred pair has 1.0. |
+| `Gain`      | float  | Gain in (0, 1]; each reference mapping receives 1.0. |
 
 ### `evaluation/query_metadata.tsv`
 
@@ -206,7 +206,7 @@ Graded relevance for the secondary metric (Hierarchy-Aware Typed nDCG@10); see
 | `Task`      | string | Task pair. |
 | `Split`     | string | `train` or `valid` (test rows are private). |
 | `SrcEntity` | string | Source query entity. |
-| `QueryMode` | string | `equivalence` iff the preferred relation is `equivalent`, else `subsumption`. |
+| `QueryMode` | string | `equivalence` iff the sampled relation is `equivalent`, else `subsumption`. |
 
 ### `tasks/<task>/{train,valid}.composition.json`
 

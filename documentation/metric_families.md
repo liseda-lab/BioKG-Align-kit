@@ -1,110 +1,41 @@
 # Metric families
 
-BioKG-Align reports three metric families. The **preferred-pair** family holds the leaderboard's primary metric; the **Hierarchy-Aware Typed nDCG@10** family is the secondary; the **diagnostic** family is for local iteration and never decides the leaderboard ranking.
+The benchmark reports mean reciprocal rank (MRR), Hits@K and hierarchy-aware normalised discounted cumulative gain (H-nDCG@10). Each query contributes once to a task mean, regardless of the number of reference mappings. The macro score is the unweighted mean over ontology pairs.
 
-The rate metrics of all three families average over queries — every query contributes equally to
-a task's score regardless of the difficulty of its candidate pool — and the leaderboard number is
-the unweighted mean over tasks. The exceptions are stated where they occur: the relation macro-F1
-values are computed from a task's confusion matrix, the median rank is a median, and the `*_queries`
-keys are counts. Every per-query structure is keyed by the opaque `QueryID`.
+## Reference mappings and rank
 
-## Preferred-pair family
+Let $A_q$ be the set of accepted (target class, relation) pairs for query $q$. An equivalence query has a single reference equivalence. Auxiliary subsumptions in its answers file have no effect on MRR or Hits@K. A subsumption query accepts every eligible direct parent or child of the equivalent target in its candidate set, with the corresponding relation. The [pool model](pool_model.md) specifies how these classes are selected.
 
-For each query $q$, one $(\mathrm{target}, \mathrm{relation})$ pair is fixed as the **preferred gold pair** by the organiser. The preferred-pair metrics are MRR and Hits@K computed against this one pair:
+Rank predictions by decreasing score, then by target identifier and finally by relation in the order $\equiv,\sqsubseteq,\sqsupseteq$. Let $k_q$ denote the rank of the highest-ranked reference mapping.
 
-```math
-\text{preferred\_typed\_mrr}(q) = 
-\begin{cases}
-  \frac{1}{\mathrm{rank}\_q(\text{preferred\_pair}\_q)}
-    & \text{if found,} \\ 
-  0 & \text{otherwise.} 
-\end{cases}
-```
+$$
+ k_q = \min_{a\in A_q}\mathrm{rank}_q(a),\qquad
+ \mathrm{MRR}(Q)=\frac{1}{|Q|}\sum_{q\in Q}\frac{1}{k_q}.
+$$
 
-```math
-\text{preferred\_typed\_hits\_at\_K}(q) = \begin{cases} 
-  1 & \text{if } \text{rank}\_q(\text{preferred\_pair}\_q) \leq K, \\ 
-  0 & \text{otherwise.}
-\end{cases}
-```
+Hits@K is the fraction of queries with $k_q\le K$. The output keys are `preferred_typed_mrr`, `preferred_typed_hits_at_1`, `preferred_typed_hits_at_5`, `preferred_typed_hits_at_10`, `median_preferred_typed_rank` and `preferred_typed_queries`. The word “preferred” in these keys refers to the full reference set. The `preferred.tsv` file records one construction seed.
 
-Keys reported by the kit (per task, and in the `macro` block):
+### Relation prediction
 
-- `preferred_typed_mrr` — the leaderboard **primary** metric;
-- `preferred_typed_hits_at_1`, `preferred_typed_hits_at_5`, `preferred_typed_hits_at_10`;
-- `median_preferred_typed_rank` — median rank of the preferred pair;
-- `preferred_typed_queries` — the number of queries scored (a count).
-
-The headline is the **macro Preferred Typed MRR**: `preferred_typed_mrr` averaged over the
-queries of a task, then over the three tasks (NCIT-DOID, SNOMED-FMA, SNOMED-NCIT).
-
-### Relation Macro-F1 on the Preferred Entity
-
-A diagnostic sub-metric within the preferred-pair family. For each query, the system's top-ranked candidate entity is found by taking the max score across relation types (collapsing the per-$(\mathrm{target}, \mathrm{relation})$ ranking to per-$\mathrm{target}$). Two cases:
-
-- **Top entity $\neq$ preferred target.** The query is excluded from the metric (the metric is **unmeasurable** for this query — not zero).
-- **Top entity $=$ preferred target.** The query contributes one observation to a confusion matrix. The predicted relation is the one on the system's top-1 $(\mathrm{target}, \mathrm{relation})$ row. Macro-F1 is the mean of the per-relation F1 over the relations that occur in that matrix, as a gold or as a predicted relation.
-
-Kit outputs:
-
-- `preferred_entity_relation_accuracy` — fraction of entity-correct queries on which the relation is also correct.
-- `preferred_entity_relation_macro_f1` — macro-F1 across relation types, computed only over entity-correct queries.
-- `preferred_entity_relation_queries` — count of entity-correct queries (the support of the F1 calculation). When it is 0 the two rates above are reported as 0.0.
-
-Reading the support count matters. A high F1 with low support is weaker evidence than a moderate F1 with high support; never report the F1 in isolation.
+When the top-ranked target belongs to the reference set, compare the predicted relation with the accepted relation for that target. The kit reports `preferred_entity_relation_accuracy`, `preferred_entity_relation_macro_f1` and `preferred_entity_relation_queries`. The last key counts the queries that contribute. Macro-F1 uses the confusion counts for each task.
 
 ## Hierarchy-Aware Typed nDCG@10
 
-A graded variant of nDCG@10 with continuous gains over hierarchically-close $(\mathrm{target}, \mathrm{relation})$ pairs. The full construction rule is in [graded_relevance.md](graded_relevance.md); the metric is:
+Each reference mapping receives gain 1. Other predictions can receive partial credit for their position in the class hierarchy. When several paths apply, the scorer takes the largest gain for a prediction and counts it once. See [graded relevance](graded_relevance.md).
 
 $$
-\begin{aligned}
-\mathrm{DCG}@K(q)  &= \sum_{i=1}^{K} \frac{\mathrm{gain}_q(p_i)}{\log_2(i + 1)} \\
-\mathrm{IDCG}@K(q) &= \max \text{ achievable } \mathrm{DCG}@K \ (\text{top-}K \text{ gains, sorted descending}) \\
-\mathrm{nDCG}@K(q) &= \frac{\mathrm{DCG}@K(q)}{\mathrm{IDCG}@K(q)}, \quad = 0 \text{ when } \mathrm{IDCG}@K(q) = 0
-\end{aligned}
+ \mathrm{DCG@10}(q)=\sum_{j=1}^{10}\frac{g_q(m_j)}{\log_2(j+1)}.
 $$
 
-Where $p_i$ is the $i$-th $(\mathrm{target}, \mathrm{relation})$ pair in the ranked submission for query $q$ and $\mathrm{gain}_q(\cdot)$ is the per-query graded relevance lookup from `evaluation/<task>/<split>.graded.tsv`.
-
-Kit outputs:
-
-- `hierarchy_aware_typed_ndcg_at_10` — mean over queries.
-- `hierarchy_aware_typed_ndcg_at_10_queries` — number of queries with a gain table (every query: the preferred pair always has gain 1.0).
-
-### Gain table (Hierarchy-Aware family)
-
-For preferred pair $(v^*, r^*)$:
-
-| Preferred $(v^*, r^*)$ | gain at $(v^*, \equiv)$ | at $(v^*, \sqsubseteq)$ | at $(v^*, \sqsupseteq)$ |
-|----------------------------------|--------------------|-----------------|----------------|
-| $(v^*, \equiv)$                  | $1.0$              | $0.6$           | $0.6$          |
-| $(v^*, \sqsubseteq)$             | $0.0$              | $1.0$           | $0.0$          |
-| $(v^*, \sqsupseteq)$             | $0.0$              | $0.0$           | $1.0$          |
-
-Partial credit for ancestors/descendants at hierarchical distance $d$:
-
-- **Equivalence-preferred:** ancestors of $v^*$ get $\frac{0.6}{d + 1}$ at $\sqsubseteq$; descendants get $\frac{0.6}{d + 1}$ at $\sqsupseteq$.
-- **`ssbt`-preferred:** ancestors get $\frac{1.0}{d + 1}$ at $\sqsubseteq$.
-- **`sst`-preferred:** descendants get $\frac{1.0}{d + 1}$ at $\sqsupseteq$.
+Divide by the DCG of the ten largest available gains in descending order, padding with zeros if necessary. This ideal ranking includes every full-gain mapping up to the cutoff. The kit reports `hierarchy_aware_typed_ndcg_at_10` and `hierarchy_aware_typed_ndcg_at_10_queries`.
 
 ## Diagnostic family
 
-Relation-aware binary relevance against the per-query gold set of the answers file. The
-released answers carry a single gold pair per query (the preferred pair), so `diagnostic_mrr`
-equals `preferred_typed_mrr`, `diagnostic_hits_at_K` equals `preferred_typed_hits_at_K`, and
-`diagnostic_map` equals `diagnostic_mrr`; the family is kept for continuity and quick checks.
-
-- `diagnostic_relation_aware_ndcg_at_10` — binary nDCG@10 over the gold pair (positional discount; distinct from the graded `hierarchy_aware_typed_ndcg_at_10`).
-- `diagnostic_mrr`, `diagnostic_hits_at_{1,5,10}` — reciprocal-rank / hit-rate of the gold pair.
-- `diagnostic_map` — average precision over the gold set.
-- `diagnostic_top1_relation_macro_f1` — macro-F1 over the relations that occur as a gold or a predicted relation, using the top-1 $(\mathrm{target}, \mathrm{relation})$ row as the predicted positive.
-
-The scorer computes them alongside the headline keys, locally and on the leaderboard alike, but they never decide the ranking; always report the headline `preferred_typed_*` and `hierarchy_aware_typed_*` keys alongside them.
+The `diagnostic_` keys use all annotated pairs in the answers file as binary positives. These include auxiliary subsumptions on equivalence queries. The diagnostic outputs include MRR, Hits@1/5/10, mean average precision, relation-aware nDCG@10 and top-1 relation macro-F1. They do not determine leaderboard rank.
 
 ## Worked numbers
 
-For a single equivalence-preferred query with candidates `{T1, T2, T3, T4}`, gold `(T2, eq)`, and a ranking that puts `(T2, eq)` at position 1:
+For a single equivalence query with candidates `{T1, T2, T3, T4}`, gold `(T2, eq)`, and a ranking that puts `(T2, eq)` at position 1:
 
 - `preferred_typed_mrr = 1/1 = 1.0`
 - `preferred_typed_hits_at_1 = 1`
@@ -147,8 +78,7 @@ Lenient local scoring adds the counts `queries_expected`, `queries_scored` and
 ## Organiser-only diagnostics
 
 Organiser reports additionally carry `entity_only_{mrr,hits_at_1,hits_at_5,hits_at_10}`,
-`relation_{accuracy,macro_f1}_on_gold_entity_ungated` (argmax relation on the preferred entity
-for every query, whichever entity ranks first) and
+`relation_{accuracy,macro_f1}_on_gold_entity_ungated` (best relation on the highest-ranked accepted target for each query) and
 `hierarchy_aware_typed_ndcg_at_10__{equivalence_only,subsumption_only}` (split by the private
 query mode). They are never part of the leaderboard.
 

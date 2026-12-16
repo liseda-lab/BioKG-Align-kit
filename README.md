@@ -2,13 +2,13 @@
 
 This is the public starting kit for BioKG-Align, a benchmark for biomedical ontology alignment framed as typed link prediction over a unified knowledge graph. It is the part participants use: the scorer, the submission validator, two simple baselines, example data and the documentation. It does not generate the dataset and it does not contain the hidden test labels.
 
-The benchmark asks one question: given a source entity and a fixed list of candidate targets from another ontology, **which candidate is correct, and what relation does it hold to the source?** The relations are `equivalent`, `source_subsumed_by_target`, and `source_subsumes_target`. For every query a system submits scored candidate–relation pairs. Under the primary metric a prediction counts only when **both** the target entity and the relation are correct; the secondary metric also gives graded credit to hierarchically close answers.
+Given one source class and 50 candidates from a target ontology, a system scores each candidate for equivalence and both directions of subsumption. Reciprocal rank and Hits@K use the rank of the highest-ranked reference mapping. Both the target class and the relation must match. An equivalence query has one reference equivalence. A subsumption query can have several equally direct reference mappings. Hierarchy-aware nDCG@10 also gives partial credit for more distant mappings in the appropriate direction.
 
 Website: <https://biokg-align.lasige.di.ciencias.ulisboa.pt>
 
 ## What's in the kit
 
-- the scorer of the benchmark (the leaderboard runs the same code): Preferred Typed MRR (primary),
+- the scorer of the benchmark (the leaderboard runs the same code): Typed MRR (primary),
   Hierarchy-Aware Typed nDCG@10 (secondary) and a diagnostic family
 - `verify`: the leaderboard's strict submission rules, locally
 - the simple `random` and `hybrid_lexical` baselines
@@ -20,7 +20,7 @@ Website: <https://biokg-align.lasige.di.ciencias.ulisboa.pt>
 - a `build-graded-relevance` helper for the Hierarchy-Aware gain table
 - specifications under [documentation/](documentation/README.md)
 
-The dataset is distributed separately from this repository. The website's [Data](https://biokg-align.lasige.di.ciencias.ulisboa.pt/data/) page says where to get it and under which terms; the three fixtures in `examples/` are enough to try every command below.
+The [Data page](https://biokg-align.lasige.di.ciencias.ulisboa.pt/data/#get) explains how to request access to the dataset. Use revision `data-7d48cf20cbd0d62c` of BioKG-Align v0.4.0 with this scorer. Its training and validation files include all eligible direct reference mappings. The three fixtures in `examples/` let you try the commands without downloading the dataset.
 
 ## Install
 
@@ -97,7 +97,7 @@ biokg-align-kit verify --predictions submission.tsv --data-dir "$DATA" --split t
 
 ### Evaluation files
 
-For the train and validation splits the release ships the gold under `evaluation/<task>/`: `<split>.answers.tsv` (gold and pool), `<split>.preferred.tsv` (the single preferred `(target, relation)` per query, which drives the MRR family) and `<split>.graded.tsv` (graded gains, which drive H-nDCG@10), together with `evaluation/query_metadata.tsv` (task, split, source and `QueryMode` per query). The test versions stay with the organisers. You can rebuild a graded file yourself:
+For the train and validation splits the release ships the gold under `evaluation/<task>/`: `<split>.answers.tsv` (gold and pool), `<split>.preferred.tsv` (the mapping used to construct the candidate set) and `<split>.graded.tsv` (graded gains, which drive H-nDCG@10), together with `evaluation/query_metadata.tsv` (task, split, source and `QueryMode` per query). The test versions stay with the organisers. For equivalence, match the retained equivalent class. For subsumption, any eligible direct parent or child in the answers file counts with its corresponding relation. MRR uses the rank of the highest-ranked reference mapping. Every reference mapping receives full gain for H-nDCG@10. Reconstruct the grades as follows.
 
 ```bash
 biokg-align-kit build-graded-relevance \

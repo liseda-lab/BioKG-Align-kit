@@ -32,9 +32,8 @@ const kitRunnable = SHOWN.filter((s) => SYSTEMS[s.id].kit);
       reveals which is which.
     </p>
     <p class="mt-4 text-muted">
-      Under the primary metric a prediction counts only when it matches the reference on <em>both</em> the
-      target entity and the relation. The secondary metric also gives graded credit to ontologically close
-      answers; both are defined <a href="#evaluation">below</a>.
+      A query can have several reference mappings. To receive full credit, a prediction must match <em>both</em> the
+      target class and the relation of one of them. We define both metrics <a href="#evaluation">below</a>.
     </p>
   </section>
 
@@ -132,15 +131,14 @@ const kitRunnable = SHOWN.filter((s) => SYSTEMS[s.id].kit);
 
     <h2 id="evaluation" class="mt-12 text-2xl">Evaluation</h2>
     <p class="mt-3 text-muted">
-      Submissions are ranked by one primary metric; the secondary and supporting metrics add
-      resolution. Every metric is computed per task and then macro-averaged over the {TASKS.length} tasks.
+      We rank submissions by mean reciprocal rank (MRR). Hits@K reports the fraction of queries with a reference mapping in the first K positions. Each query counts once, even if several reference mappings occur in the ranking.
     </p>
 
     <h3 class="mt-6 text-lg">Primary</h3>
     <dl class="mt-3 space-y-3">
       <div>
         <dt class="font-semibold text-ink">{METRIC.primary}</dt>
-        <dd class="text-sm text-muted">Mean reciprocal rank of the single preferred (target, relation) pair of each query. Entity and relation must both match the reference.</dd>
+        <dd class="text-sm text-muted">For each query, take the reciprocal of the rank of the highest-ranked reference mapping. Average these values within each ontology pair, then average the three scores equally. An equivalence query accepts the retained equivalent target. A subsumption query accepts every eligible direct parent or child of that class among the candidates, with the corresponding relation.</dd>
       </div>
     </dl>
 
@@ -149,23 +147,23 @@ const kitRunnable = SHOWN.filter((s) => SYSTEMS[s.id].kit);
       <div>
         <dt class="font-semibold text-ink">{METRIC.secondary}</dt>
         <dd class="text-sm text-muted">
-          Graded relevance that rewards ontologically close candidates, decaying with distance <em>d</em> in the class
-          hierarchy. For equivalence-preferred queries: gain 1.0 for the preferred pair, 0.6 for the preferred target
-          with a subsumption relation, 0.6/(<em>d</em>+1) along the hierarchy. For subsumption-preferred queries: gain
-          1.0 for the preferred pair, 1.0/(<em>d</em>+1) along the hierarchy, and none for the preferred target with
-          another relation. The <a href={docHref('graded_relevance')}>graded-relevance guide</a> has the full table.
+          Each reference mapping receives gain 1. In a subsumption query, the gain decreases to
+          1/(<em>d</em>+1) for ancestors of a reference superclass or descendants of a reference subclass.
+          An equivalence query awards 0.6 for either direction of subsumption on the equivalent target
+          and 0.6/(<em>d</em>+1) for the corresponding ancestors or descendants.
+          We follow paths of up to three edges and use the largest applicable gain for each prediction.
+          Here <em>d</em> is the shortest distance from the reference class in the specified direction. We divide the gain at rank <em>k</em> by log<sub>2</sub>(<em>k</em>+1), sum the first ten contributions and divide by the sum for the ideal ranking of the same candidates. The <a href={docHref('graded_relevance')}>graded-relevance guide</a> has the full table.
         </dd>
       </div>
     </dl>
 
     <h3 class="mt-6 text-lg">Supporting</h3>
-    <p class="mt-2 text-sm text-muted">Preferred Typed Hits@1, Hits@5 and Hits@10.</p>
+    <p class="mt-2 text-sm text-muted">Hits@1, Hits@5 and Hits@10 measure how often a reference mapping appears in the first one, five or ten positions.</p>
 
     <h3 class="mt-6 text-lg">Diagnostic</h3>
     <p class="mt-2 text-sm text-muted">
       Typed diagnostic MRR, Hits@1/5/10, MAP and nDCG@10 over each query's gold set; and relation accuracy and
-      macro-F1 on the preferred entity, which are measured only on queries whose top-ranked entity is the
-      preferred target and are reported with a support count.
+      macro-F1 for queries whose highest-ranked target belongs to the reference set. We report the number of such queries.
     </p>
     <p class="note mt-3">
       The diagnostic values come from the same scorer and are reported next to the headline metrics to help

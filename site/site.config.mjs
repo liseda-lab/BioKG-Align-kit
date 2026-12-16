@@ -39,20 +39,24 @@ export const site = {
 
   links: {
     kitRepo: 'https://github.com/liseda-lab/BioKG-Align-kit',
-    dataset: null, // where the data release is downloaded
+    dataset: 'https://huggingface.co/datasets/OAEI-ML/biokg-align',
     datasetDoi: null, // e.g. 'https://doi.org/10.5281/zenodo.…'
     leaderboard: null, // the CodaBench benchmark (test split, capped)
     practice: null, // optional CodaBench practice board (validation split)
-    contactEmail: null, // a plain address, without 'mailto:'
+    contactEmail: 'biokg-align-org@lasige.di.fc.ul.pt', // a plain address, without 'mailto:'
     paper: null, // the paper describing the resource
   },
 
   // Access terms of the data release (one or two sentences of plain text),
   // shown on the Data page once the dataset link is set.
-  datasetTerms: null,
+  datasetTerms: 'The graph contains SNOMED CT content. Access is restricted to holders of a SNOMED CT licence. Each source retains its own licence.',
+  datasetRevision: 'data-7d48cf20cbd0d62c',
 
   // How to cite the resource: { text: '…', bibtex: '…' } (bibtex optional).
-  citation: null,
+  citation: {
+    text: 'BioKG-Align v0.4.0. Biomedical ontology alignment benchmark. Data release digest 7d48cf20cbd0d62c.',
+    bibtex: "@misc{biokgalign,\n  title = {{BioKG-Align} v0.4.0},\n  howpublished = {Biomedical ontology alignment benchmark},\n  url = {https://biokg-align.lasige.di.ciencias.ulisboa.pt/},\n  note = {Data release v0.4.0, digest 7d48cf20cbd0d62c}\n}",
+  },
 
   // Which organiser baselines the site shows: true = shown, false = hidden.
   // A hidden baseline is left out of the Baselines page (chart, tables and

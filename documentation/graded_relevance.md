@@ -16,42 +16,19 @@ The `*.graded.tsv` file uses the following schema:
 | `Relation`  | string | Relation (one of the canonical three).           |
 | `Gain`      | float  | Graded gain in (0, 1], six decimals.             |
 
-Only non-zero gains are emitted; pairs absent from the file have gain $0$; the preferred pair
-always has gain 1.0. Rows are sorted by `(QueryID, TgtEntity, relation order)`.
+Only non-zero gains are stored. Each row gives the gain of one prediction. Missing pairs have gain zero.
 
-## Hierarchy-Aware Typed gain ladder
+## Reference mappings and partial credit
 
-For preferred pair $(v^*, r^*)$, candidate set $C_q$, and the ELK-augmented target-ontology hierarchy, the gain function $g(\cdot)$ has two parts: an exact-target table at distance $d = 0$, and a hierarchical decay for $d \geq 1$.
+For an **equivalence query** with reference $s\equiv e$, the equivalence has gain 1. Either subsumption relation on $e$ receives $\gamma=0.6$. If $a$ is an ancestor of $e$ at distance $d$, predicting $s\sqsubseteq a$ receives $\gamma/(1+d)$. For a descendant $b$, the corresponding prediction is $s\sqsupseteq b$.
 
-### Gold pair (distance $d = 0$)
+For a **subsumption query**, every eligible direct parent or child of $e$ among the candidates receives gain 1 with its corresponding relation. Starting from each reference $s\sqsubseteq t$, follow ancestors of $t$. Starting from $s\sqsupseteq t$, follow descendants of $t$. The gain at distance $d$ along either path is $1/(1+d)$ for the same relation. Use shortest paths of up to three edges.
 
-| Preferred $(v^*, r^*)$ | $g(v^*, \equiv)$ | $g(v^*, \sqsubseteq)$ | $g(v^*, \sqsupseteq)$ |
-|------------------------|:----------------:|:---------------------:|:---------------------:|
-| $(v^*, \equiv)$        | $1.0$            | $g_{eq}$              | $g_{eq}$              |
-| $(v^*, \sqsubseteq)$   | $0.0$            | $1.0$                 | $0.0$                 |
-| $(v^*, \sqsupseteq)$   | $0.0$            | $0.0$                 | $1.0$                 |
+If a prediction is reachable from several references, the gain is the maximum over these paths. The prediction contributes only once. The [metric definitions](metric_families.md) explain rank discounting and normalisation.
 
-$g_{eq}$ is the **equivalence partial gain**, canonically $0.6$ (parameter
-`equivalence_partial_gain` of `hierarchy.compute_graded_relevance`, CLI
-`--equivalence-partial-gain`). It captures near-miss credit: an equivalence is "almost" both a
-$\sqsubseteq$ and an $\sqsupseteq$, so partial credit at those relations on the gold target
-reflects the right-entity–wrong-relation case.
+### Two equally direct subclasses
 
-### Hierarchical partial credit (distance $d \in \{1, 2, 3\}$)
-
-Distances are the BFS-by-level shortest path over `hierarchy.parents` (ancestors) and `hierarchy.children` (descendants). Only entities present in $C_q$ contribute — a system can't rank what it isn't given.
-
-| Preferred $r^*$ | Walk        | Pair receiving credit                 | Gain                |
-|-----------------|-------------|---------------------------------------|---------------------|
-| $\equiv$        | ancestors   | $(\mathrm{ancestor},\ \sqsubseteq)$   | $\frac{g_{eq}}{d+1}$ |
-| $\equiv$        | descendants | $(\mathrm{descendant},\ \sqsupseteq)$ | $\frac{g_{eq}}{d+1}$ |
-| $\sqsubseteq$   | ancestors   | $(\mathrm{ancestor},\ \sqsubseteq)$   | $\frac{1.0}{d+1}$   |
-| $\sqsupseteq$   | descendants | $(\mathrm{descendant},\ \sqsupseteq)$ | $\frac{1.0}{d+1}$   |
-
-The walk depth is capped at $\mathrm{max\_distance} = 3$ (CLI `--max-distance`), so
-$d \in \{1, 2, 3\}$. The organiser builds the released files with this kit function over the
-ELK-augmented target hierarchy; the sensitivity study of the release varies
-$g_{eq} \in \{0.3, 0.6, 0.9\}$ and the cap $\in \{1, 3, 5\}$.
+In the SNOMED CT–FMA training query `SNOMED-FMA-4819bcc4`, the source *Toe structure* is equivalent to *Toe*. *Third toe* and *Little toe* are direct subclasses of *Toe*. Each receives gain 1 with `source_subsumes_target`. *Left third toe*, a direct subclass of *Third toe*, receives 0.5 with that relation. Either direct subclass at rank 1 earns Hits@1. H-nDCG@10 also rewards ranking the other direct subclass highly.
 
 ## Construction with the kit
 
@@ -68,16 +45,11 @@ biokg-align-kit build-graded-relevance \
 The two parameters of the ladder default to the canonical values and can be set with
 `--max-distance` (default 3) and `--equivalence-partial-gain` (default 0.6, must be in (0, 1]).
 
-The helper reads only `relation = subclass_of` rows from `triples.csv` (other relations are silently filtered). The hierarchy index is built once and reused across all queries.
-
-The helper is deterministic given the inputs. The public release ships the train and valid
-graded files under `evaluation/<task>/`; the helper lets participants re-derive them. (The
-organiser's files use the private ELK-augmented hierarchy, which can contain inferred edges that
-`graph/triples.csv` also carries; the public triples are the participant-side source.)
+The command reads the matching `.answers.tsv` beside `.preferred.tsv`. Use `--answers` to specify another location. For the release graph, it uses `subclass_of` edges whose `projection_method` contains `normalized_hierarchy`. Projection edges from other sources remain available for training. The training and validation grades can be reproduced directly from the public files.
 
 ## Worked example (mini fixture)
 
-Mini fixture preferred pairs (`evaluation/NCIT-DOID/valid.preferred.tsv`, both
+Mini fixture reference mappings (`evaluation/NCIT-DOID/valid.preferred.tsv`, both
 equivalence-preferred):
 
 ```text

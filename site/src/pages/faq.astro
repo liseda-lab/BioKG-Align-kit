@@ -17,7 +17,7 @@ const { links } = site;
       <details class="card faq">
         <summary>Where do I get the data?</summary>
         {links.dataset ? (
-          <p class="mt-2 text-sm text-muted">Data release {site.release} is available from <a href={links.dataset}>{links.dataset}</a>. The <a href={withBase('/data/')}>Data</a> page describes its contents, licences and terms.</p>
+          <p class="mt-2 text-sm text-muted">The <a href={withBase('/data/#get')}>Data page</a> explains how to request access and download release {site.release}. The graph includes SNOMED CT content, so access requires a SNOMED CT licence.</p>
         ) : (
           <p class="mt-2 text-sm text-muted">The download link will be added to the <a href={withBase('/data/#get')}>Data</a> page, which already describes what release {site.release} contains. The <a href={links.kitRepo}>starting kit</a> ships small example fixtures in the same layout, so its commands can be tried without the data.</p>
         )}
@@ -40,7 +40,7 @@ const { links } = site;
       </details>
       <details class="card faq">
         <summary>How is the hidden ground truth protected?</summary>
-        <p class="mt-2 text-sm text-muted">The test split releases candidate sets only (<code>QueryID</code>, source, candidates). The gold targets, the preferred pairs, the graded relevance and the per-query mode are withheld, and scoring runs on the leaderboard against those held-out files, so a submission is judged on labels it never sees. The opaque part of a query identifier is a keyed hash and rows are shuffled, so neither reveals a query's mode.</p>
+        <p class="mt-2 text-sm text-muted">The test split releases candidate sets only (<code>QueryID</code>, source, candidates). The reference mappings, the sampled targets, the graded relevance and the per-query mode are withheld, and scoring runs on the leaderboard against those held-out files, so a submission is judged on labels it never sees. The opaque part of a query identifier is a keyed hash and rows are shuffled, so neither reveals a query's mode.</p>
       </details>
       <details class="card faq">
         <summary>Will my local score match the leaderboard?</summary>

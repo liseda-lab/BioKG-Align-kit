@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import BarChart from '../components/BarChart.astro';
 import { METRIC, docHref, site, withBase } from '../config';
+import paired from '../data/paired.json';
 import { SYSTEMS } from '../data/content';
 import { BASELINE_TASKS, HIDDEN_COUNT, SHOWN, axisFor, capitalise, inWords, listOf, type Cell, type Sys } from '../lib/baselines';
 
@@ -9,6 +10,10 @@ import { BASELINE_TASKS, HIDDEN_COUNT, SHOWN, axisFor, capitalise, inWords, list
 // the best-in-column marks included, is computed over them.
 const tasks = BASELINE_TASKS;
 const systems = SHOWN;
+if (site.datasetRevision !== 'data-' + paired.digest) throw new Error('Paired results and dataset revision differ.');
+const rows = paired.models.filter(m => systems.some(s => s.id === m.id));
+const pct = (cell: number[]) => cell.map(n => n.toFixed(2)).join(' ± ');
+const rotate = rows.find(m => m.id === 'rotate');
 
 // LogMap returned no mappings for one task (its run did not finish within the
 // time limit). It is ranked on the three-task macro like every other system; the
@@ -25,11 +30,11 @@ const macroCell = (s: Sys, metric: string): Cell => (s.macro as Record<string, C
 const taskCell = (s: Sys, task: string, metric: string): Cell => (s.tasks as Record<string, Record<string, Cell>>)[task][metric];
 const f4 = (x: number) => x.toFixed(4);
 const cols = [
-  { key: 'preferred_typed_mrr', label: 'Pref. Typed MRR', full: METRIC.primary },
+  { key: 'preferred_typed_mrr', label: 'Typed MRR', full: METRIC.primary },
   { key: 'hierarchy_aware_typed_ndcg_at_10', label: METRIC.secondaryShort, full: METRIC.secondary },
-  { key: 'preferred_typed_hits_at_1', label: 'Hits@1', full: 'Preferred Typed Hits@1' },
-  { key: 'preferred_typed_hits_at_5', label: 'Hits@5', full: 'Preferred Typed Hits@5' },
-  { key: 'preferred_typed_hits_at_10', label: 'Hits@10', full: 'Preferred Typed Hits@10' },
+  { key: 'preferred_typed_hits_at_1', label: 'Hits@1', full: 'Typed Hits@1' },
+  { key: 'preferred_typed_hits_at_5', label: 'Hits@5', full: 'Typed Hits@5' },
+  { key: 'preferred_typed_hits_at_10', label: 'Hits@10', full: 'Typed Hits@10' },
 ];
 const best = Object.fromEntries(cols.map((c) => [c.key, Math.max(...systems.map((s) => (s.macro as Record<string, Cell>)[c.key].mean))]));
 const bestTask = (metric: string, t: string) => Math.max(...systems.map((s) => (s.tasks as Record<string, Record<string, Cell>>)[t][metric].mean));
@@ -161,6 +166,50 @@ const chartText = chartRows.map((r) => `${r.label}${r.sub ? ` (${r.sub})` : ''} 
         </p>
       )}
     </div>
+
+    {rows.length > 0 && <>
+      <h2 id="paired" class="mt-12 text-2xl">Equivalence and subsumption</h2>
+      <p class="mt-3 max-w-3xl text-muted">
+        We paired {paired.pairs.toLocaleString('en-GB')} subsumption queries with equivalence queries for
+        the same source class and target ontology. The candidate sets can differ. Hits@1 counts a query
+        when the highest-ranked mapping matches both a reference target class and its relation.
+      </p>
+      <div class="table-scroll mt-4" tabindex="0" role="region" aria-label="Paired test results by model">
+        <table class="data-table">
+          <caption>Paired test queries. Each ontology pair has equal weight. Values are percentages, reported as the mean ± sample standard deviation over three runs.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col" class="num">Equivalence Hits@1</th>
+              <th scope="col" class="num">Subsumption Hits@1</th>
+              <th scope="col" class="num">Relation accuracy given target</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(m => (
+              <tr>
+                <th scope="row">{SYSTEMS[m.id].label}</th>
+                <td class="num">{pct(m.equivalence)}</td>
+                <td class="num">{pct(m.subsumption)}</td>
+                <td class="num">{pct(m.relation)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 max-w-3xl text-sm text-muted">
+        The last column measures relation prediction separately on subsumption queries. For each reference
+        target class, we select the relation with the highest score. We then compute the proportion of
+        reference targets with the correct relation in each query and average over queries. This analysis
+        uses the submitted scores and has no effect on the leaderboard.
+      </p>
+      {rotate && <p class="mt-3 max-w-3xl text-sm text-muted">
+        To check whether having several reference mappings explains RotatE’s higher Hits@1 on subsumption
+        queries, we repeated the comparison on the {paired.single.toLocaleString('en-GB')} pairs in which each
+        query had one reference mapping. RotatE still achieved higher Hits@1 on subsumption queries
+        ({rotate.single_sub[0].toFixed(2)}%) than on equivalence queries ({rotate.single_eq[0].toFixed(2)}%).
+      </p>}
+    </>}
 
     <h2 class="mt-12 text-2xl">Per task</h2>
     {[cols[0], cols[1]].map((c) => (

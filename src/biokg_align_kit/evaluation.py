@@ -69,6 +69,18 @@ def validate_evaluation_set(
         gains = graded.get(query_id, {})
         if gains.get(pair) != 1.0:
             add("preferred_gain_not_one", f"{query_id}: preferred pair {pair!r} has graded gain {gains.get(pair)!r}, expected 1.0")
+        gold = answers[query_id]
+        equivalents = {a for a in gold if a[1] == "equivalent"}
+        if equivalents != ({pair} if relation == "equivalent" else set()):
+            add("inconsistent_mode", f"{query_id}: unexpected equivalence answers")
+        for t,h in gold:
+            if t not in query.candidates or h not in relation_set:
+                add("invalid_answer", f"{query_id}: invalid candidate mapping {(t,h)!r}")
+        if relation != "equivalent":
+            if gold != {a for a,v in gains.items() if v == 1.0}:
+                add("direct_gain_mismatch", f"{query_id}: full-gain mappings must equal the direct answers")
+        elif any(h == "equivalent" and (t,h) != pair for t,h in gains):
+            add("extra_equivalence", f"{query_id}: extra graded equivalence")
         row = metadata.get(query_id)
         if row is None:
             add("missing_metadata", f"{query_id}: no query_metadata row")

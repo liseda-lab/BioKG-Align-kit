@@ -9,7 +9,7 @@
         } catch (e) {}
       })();
     </script><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0c6a52" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)"><title>Building with the kit | BioKG-Align</title><meta name="description" content="Worked workflows from first run to a validated submission, and the baseline results. Part of the BioKG-Align starting kit's documentation."><link rel="canonical" href="https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/building_with_kit/"><meta property="og:title" content="Building with the kit"><meta property="og:description" content="Worked workflows from first run to a validated submission, and the baseline results. Part of the BioKG-Align starting kit's documentation."><meta property="og:type" content="website"><meta property="og:locale" content="en_GB"><meta property="og:site_name" content="BioKG-Align"><meta property="og:url" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/building_with_kit/"><meta property="og:image" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png"><meta property="og:image:alt" content="BioKG-Align wordmark with the line &#34;Biomedical ontology alignment as typed link prediction&#34; beside a small graph of five linked nodes."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Building with the kit"><meta name="twitter:description" content="Worked workflows from first run to a validated submission, and the baseline results. Part of the BioKG-Align starting kit's documentation."><meta name="twitter:image" content="https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png"><meta name="twitter:image:alt" content="BioKG-Align wordmark with the line &#34;Biomedical ontology alignment as typed link prediction&#34; beside a small graph of five linked nodes."><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Building with the kit | BioKG-Align","description":"Worked workflows from first run to a validated submission, and the baseline results. Part of the BioKG-Align starting kit's documentation.","url":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/documentation/building_with_kit/","image":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/assets/brand/og-card.png","isPartOf":{"@type":"WebSite","name":"BioKG-Align","url":"https://biokg-align.lasige.di.ciencias.ulisboa.pt/"}}</script><link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/_astro/_id_.CQlRs0BK.css">
-<link rel="stylesheet" href="/_astro/_id_.DTeXnA8s.css"></head> <body class="flex min-h-screen flex-col"> <a class="skip-link" href="#main">Skip to content</a> <header class="sticky top-0 z-50 border-b border-line bg-bg/90 backdrop-blur"> <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3"> <a href="/" class="mr-auto no-underline" aria-label="BioKG-Align home"><span class="inline-flex items-center gap-2 font-display text-[1.18rem] font-semibold text-ink"> <svg class="text-accent" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false"> <path d="M16 15 8 8M16 15l8-7M16 15v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path> <circle cx="8" cy="8" r="3" fill="currentColor"></circle> <circle cx="24" cy="8" r="3" fill="currentColor"></circle> <circle cx="16" cy="25" r="3" fill="currentColor"></circle> <circle cx="16" cy="15" r="2.4" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"></circle> </svg>
+<link rel="stylesheet" href="/_astro/_id_.OxIvYmHt.css"></head> <body class="flex min-h-screen flex-col"> <a class="skip-link" href="#main">Skip to content</a> <header class="sticky top-0 z-50 border-b border-line bg-bg/90 backdrop-blur"> <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3"> <a href="/" class="mr-auto no-underline" aria-label="BioKG-Align home"><span class="inline-flex items-center gap-2 font-display text-[1.18rem] font-semibold text-ink"> <svg class="text-accent" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false"> <path d="M16 15 8 8M16 15l8-7M16 15v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path> <circle cx="8" cy="8" r="3" fill="currentColor"></circle> <circle cx="24" cy="8" r="3" fill="currentColor"></circle> <circle cx="16" cy="25" r="3" fill="currentColor"></circle> <circle cx="16" cy="15" r="2.4" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"></circle> </svg>
 BioKG-Align
 </span></a> <nav class="hidden items-center gap-5 text-sm font-medium lg:flex" aria-label="Primary"> <a href="/task/" class="nav-link">Task</a><a href="/data/" class="nav-link">Data</a><a href="/participate/" class="nav-link">Participate</a><a href="/baselines/" class="nav-link">Baselines</a><a href="/leaderboard/" class="nav-link">Leaderboard</a><a href="/documentation/" class="nav-link" aria-current="true">Documentation</a><a href="/faq/" class="nav-link">FAQ</a> </nav> <a class="btn btn-sm btn-primary hidden text-sm sm:inline-flex" href="https://github.com/liseda-lab/BioKG-Align-kit">Starting kit<span class="sr-only"> on GitHub</span> <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg> </a> <button id="theme-toggle" type="button" hidden aria-label="Switch to dark theme" class="grid h-10 w-10 cursor-pointer place-items-center rounded-lg border border-line-strong text-ink hover:bg-surface-2"> <svg class="icon-moon h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path></svg> <svg class="icon-sun h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"></path></svg> </button> <details class="nav-menu relative lg:hidden"> <summary class="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-lg border border-line-strong text-ink" aria-label="Menu"> <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg> </summary> <nav class="absolute right-0 mt-2 flex w-60 flex-col gap-1 rounded-xl border border-line bg-surface p-3 text-sm font-medium shadow-lg" aria-label="Primary (menu)"> <a href="/task/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Task</a><a href="/data/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Data</a><a href="/participate/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Participate</a><a href="/baselines/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Baselines</a><a href="/leaderboard/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">Leaderboard</a><a href="/documentation/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2" aria-current="true">Documentation</a><a href="/faq/" class="rounded-md px-2 py-1.5 text-ink no-underline hover:bg-surface-2">FAQ</a> <a class="btn btn-sm btn-primary mt-2 justify-center text-sm" href="https://github.com/liseda-lab/BioKG-Align-kit">Starting kit on GitHub</a> </nav> </details> </div> </header> <main id="main" tabindex="-1" class="flex-1">  <div class="mx-auto grid max-w-6xl gap-x-10 px-4 py-10 md:py-14 lg:grid-cols-[13.5rem_minmax(0,1fr)] xl:grid-cols-[13.5rem_minmax(0,1fr)_12rem]"> <aside class="lg:sticky lg:top-24 lg:self-start"> <details class="card mb-6 lg:hidden"> <summary class="cursor-pointer font-semibold text-ink">Documentation pages</summary> <nav class="docs-nav mt-3" aria-label="Documentation pages"> <a href="/documentation/">Overview</a> <a href="/documentation/building_with_kit/" aria-current="page">Building with the kit</a><a href="/documentation/submission_format/">Submission format</a><a href="/documentation/submission_scoring/">Submission scoring</a><a href="/documentation/metric_families/">Metric families</a><a href="/documentation/graded_relevance/">Graded relevance</a><a href="/documentation/pool_model/">Pool model</a><a href="/documentation/data_card/">Data card</a> </nav> </details> <nav class="docs-nav hidden lg:block" aria-label="Documentation"> <p class="mb-2 px-3 font-mono text-xs uppercase tracking-wider text-muted">Documentation</p> <a href="/documentation/">Overview</a> <a href="/documentation/building_with_kit/" aria-current="page">Building with the kit</a><a href="/documentation/submission_format/">Submission format</a><a href="/documentation/submission_scoring/">Submission scoring</a><a href="/documentation/metric_families/">Metric families</a><a href="/documentation/graded_relevance/">Graded relevance</a><a href="/documentation/pool_model/">Pool model</a><a href="/documentation/data_card/">Data card</a> </nav> </aside> <article class="min-w-0"> <span class="eyebrow">Kit 0.4.0 · release v0.4.0</span> <h1 class="mt-3 text-3xl md:text-4xl">Building with the kit</h1> <div class="prose mt-8"> <p>Typical end-to-end workflows for the participant journey, in increasing order of involvement, followed
 by the organisers’ baseline results. Commands call the installed entry point <code>biokg-align-kit</code>; without
@@ -174,13 +174,14 @@ reachability / the full released closure over the public train mappings (weight 
 validation MRR; this build selected α = 0 for both, so both rank exactly as <code>text_ranker_minilm</code>);</li>
 <li><code>cross_encoder_minilm</code> — fine-tuned ms-marco-MiniLM-L-12-v2 with a three-relation head.</li>
 </ul>
+<p>Both trained text models use the single sampled mapping for the training loss and validation checkpoint selection. The benchmark scores the resulting predictions against every reference mapping in the candidate set.</p>
 <h3 id="v040-macro-across-tasks-private-test-gold">v0.4.0, macro across tasks, private test gold</h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table class="table-wide">
 <thead>
 <tr>
 <th>System</th>
 <th>Runs</th>
-<th>Pref. Typed MRR</th>
+<th>Typed MRR</th>
 <th>H-nDCG@10</th>
 <th>H@1</th>
 <th>H@5</th>
@@ -191,119 +192,119 @@ validation MRR; this build selected α = 0 for both, so both rank exactly as <co
 <tr>
 <td><code>random</code></td>
 <td>3</td>
-<td>0.0376 ± 0.0012</td>
-<td>0.0445 ± 0.0008</td>
-<td>0.0071 ± 0.0013</td>
-<td>0.0336 ± 0.0017</td>
-<td>0.0676 ± 0.0009</td>
+<td>0.0426 ± 0.0012</td>
+<td>0.0460 ± 0.0006</td>
+<td>0.0091 ± 0.0013</td>
+<td>0.0414 ± 0.0019</td>
+<td>0.0801 ± 0.0002</td>
 </tr>
 <tr>
 <td><code>exact_lexical</code></td>
 <td>1 (det.)</td>
-<td>0.0599</td>
-<td>0.0497</td>
+<td>0.0624</td>
+<td>0.0510</td>
 <td>0.0357</td>
-<td>0.0543</td>
-<td>0.0806</td>
+<td>0.0586</td>
+<td>0.0906</td>
 </tr>
 <tr>
 <td><code>hybrid_lexical</code></td>
 <td>1 (det.)</td>
-<td>0.4030</td>
-<td>0.3647</td>
+<td>0.4055</td>
+<td>0.3662</td>
 <td>0.3342</td>
-<td>0.4773</td>
-<td>0.5376</td>
+<td>0.4849</td>
+<td>0.5476</td>
 </tr>
 <tr>
 <td><code>word_embedding_based</code></td>
 <td>1 (det.)</td>
-<td>0.4123</td>
-<td>0.3652</td>
+<td>0.4157</td>
+<td>0.3674</td>
 <td>0.3397</td>
-<td>0.4826</td>
-<td>0.5554</td>
+<td>0.4923</td>
+<td>0.5709</td>
 </tr>
 <tr>
 <td><code>transe</code></td>
 <td>3</td>
-<td>0.0837 ± 0.0039</td>
-<td>0.0728 ± 0.0133</td>
-<td>0.0241 ± 0.0019</td>
-<td>0.1026 ± 0.0062</td>
-<td>0.1833 ± 0.0113</td>
+<td>0.0864 ± 0.0042</td>
+<td>0.0739 ± 0.0134</td>
+<td>0.0245 ± 0.0020</td>
+<td>0.1070 ± 0.0066</td>
+<td>0.1924 ± 0.0125</td>
 </tr>
 <tr>
 <td><code>distmult</code></td>
 <td>3</td>
-<td>0.0925 ± 0.0029</td>
-<td>0.1433 ± 0.0003</td>
-<td>0.0218 ± 0.0023</td>
-<td>0.1213 ± 0.0033</td>
-<td>0.2276 ± 0.0036</td>
+<td>0.1011 ± 0.0022</td>
+<td>0.1468 ± 0.0002</td>
+<td>0.0277 ± 0.0016</td>
+<td>0.1347 ± 0.0028</td>
+<td>0.2444 ± 0.0029</td>
 </tr>
 <tr>
 <td><code>complex</code></td>
 <td>3</td>
-<td>0.0893 ± 0.0008</td>
-<td>0.1013 ± 0.0012</td>
-<td>0.0289 ± 0.0008</td>
-<td>0.1210 ± 0.0012</td>
-<td>0.1973 ± 0.0025</td>
+<td>0.0933 ± 0.0005</td>
+<td>0.1030 ± 0.0011</td>
+<td>0.0300 ± 0.0006</td>
+<td>0.1279 ± 0.0015</td>
+<td>0.2103 ± 0.0023</td>
 </tr>
 <tr>
 <td><code>rotate</code></td>
 <td>3</td>
-<td>0.1840 ± 0.0037</td>
-<td>0.1937 ± 0.0049</td>
-<td>0.1061 ± 0.0022</td>
-<td>0.2453 ± 0.0078</td>
-<td>0.3227 ± 0.0052</td>
+<td>0.1924 ± 0.0037</td>
+<td>0.1979 ± 0.0050</td>
+<td>0.1117 ± 0.0019</td>
+<td>0.2578 ± 0.0078</td>
+<td>0.3382 ± 0.0048</td>
 </tr>
 <tr>
 <td><code>logmap</code>‡</td>
 <td>1 (det.)</td>
-<td>0.2807 [0.3983]</td>
-<td>0.1622 [0.2210]</td>
+<td>0.2832 [0.4010]</td>
+<td>0.1635 [0.2224]</td>
 <td>0.2586 [0.3817]</td>
-<td>0.2795 [0.3971]</td>
-<td>0.3010 [0.4079]</td>
+<td>0.2838 [0.4013]</td>
+<td>0.3110 [0.4192]</td>
 </tr>
 <tr>
 <td><code>text_ranker_minilm</code></td>
 <td>3</td>
-<td>0.6609 ± 0.0023</td>
-<td>0.5854 ± 0.0015</td>
-<td>0.5673 ± 0.0029</td>
-<td>0.7693 ± 0.0024</td>
-<td>0.8382 ± 0.0010</td>
+<td>0.6753 ± 0.0019</td>
+<td>0.5946 ± 0.0018</td>
+<td>0.5790 ± 0.0020</td>
+<td>0.7900 ± 0.0029</td>
+<td>0.8573 ± 0.0017</td>
 </tr>
 <tr>
 <td><code>text_ranker_minilm_reach</code></td>
 <td>3</td>
-<td>0.6609 ± 0.0023</td>
-<td>0.5854 ± 0.0015</td>
-<td>0.5673 ± 0.0029</td>
-<td>0.7693 ± 0.0024</td>
-<td>0.8382 ± 0.0010</td>
+<td>0.6753 ± 0.0019</td>
+<td>0.5946 ± 0.0018</td>
+<td>0.5790 ± 0.0020</td>
+<td>0.7900 ± 0.0029</td>
+<td>0.8573 ± 0.0017</td>
 </tr>
 <tr>
 <td><code>text_ranker_minilm_closure</code></td>
 <td>3</td>
-<td>0.6609 ± 0.0023</td>
-<td>0.5854 ± 0.0015</td>
-<td>0.5673 ± 0.0029</td>
-<td>0.7693 ± 0.0024</td>
-<td>0.8382 ± 0.0010</td>
+<td>0.6753 ± 0.0019</td>
+<td>0.5946 ± 0.0018</td>
+<td>0.5790 ± 0.0020</td>
+<td>0.7900 ± 0.0029</td>
+<td>0.8573 ± 0.0017</td>
 </tr>
 <tr>
 <td><code>cross_encoder_minilm</code></td>
 <td>3</td>
-<td>0.7711 ± 0.0036</td>
-<td>0.7195 ± 0.0052</td>
-<td>0.7004 ± 0.0041</td>
-<td>0.8551 ± 0.0042</td>
-<td>0.9061 ± 0.0032</td>
+<td>0.7910 ± 0.0033</td>
+<td>0.7339 ± 0.0051</td>
+<td>0.7226 ± 0.0039</td>
+<td>0.8735 ± 0.0039</td>
+<td>0.9190 ± 0.0032</td>
 </tr>
 </tbody>
 </table></div>
@@ -318,20 +319,20 @@ systems learn the relation as well as the target.</p>
 <thead>
 <tr>
 <th>Baseline</th>
-<th align="right">Pref. Typed MRR</th>
+<th align="right">Typed MRR</th>
 <th align="right">H-nDCG@10</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>random</code></td>
-<td align="right">0.0372</td>
-<td align="right">0.0459</td>
+<td align="right">0.0432</td>
+<td align="right">0.0478</td>
 </tr>
 <tr>
 <td><code>hybrid_lexical</code></td>
-<td align="right">0.4014</td>
-<td align="right">0.3613</td>
+<td align="right">0.4043</td>
+<td align="right">0.3634</td>
 </tr>
 </tbody>
 </table></div>
@@ -347,7 +348,7 @@ seeded scores). The metric implementation is the same code path. To reproduce th
 <tr>
 <th>System</th>
 <th>Runs</th>
-<th>Pref. Typed MRR</th>
+<th>Typed MRR</th>
 <th>H-nDCG@10</th>
 <th>H@1</th>
 <th>H@5</th>
@@ -358,119 +359,119 @@ seeded scores). The metric implementation is the same code path. To reproduce th
 <tr>
 <td><code>random</code></td>
 <td>3</td>
-<td>0.0391 ± 0.0017</td>
-<td>0.0468 ± 0.0016</td>
-<td>0.0082 ± 0.0019</td>
-<td>0.0356 ± 0.0027</td>
-<td>0.0705 ± 0.0028</td>
+<td>0.0441 ± 0.0020</td>
+<td>0.0480 ± 0.0012</td>
+<td>0.0104 ± 0.0023</td>
+<td>0.0429 ± 0.0030</td>
+<td>0.0825 ± 0.0018</td>
 </tr>
 <tr>
 <td><code>exact_lexical</code></td>
 <td>1 (det.)</td>
-<td>0.1088</td>
-<td>0.0821</td>
+<td>0.1108</td>
+<td>0.0833</td>
 <td>0.0903</td>
-<td>0.1011</td>
-<td>0.1152</td>
+<td>0.1039</td>
+<td>0.1245</td>
 </tr>
 <tr>
 <td><code>hybrid_lexical</code></td>
 <td>1 (det.)</td>
-<td>0.4106</td>
-<td>0.3697</td>
+<td>0.4151</td>
+<td>0.3722</td>
 <td>0.3335</td>
-<td>0.4973</td>
-<td>0.5645</td>
+<td>0.5119</td>
+<td>0.5813</td>
 </tr>
 <tr>
 <td><code>word_embedding_based</code></td>
 <td>1 (det.)</td>
-<td>0.4266</td>
-<td>0.3850</td>
+<td>0.4320</td>
+<td>0.3889</td>
 <td>0.3406</td>
-<td>0.5152</td>
-<td>0.6033</td>
+<td>0.5323</td>
+<td>0.6288</td>
 </tr>
 <tr>
 <td><code>transe</code></td>
 <td>3</td>
-<td>0.0771 ± 0.0045</td>
-<td>0.0625 ± 0.0130</td>
-<td>0.0225 ± 0.0029</td>
-<td>0.0951 ± 0.0078</td>
-<td>0.1606 ± 0.0090</td>
+<td>0.0799 ± 0.0043</td>
+<td>0.0637 ± 0.0131</td>
+<td>0.0228 ± 0.0028</td>
+<td>0.1001 ± 0.0063</td>
+<td>0.1710 ± 0.0093</td>
 </tr>
 <tr>
 <td><code>distmult</code></td>
 <td>3</td>
-<td>0.0871 ± 0.0004</td>
-<td>0.1439 ± 0.0038</td>
-<td>0.0201 ± 0.0029</td>
-<td>0.1161 ± 0.0080</td>
-<td>0.2103 ± 0.0115</td>
+<td>0.0979 ± 0.0023</td>
+<td>0.1476 ± 0.0045</td>
+<td>0.0279 ± 0.0018</td>
+<td>0.1309 ± 0.0079</td>
+<td>0.2296 ± 0.0135</td>
 </tr>
 <tr>
 <td><code>complex</code></td>
 <td>3</td>
-<td>0.0895 ± 0.0008</td>
-<td>0.1046 ± 0.0005</td>
-<td>0.0249 ± 0.0011</td>
-<td>0.1245 ± 0.0046</td>
-<td>0.2110 ± 0.0018</td>
+<td>0.0939 ± 0.0012</td>
+<td>0.1064 ± 0.0006</td>
+<td>0.0259 ± 0.0008</td>
+<td>0.1323 ± 0.0059</td>
+<td>0.2254 ± 0.0018</td>
 </tr>
 <tr>
 <td><code>rotate</code></td>
 <td>3</td>
-<td>0.1994 ± 0.0081</td>
-<td>0.1968 ± 0.0062</td>
-<td>0.1161 ± 0.0057</td>
-<td>0.2712 ± 0.0163</td>
-<td>0.3481 ± 0.0123</td>
+<td>0.2099 ± 0.0076</td>
+<td>0.2018 ± 0.0059</td>
+<td>0.1232 ± 0.0051</td>
+<td>0.2867 ± 0.0161</td>
+<td>0.3669 ± 0.0103</td>
 </tr>
 <tr>
 <td><code>logmap</code></td>
 <td>1 (det.)</td>
-<td>0.4172</td>
-<td>0.2365</td>
+<td>0.4193</td>
+<td>0.2377</td>
 <td>0.4008</td>
-<td>0.4159</td>
-<td>0.4271</td>
+<td>0.4187</td>
+<td>0.4363</td>
 </tr>
 <tr>
 <td><code>text_ranker_minilm</code></td>
 <td>3</td>
-<td>0.5862 ± 0.0044</td>
-<td>0.5338 ± 0.0042</td>
-<td>0.4773 ± 0.0055</td>
-<td>0.7108 ± 0.0058</td>
-<td>0.8004 ± 0.0030</td>
+<td>0.6048 ± 0.0038</td>
+<td>0.5461 ± 0.0041</td>
+<td>0.4919 ± 0.0045</td>
+<td>0.7385 ± 0.0064</td>
+<td>0.8249 ± 0.0038</td>
 </tr>
 <tr>
 <td><code>text_ranker_minilm_reach</code></td>
 <td>3</td>
-<td>0.5862 ± 0.0044</td>
-<td>0.5338 ± 0.0042</td>
-<td>0.4773 ± 0.0055</td>
-<td>0.7108 ± 0.0058</td>
-<td>0.8004 ± 0.0030</td>
+<td>0.6048 ± 0.0038</td>
+<td>0.5461 ± 0.0041</td>
+<td>0.4919 ± 0.0045</td>
+<td>0.7385 ± 0.0064</td>
+<td>0.8249 ± 0.0038</td>
 </tr>
 <tr>
 <td><code>text_ranker_minilm_closure</code></td>
 <td>3</td>
-<td>0.5862 ± 0.0044</td>
-<td>0.5338 ± 0.0042</td>
-<td>0.4773 ± 0.0055</td>
-<td>0.7108 ± 0.0058</td>
-<td>0.8004 ± 0.0030</td>
+<td>0.6048 ± 0.0038</td>
+<td>0.5461 ± 0.0041</td>
+<td>0.4919 ± 0.0045</td>
+<td>0.7385 ± 0.0064</td>
+<td>0.8249 ± 0.0038</td>
 </tr>
 <tr>
 <td><code>cross_encoder_minilm</code></td>
 <td>3</td>
-<td>0.7333 ± 0.0055</td>
-<td>0.6803 ± 0.0084</td>
-<td>0.6526 ± 0.0072</td>
-<td>0.8323 ± 0.0041</td>
-<td>0.8914 ± 0.0034</td>
+<td>0.7581 ± 0.0057</td>
+<td>0.6969 ± 0.0085</td>
+<td>0.6803 ± 0.0078</td>
+<td>0.8545 ± 0.0033</td>
+<td>0.9063 ± 0.0034</td>
 </tr>
 </tbody>
 </table></div>
@@ -480,7 +481,7 @@ seeded scores). The metric implementation is the same code path. To reproduce th
 <tr>
 <th>System</th>
 <th>Runs</th>
-<th>Pref. Typed MRR</th>
+<th>Typed MRR</th>
 <th>H-nDCG@10</th>
 <th>H@1</th>
 <th>H@5</th>
@@ -491,119 +492,119 @@ seeded scores). The metric implementation is the same code path. To reproduce th
 <tr>
 <td><code>random</code></td>
 <td>3</td>
-<td>0.0365 ± 0.0016</td>
-<td>0.0418 ± 0.0005</td>
-<td>0.0066 ± 0.0021</td>
-<td>0.0314 ± 0.0018</td>
-<td>0.0649 ± 0.0005</td>
+<td>0.0399 ± 0.0016</td>
+<td>0.0428 ± 0.0003</td>
+<td>0.0080 ± 0.0020</td>
+<td>0.0366 ± 0.0023</td>
+<td>0.0735 ± 0.0011</td>
 </tr>
 <tr>
 <td><code>exact_lexical</code></td>
 <td>1 (det.)</td>
-<td>0.0455</td>
-<td>0.0446</td>
+<td>0.0475</td>
+<td>0.0457</td>
 <td>0.0125</td>
-<td>0.0443</td>
-<td>0.0872</td>
+<td>0.0488</td>
+<td>0.0946</td>
 </tr>
 <tr>
 <td><code>hybrid_lexical</code></td>
 <td>1 (det.)</td>
-<td>0.3865</td>
-<td>0.3598</td>
+<td>0.3876</td>
+<td>0.3607</td>
 <td>0.3086</td>
-<td>0.4734</td>
-<td>0.5495</td>
+<td>0.4768</td>
+<td>0.5540</td>
 </tr>
 <tr>
 <td><code>word_embedding_based</code></td>
 <td>1 (det.)</td>
-<td>0.3619</td>
-<td>0.3145</td>
+<td>0.3632</td>
+<td>0.3151</td>
 <td>0.2864</td>
-<td>0.4325</td>
-<td>0.5079</td>
+<td>0.4360</td>
+<td>0.5136</td>
 </tr>
 <tr>
 <td><code>transe</code></td>
 <td>3</td>
-<td>0.0890 ± 0.0028</td>
-<td>0.0742 ± 0.0113</td>
-<td>0.0276 ± 0.0010</td>
-<td>0.1099 ± 0.0039</td>
-<td>0.1966 ± 0.0110</td>
+<td>0.0908 ± 0.0032</td>
+<td>0.0749 ± 0.0114</td>
+<td>0.0278 ± 0.0011</td>
+<td>0.1130 ± 0.0046</td>
+<td>0.2033 ± 0.0117</td>
 </tr>
 <tr>
 <td><code>distmult</code></td>
 <td>3</td>
-<td>0.0897 ± 0.0043</td>
-<td>0.1371 ± 0.0028</td>
-<td>0.0172 ± 0.0021</td>
-<td>0.1168 ± 0.0093</td>
-<td>0.2277 ± 0.0119</td>
+<td>0.0961 ± 0.0040</td>
+<td>0.1400 ± 0.0025</td>
+<td>0.0216 ± 0.0015</td>
+<td>0.1279 ± 0.0086</td>
+<td>0.2397 ± 0.0124</td>
 </tr>
 <tr>
 <td><code>complex</code></td>
 <td>3</td>
-<td>0.0785 ± 0.0014</td>
-<td>0.0814 ± 0.0021</td>
-<td>0.0253 ± 0.0018</td>
-<td>0.0982 ± 0.0004</td>
-<td>0.1696 ± 0.0054</td>
+<td>0.0816 ± 0.0015</td>
+<td>0.0828 ± 0.0020</td>
+<td>0.0263 ± 0.0019</td>
+<td>0.1034 ± 0.0006</td>
+<td>0.1798 ± 0.0044</td>
 </tr>
 <tr>
 <td><code>rotate</code></td>
 <td>3</td>
-<td>0.1706 ± 0.0026</td>
-<td>0.1702 ± 0.0038</td>
-<td>0.0966 ± 0.0013</td>
-<td>0.2249 ± 0.0061</td>
-<td>0.3017 ± 0.0063</td>
+<td>0.1780 ± 0.0030</td>
+<td>0.1738 ± 0.0044</td>
+<td>0.1024 ± 0.0020</td>
+<td>0.2348 ± 0.0063</td>
+<td>0.3127 ± 0.0056</td>
 </tr>
 <tr>
 <td><code>logmap</code></td>
 <td>1 (det.)</td>
-<td>0.0455</td>
-<td>0.0446</td>
+<td>0.0475</td>
+<td>0.0457</td>
 <td>0.0125</td>
-<td>0.0443</td>
-<td>0.0872</td>
+<td>0.0488</td>
+<td>0.0946</td>
 </tr>
 <tr>
 <td><code>text_ranker_minilm</code></td>
 <td>3</td>
-<td>0.7138 ± 0.0019</td>
-<td>0.6315 ± 0.0041</td>
-<td>0.6277 ± 0.0021</td>
-<td>0.8162 ± 0.0023</td>
-<td>0.8730 ± 0.0010</td>
+<td>0.7237 ± 0.0017</td>
+<td>0.6372 ± 0.0041</td>
+<td>0.6367 ± 0.0014</td>
+<td>0.8287 ± 0.0033</td>
+<td>0.8837 ± 0.0019</td>
 </tr>
 <tr>
 <td><code>text_ranker_minilm_reach</code></td>
 <td>3</td>
-<td>0.7138 ± 0.0019</td>
-<td>0.6315 ± 0.0041</td>
-<td>0.6277 ± 0.0021</td>
-<td>0.8162 ± 0.0023</td>
-<td>0.8730 ± 0.0010</td>
+<td>0.7237 ± 0.0017</td>
+<td>0.6372 ± 0.0041</td>
+<td>0.6367 ± 0.0014</td>
+<td>0.8287 ± 0.0033</td>
+<td>0.8837 ± 0.0019</td>
 </tr>
 <tr>
 <td><code>text_ranker_minilm_closure</code></td>
 <td>3</td>
-<td>0.7138 ± 0.0019</td>
-<td>0.6315 ± 0.0041</td>
-<td>0.6277 ± 0.0021</td>
-<td>0.8162 ± 0.0023</td>
-<td>0.8730 ± 0.0010</td>
+<td>0.7237 ± 0.0017</td>
+<td>0.6372 ± 0.0041</td>
+<td>0.6367 ± 0.0014</td>
+<td>0.8287 ± 0.0033</td>
+<td>0.8837 ± 0.0019</td>
 </tr>
 <tr>
 <td><code>cross_encoder_minilm</code></td>
 <td>3</td>
-<td>0.8063 ± 0.0043</td>
-<td>0.7566 ± 0.0029</td>
-<td>0.7452 ± 0.0072</td>
-<td>0.8770 ± 0.0049</td>
-<td>0.9208 ± 0.0038</td>
+<td>0.8200 ± 0.0038</td>
+<td>0.7670 ± 0.0028</td>
+<td>0.7617 ± 0.0065</td>
+<td>0.8879 ± 0.0052</td>
+<td>0.9286 ± 0.0041</td>
 </tr>
 </tbody>
 </table></div>
@@ -613,7 +614,7 @@ seeded scores). The metric implementation is the same code path. To reproduce th
 <tr>
 <th>System</th>
 <th>Runs</th>
-<th>Pref. Typed MRR</th>
+<th>Typed MRR</th>
 <th>H-nDCG@10</th>
 <th>H@1</th>
 <th>H@5</th>
@@ -624,119 +625,119 @@ seeded scores). The metric implementation is the same code path. To reproduce th
 <tr>
 <td><code>random</code></td>
 <td>3</td>
-<td>0.0373 ± 0.0006</td>
-<td>0.0448 ± 0.0005</td>
-<td>0.0064 ± 0.0004</td>
-<td>0.0339 ± 0.0007</td>
-<td>0.0675 ± 0.0004</td>
+<td>0.0438 ± 0.0001</td>
+<td>0.0471 ± 0.0005</td>
+<td>0.0091 ± 0.0001</td>
+<td>0.0446 ± 0.0010</td>
+<td>0.0844 ± 0.0005</td>
 </tr>
 <tr>
 <td><code>exact_lexical</code></td>
 <td>1 (det.)</td>
-<td>0.0255</td>
-<td>0.0223</td>
+<td>0.0288</td>
+<td>0.0238</td>
 <td>0.0042</td>
-<td>0.0174</td>
-<td>0.0395</td>
+<td>0.0232</td>
+<td>0.0528</td>
 </tr>
 <tr>
 <td><code>hybrid_lexical</code></td>
 <td>1 (det.)</td>
-<td>0.4118</td>
-<td>0.3645</td>
+<td>0.4138</td>
+<td>0.3657</td>
 <td>0.3605</td>
-<td>0.4612</td>
-<td>0.4989</td>
+<td>0.4660</td>
+<td>0.5075</td>
 </tr>
 <tr>
 <td><code>word_embedding_based</code></td>
 <td>1 (det.)</td>
-<td>0.4486</td>
-<td>0.3962</td>
+<td>0.4518</td>
+<td>0.3980</td>
 <td>0.3922</td>
-<td>0.5001</td>
-<td>0.5550</td>
+<td>0.5085</td>
+<td>0.5703</td>
 </tr>
 <tr>
 <td><code>transe</code></td>
 <td>3</td>
-<td>0.0849 ± 0.0055</td>
-<td>0.0818 ± 0.0162</td>
-<td>0.0221 ± 0.0023</td>
-<td>0.1026 ± 0.0100</td>
-<td>0.1927 ± 0.0184</td>
+<td>0.0883 ± 0.0062</td>
+<td>0.0830 ± 0.0165</td>
+<td>0.0230 ± 0.0027</td>
+<td>0.1078 ± 0.0113</td>
+<td>0.2031 ± 0.0203</td>
 </tr>
 <tr>
 <td><code>distmult</code></td>
 <td>3</td>
-<td>0.1007 ± 0.0052</td>
-<td>0.1489 ± 0.0032</td>
-<td>0.0282 ± 0.0028</td>
-<td>0.1311 ± 0.0102</td>
-<td>0.2449 ± 0.0109</td>
+<td>0.1095 ± 0.0046</td>
+<td>0.1528 ± 0.0029</td>
+<td>0.0334 ± 0.0022</td>
+<td>0.1454 ± 0.0098</td>
+<td>0.2640 ± 0.0105</td>
 </tr>
 <tr>
 <td><code>complex</code></td>
 <td>3</td>
-<td>0.0999 ± 0.0030</td>
-<td>0.1180 ± 0.0038</td>
-<td>0.0364 ± 0.0021</td>
-<td>0.1403 ± 0.0044</td>
-<td>0.2114 ± 0.0039</td>
+<td>0.1045 ± 0.0030</td>
+<td>0.1198 ± 0.0038</td>
+<td>0.0376 ± 0.0022</td>
+<td>0.1481 ± 0.0047</td>
+<td>0.2258 ± 0.0041</td>
 </tr>
 <tr>
 <td><code>rotate</code></td>
 <td>3</td>
-<td>0.1819 ± 0.0029</td>
-<td>0.2142 ± 0.0050</td>
-<td>0.1055 ± 0.0019</td>
-<td>0.2398 ± 0.0047</td>
-<td>0.3184 ± 0.0041</td>
+<td>0.1894 ± 0.0031</td>
+<td>0.2180 ± 0.0053</td>
+<td>0.1095 ± 0.0017</td>
+<td>0.2518 ± 0.0052</td>
+<td>0.3351 ± 0.0050</td>
 </tr>
 <tr>
 <td><code>logmap</code></td>
 <td>1 (det.)</td>
-<td>0.3794</td>
-<td>0.2055</td>
+<td>0.3826</td>
+<td>0.2070</td>
 <td>0.3626</td>
-<td>0.3782</td>
-<td>0.3888</td>
+<td>0.3840</td>
+<td>0.4022</td>
 </tr>
 <tr>
 <td><code>text_ranker_minilm</code></td>
 <td>3</td>
-<td>0.6826 ± 0.0017</td>
-<td>0.5911 ± 0.0009</td>
-<td>0.5968 ± 0.0026</td>
-<td>0.7810 ± 0.0010</td>
-<td>0.8410 ± 0.0015</td>
+<td>0.6974 ± 0.0013</td>
+<td>0.6005 ± 0.0012</td>
+<td>0.6084 ± 0.0020</td>
+<td>0.8029 ± 0.0011</td>
+<td>0.8634 ± 0.0006</td>
 </tr>
 <tr>
 <td><code>text_ranker_minilm_reach</code></td>
 <td>3</td>
-<td>0.6826 ± 0.0017</td>
-<td>0.5911 ± 0.0009</td>
-<td>0.5968 ± 0.0026</td>
-<td>0.7810 ± 0.0010</td>
-<td>0.8410 ± 0.0015</td>
+<td>0.6974 ± 0.0013</td>
+<td>0.6005 ± 0.0012</td>
+<td>0.6084 ± 0.0020</td>
+<td>0.8029 ± 0.0011</td>
+<td>0.8634 ± 0.0006</td>
 </tr>
 <tr>
 <td><code>text_ranker_minilm_closure</code></td>
 <td>3</td>
-<td>0.6826 ± 0.0017</td>
-<td>0.5911 ± 0.0009</td>
-<td>0.5968 ± 0.0026</td>
-<td>0.7810 ± 0.0010</td>
-<td>0.8410 ± 0.0015</td>
+<td>0.6974 ± 0.0013</td>
+<td>0.6005 ± 0.0012</td>
+<td>0.6084 ± 0.0020</td>
+<td>0.8029 ± 0.0011</td>
+<td>0.8634 ± 0.0006</td>
 </tr>
 <tr>
 <td><code>cross_encoder_minilm</code></td>
 <td>3</td>
-<td>0.7736 ± 0.0026</td>
-<td>0.7216 ± 0.0055</td>
-<td>0.7035 ± 0.0026</td>
-<td>0.8559 ± 0.0039</td>
-<td>0.9059 ± 0.0030</td>
+<td>0.7950 ± 0.0021</td>
+<td>0.7379 ± 0.0053</td>
+<td>0.7257 ± 0.0018</td>
+<td>0.8781 ± 0.0036</td>
+<td>0.9222 ± 0.0029</td>
 </tr>
 </tbody>
 </table></div> </div> <nav class="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm" aria-label="Documentation pager"> <a href="/documentation/"><span aria-hidden="true">← </span>Overview</a> <a href="/documentation/submission_format/">Submission format<span aria-hidden="true"> →</span></a> </nav> <p class="mt-4 text-xs text-muted">

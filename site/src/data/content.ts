@@ -44,7 +44,7 @@ export const DEMO = {
       relation: 'source_subsumes_target',
       verdict: 'near',
       explanation:
-        'Melanoma is broader than cutaneous melanoma, so the source subsumes this target. Not the preferred pair, but an ontologically close neighbour: the hierarchy-aware metric awards graded credit by distance.',
+        'Melanoma is broader than cutaneous melanoma, so the source subsumes this target. For this equivalence query the hierarchy-aware metric gives partial credit according to the distance between the classes.',
     },
     {
       label: 'melanocytic nevus',

@@ -5,27 +5,16 @@ formed, what the released files show about them, and why everything is keyed by 
 
 ## Queries per source
 
-For each source entity of a task the build emits:
+An equivalence query has a single reference mapping to the retained equivalent target. If that class has an eligible direct parent or child, we also construct a subsumption query. We first sample a neighbour to build the candidate set, balancing the two directions within each ontology pair where possible. The sampled mapping is recorded in `preferred.tsv`.
 
-- an **equivalence-mode** query when the source has a canonical equivalence target in the
-  partner ontology — its preferred pair is that target with relation `equivalent`;
-- a **subsumption-mode** query when, in addition, the equivalence target has a direct parent
-  or child in the partner ontology that is not one of the source's own equivalence targets — its
-  preferred pair is one sampled direct neighbour with `source_subsumed_by_target` (parent) or
-  `source_subsumes_target` (child). The sampling is done **per task**, with the directions
-  balanced within each task, so a source that is equivalent in two tasks and has an eligible
-  neighbour in each gets a subsumption-mode query in both;
-- for a source with several reference mappings and no equivalence: one single-gold query per
-  mapping, with the other mappings' targets excluded from each query's pool.
-
-Every query has exactly one preferred (target, relation) pair.
+For a subsumption query, `answers.tsv` includes every eligible direct neighbour present in the candidate set. A parent requires `source_subsumed_by_target` and a child requires `source_subsumes_target`. We exclude roots and targets proposed as equivalent to the source. The relation is evaluated with the target it belongs to. For a source with only curated subsumptions, each mapping has its own query.
 
 ## The pools of one source's queries differ
 
 The two queries of a source are built from **different** 50-candidate pools: the
 subsumption-mode pool excludes the equivalence target, and the equivalence-mode pool excludes
 the sampled subsumption target (it is a known positive of the source). Both pools contain the
-gold target, a structural tier (hierarchical neighbours of the preferred target), and lexical,
+sampled target, a structural tier (hierarchical neighbours of that target), and lexical,
 semantic-rerank and random tiers.
 
 ## What the released files show
