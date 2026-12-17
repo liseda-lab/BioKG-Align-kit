@@ -86,9 +86,9 @@ const lasige = 'LASIGE, Faculdade de Ciências, Universidade de Lisboa, Portugal
 const city = "City St George's, University of London, UK";
 export const ORGANISERS = [
   { name: 'Pedro Giesteira Cotovio', role: 'PhD Candidate', affiliations: [lasige, city] },
-  { name: 'Jon Dilworth', role: 'Research Assistant', affiliations: [city, 'The University of Manchester, UK'] },
-  { name: 'Ernesto Jiménez-Ruiz', role: 'Senior Researcher in Artificial Intelligence', affiliations: [city] },
-  { name: 'Cátia Pesquita', role: 'Professor in Data Science and Artificial Intelligence', affiliations: [lasige] },
+  { name: 'Jon Dilworth', role: 'PhD Student', affiliations: ['The University of Manchester, UK', city] },
+  { name: 'Ernesto Jiménez-Ruiz', role: 'Senior Lecturer in Artificial Intelligence', affiliations: [city] },
+  { name: 'Cátia Pesquita', role: 'Associate Professor in Computer Science', affiliations: [lasige] },
 ] as const;
 
 // The organiser baselines. `order` breaks exact ties in the primary metric.
