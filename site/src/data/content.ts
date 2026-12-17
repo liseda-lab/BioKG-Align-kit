@@ -81,21 +81,14 @@ export const LEVELS = [
   },
 ] as const;
 
-// Organisers, contributors and affiliations, in display order.
+// Benchmark organisers in the order used in the paper.
+const lasige = 'LASIGE, Faculdade de Ciências, Universidade de Lisboa, Portugal';
+const city = "City St George's, University of London, UK";
 export const ORGANISERS = [
-  { name: 'Pedro Giesteira Cotovio', role: 'PhD Candidate', affiliation: 'LASIGE, Faculty of Science, University of Lisbon, Portugal' },
-  { name: 'Jonathon Dilworth', role: 'Research Assistant', affiliation: "City St George's, University of London, UK" },
-  { name: 'Marta Silva', role: 'PhD Student of Computer Science', affiliation: 'LASIGE, University of Lisbon, Portugal' },
-  { name: 'Avishek Das', role: 'Research Assistant', affiliation: 'DaSe Lab, Kansas State University, USA' },
-  { name: 'Moumita Sen Sarma', role: 'PhD Student of Computer Science', affiliation: 'Kansas State University, USA' },
-  { name: 'Sanaz Saki Norouzi', role: 'PhD Candidate', affiliation: 'Kansas State University, USA' },
-  { name: "Artur d'Avila Garcez", role: 'Professor of Computer Science', affiliation: 'City, University of London, UK' },
-  { name: 'Daniel Faria', role: 'Senior Researcher', affiliation: 'Instituto Superior Técnico, Universidade de Lisboa, Portugal' },
-  { name: 'Ernesto Jiménez-Ruiz', role: 'Senior Researcher in Artificial Intelligence', affiliation: "City St George's, University of London, UK" },
-  { name: 'Heiko Paulheim', role: 'Professor for Data Science', affiliation: 'University of Mannheim, Germany' },
-  { name: 'Pascal Hitzler', role: 'University Distinguished Professor, Lloyd T. Smith Creativity in Eng. Chair', affiliation: 'Kansas State University, USA' },
-  { name: 'Sven Hertling', role: 'Researcher', affiliation: 'University of Mannheim, Germany' },
-  { name: 'Cátia Pesquita', role: 'Professor in Data Science and Artificial Intelligence', affiliation: 'LASIGE, Informática, Faculdade de Ciências, Universidade de Lisboa, Portugal' },
+  { name: 'Pedro Giesteira Cotovio', role: 'PhD Candidate', affiliations: [lasige, city] },
+  { name: 'Jon Dilworth', role: 'Research Assistant', affiliations: [city, 'The University of Manchester, UK'] },
+  { name: 'Ernesto Jiménez-Ruiz', role: 'Senior Researcher in Artificial Intelligence', affiliations: [city] },
+  { name: 'Cátia Pesquita', role: 'Professor in Data Science and Artificial Intelligence', affiliations: [lasige] },
 ] as const;
 
 // The organiser baselines. `order` breaks exact ties in the primary metric.
